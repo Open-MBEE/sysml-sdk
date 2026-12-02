@@ -68,9 +68,117 @@ void [inherited, resolved, fromRoot];
 import type { ElementList as Lists, PortUsage } from "./classes.d.ts";
 declare const pdef: PartDefinition;
 const pdefParts: Lists<PartUsage> = pdef.findParts("all");
+const pdefOwnOnly: Lists<PartUsage> = pdef.findParts("all", "any", "none");
+// @ts-expect-error — the libraries argument is "none", "user", or "all", not a Boolean
+pdef.findParts("all", "any", true);
 const pdefPorts: Lists<PortUsage> = pdefParts.findPorts();
 const docs: string[] = pdefParts.findDocText();
 declare const namespaces: Lists<Namespace>;
 // @ts-expect-error — findParts applies to lists of types; a namespace is not one
 namespaces.findParts();
 void [pdefPorts, docs];
+
+// Edits: the scoped form returns the report, the plain form the Edit; factories take a metaclass by name and
+// return its interface; the properties an edit sets are writable, typed by what their setters take.
+import type {
+  AttributeUsage, Documentation, FeatureTyping, FeatureValue, LiteralInteger, LiteralRational, Membership,
+  OwningMembership, Package, Redefinition,
+} from "./classes.d.ts";
+import type { Edit, EditReport, Finding, Quantity as QuantityType, Real as RealType, TextEdit } from "./index.d.ts";
+declare const QuantityClass: typeof QuantityType;
+declare const RealClass: typeof RealType;
+declare const pkg: Package;
+declare const vehicle: PartDefinition;
+declare const mass: AttributeUsage;
+declare const kilogram: AnyElement;
+declare const twelve: bigint;                   // (no bigint literal: the check also runs for ES5)
+declare const asyncBody: (e: Edit) => Promise<void>;
+
+const report: EditReport | null = withLibrary.edit((e) => {
+  e.createValue(vehicle, mass, new QuantityClass(1500, kilogram));
+  e.createValue(pu, mass, 1800, { isDefault: true });
+  e.createValue(vehicle, mass, new RealClass("0.5"));
+  e.createValue(vehicle, mass, twelve);
+  e.createValue(vehicle, mass, null);
+  e.clearValue(pu, mass);
+  e.set(vehicle, "declaredName", "Truck");
+  // @ts-expect-error — the context is a namespace
+  e.createValue(mass.owningMembership!, mass, 1);
+});
+const edits: TextEdit[] = report?.textEdits ?? [];
+const findings: Finding[] = report?.findings ?? [];
+const later: Promise<EditReport | null> = withLibrary.edit(asyncBody);
+const open: Edit = withLibrary.edit();
+const current: Edit | null = withLibrary.openEdit;
+void [edits, findings, later, current];
+// The edit's libraries setting: an option of both forms, read back from the edit.
+import type { Libraries } from "./index.d.ts";
+const wider: Edit = withLibrary.edit({ libraries: "user" });
+const widerSetting: Libraries = wider.libraries;
+const widerReport: EditReport | null = withLibrary.edit((e) => { e.abort(); }, { libraries: "all" });
+const widerLater: Promise<EditReport | null> = withLibrary.edit(asyncBody, { libraries: "none" });
+// @ts-expect-error — the libraries setting is none, user, or all
+withLibrary.edit({ libraries: "standard" });
+const libraryKind: string = pkg.findLibraryKind();
+void [widerSetting, widerReport, widerLater, libraryKind];
+
+const engine: PartDefinition = pkg.createMember("PartDefinition", { properties: { declaredName: "Engine", isAbstract: true } });
+const part: PartUsage = vehicle.createMember("PartUsage", { properties: { declaredName: "engine" }, visibility: "private" });
+const typing: FeatureTyping = part.newOwnedRelationship("FeatureTyping", { type: engine });
+const member: OwningMembership = open.newOwnedRelationship(pkg, "OwningMembership", { visibility: "protected" });
+const alias: Membership = pkg.newOwnedRelationship("Membership", { memberName: "Drive", memberElement: engine }, { edit: open });
+const doc: Documentation = open.newOwnedRelatedElement(member, "Documentation", { body: "A part." });
+const value: FeatureValue = mass.newOwnedRelationship("FeatureValue", { isDefault: true });
+const literal: LiteralInteger = value.newOwnedRelatedElement("LiteralInteger", { value: 5 });
+const rational: LiteralRational = value.newOwnedRelatedElement("LiteralRational", { value: new RealClass(2) });
+const redefinition: Redefinition = mass.newOwnedRelationship("Redefinition", { redefinedFeature: mass });
+mass.createValueIn(vehicle, 4, { edit: open });
+mass.clearValueIn(vehicle);
+pu.clearValue(mass);
+void [alias, doc, literal, rational, redefinition];
+
+vehicle.declaredName = "Truck";                 // a setter: an assignment within an edit
+vehicle.declaredName = null;
+vehicle.aliasIds = ["T"];
+vehicle.isAbstract = true;
+part.direction = "inout";                       // an enumeration literal by name
+typing.type = engine;                           // an end takes an element of its type
+typing.general = engine;                        // an end alias sets the end it names
+redefinition.general = mass;                    // ... with the type of the end it names
+const typeRead: Type | null = typing.type;      // reads keep their types
+// @ts-expect-error — qualifiedName is derived: no setter
+vehicle.qualifiedName = "Vehicles::Truck";
+// @ts-expect-error — elementId is managed by the backend: no setter
+vehicle.elementId = "x";
+// @ts-expect-error — isAbstract is a Boolean
+vehicle.isAbstract = "yes";
+// @ts-expect-error — not a literal of FeatureDirectionKind
+part.direction = "sideways";
+// @ts-expect-error — a FeatureTyping's type is a Type, a package is not one
+typing.type = pkg;
+// @ts-expect-error — a Redefinition's general is the redefined feature: a Feature, a definition is not one
+redefinition.general = vehicle;
+// @ts-expect-error — isAbstract is a Boolean
+pkg.createMember("PartDefinition", { properties: { declaredName: "Bad", isAbstract: "yes" } });
+// @ts-expect-error — PartDefinition sets no such property
+pkg.createMember("PartDefinition", { properties: { declaredNam: "Bad" } });
+// @ts-expect-error — a part definition is not a relationship
+pkg.newOwnedRelationship("PartDefinition");
+// @ts-expect-error — only a relationship owns related elements
+vehicle.newOwnedRelatedElement("LiteralInteger");
+// @ts-expect-error — only a namespace creates members; a typing is a relationship, not a namespace
+typing.createMember("PartUsage");
+// @ts-expect-error — the membership of a member is an owning membership
+pkg.createMember("PartUsage", { membership: "Membership" });
+void typeRead;
+
+// A value with its unit: findQuantity gives the number and the unit as written (an expression, or null);
+// findUnit gives that expression alone.
+import type { Expression } from "./classes.d.ts";
+import type { Quantity } from "./index.d.ts";
+declare const valueExpr: Expression;
+const quantity: Quantity = valueExpr.findQuantity();
+const amount: number | bigint | RealType = quantity.number;
+const unitWritten: AnyElement | null = quantity.unit;
+const unitAlone: Expression | null = valueExpr.findUnit();
+void [amount, unitWritten, unitAlone];

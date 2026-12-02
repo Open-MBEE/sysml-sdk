@@ -255,6 +255,42 @@ def library_models(library_dir: Path | None, staging: Path, what: str) -> list[t
     return out + [("INDEX", "".join(f"{rel}\n" for rel in files).encode("utf-8"))]
 
 
+def osgi_version(version: str) -> str:
+    """The version as OSGi spells it: major.minor.micro, a pre-release as the qualifier (0.3.0-rc1 is 0.3.0.rc1)."""
+    release, _, pre = version.partition("-")
+    qualifier = "".join(c if c.isalnum() or c in "-_" else "_" for c in pre)
+    return f"{release}.{qualifier}" if qualifier else release
+
+
+def osgi_headers(classes: Path) -> list[str]:
+    """The headers that make the jar an OSGi bundle: its name and version, the packages it exports (every
+    package with classes), and the Java it needs. It imports nothing outside the JDK."""
+    packages = sorted({f.parent.relative_to(classes).as_posix().replace("/", ".") for f in classes.rglob("*.class")})
+    version = osgi_version(VERSION)
+    exports = ",".join(f'{p};version="{version}"' for p in packages)
+    return [
+        "Bundle-ManifestVersion: 2",
+        f"Bundle-SymbolicName: {JAVA_PACKAGE}",
+        "Bundle-Name: SysML v2 SDK",
+        f"Bundle-Version: {version}",
+        f"Export-Package: {exports}",
+        'Require-Capability: osgi.ee;filter:="(&(osgi.ee=JavaSE)(version>=21))"',
+    ]
+
+
+def manifest_lines(headers: list[str]) -> str:
+    """The manifest's text: each header on lines of at most 72 bytes, continued with a space (the jar format)."""
+    out = []
+    for h in headers:
+        data = h.encode("utf-8")
+        out.append(data[:72].decode("utf-8"))
+        data = data[72:]
+        while data:
+            out.append(" " + data[:71].decode("utf-8"))
+            data = data[71:]
+    return "\r\n".join(out) + "\r\n"
+
+
 def java(out: Path, javac22: str | None, archives: Path | None = None, library_dir: Path | None = None) -> list[Path]:
     src_root = JAVA_SRC.parents[JAVA_PACKAGE.count(".")]  # java/src, as naming spells it
     sources = sorted(p for p in JAVA_SRC.rglob("*.java") if "checks" not in p.relative_to(JAVA_SRC).parts)
@@ -274,12 +310,13 @@ def java(out: Path, javac22: str | None, archives: Path | None = None, library_d
         f"Automatic-Module-Name: {JAVA_PACKAGE}",
         f"Implementation-Title: {JAVA_PACKAGE}",
         f"Implementation-Version: {VERSION}",
+        *osgi_headers(classes),
     ]
     if javac22:
         manifest.append("Multi-Release: true")
     jar = out / f"sysml-sdk-{VERSION}.jar"
     with zipfile.ZipFile(jar, "w", zipfile.ZIP_DEFLATED) as z:
-        z.writestr("META-INF/MANIFEST.MF", "\r\n".join(manifest) + "\r\n")
+        z.writestr("META-INF/MANIFEST.MF", manifest_lines(manifest))
         z.write(ROOT / "LICENSE", "META-INF/LICENSE")
         z.write(ROOT / "NOTICE", "META-INF/NOTICE")
         _zip_tree(z, classes, "")
@@ -312,7 +349,8 @@ def java(out: Path, javac22: str | None, archives: Path | None = None, library_d
 # 17, so that on an older runtime than the Pilot's (21) the engine still starts and says so.
 PILOT_SERVER_SOURCES = ["pilot/Pilot.java", "pilot/PilotEngine.java", "pilot/PilotException.java",
                         "pilot/PilotServer.java", "pilot/Convenience.java", "pilot/ConvenienceMembers.java",
-                        "pilot/Shortcuts.java", "Json.java", "SdkException.java", "BackendException.java"]
+                        "pilot/Shortcuts.java", "pilot/PilotEdits.java", "pilot/EditTable.java", "Json.java",
+                        "SdkException.java", "BackendException.java"]
 # The name the packages carry the engine's jar under (without the version, so the backends find it).
 PILOT_SERVER_JAR = "sysml-pilot-server.jar"
 

@@ -4,28 +4,28 @@ package org.openmbee.sysml.classes;
 /** concrete — KerML 20250201. */
 public interface Expression extends Step {
     default java.util.List<String> getAliasIds() { return $list($model().read(this, "aliasIds")); }
-    default java.util.List<Behavior> getBehavior() { return $list($model().read(this, "behavior")); }
-    default java.util.List<Feature> getChainingFeature() { return $list($model().read(this, "chainingFeature")); }
-    default Feature getCrossFeature() { return $ref($model().read(this, "crossFeature")); }
+    default java.util.List<Behavior> getBehavior() { return $list($model().read(this, "behavior", Behavior.class)); }
+    default java.util.List<Feature> getChainingFeature() { return $list($model().read(this, "chainingFeature", Feature.class)); }
+    default Feature getCrossFeature() { return $ref($model().read(this, "crossFeature", Feature.class)); }
     default String getDeclaredName() { return $string($model().read(this, "declaredName")); }
     default String getDeclaredShortName() { return $string($model().read(this, "declaredShortName")); }
-    default java.util.List<Type> getDifferencingType() { return $list($model().read(this, "differencingType")); }
-    default java.util.List<Feature> getDirectedFeature() { return $list($model().read(this, "directedFeature")); }
+    default java.util.List<Type> getDifferencingType() { return $list($model().read(this, "differencingType", Type.class)); }
+    default java.util.List<Feature> getDirectedFeature() { return $list($model().read(this, "directedFeature", Feature.class)); }
     default String getDirection() { return $string($model().read(this, "direction")); }
-    default java.util.List<Documentation> getDocumentation() { return $list($model().read(this, "documentation")); }
+    default java.util.List<Documentation> getDocumentation() { return $list($model().read(this, "documentation", Documentation.class)); }
     default String getElementId() { return $string($model().read(this, "elementId")); }
-    default java.util.List<Feature> getEndFeature() { return $list($model().read(this, "endFeature")); }
-    default Type getEndOwningType() { return $ref($model().read(this, "endOwningType")); }
-    default java.util.List<Feature> getFeature() { return $list($model().read(this, "feature")); }
-    default java.util.List<FeatureMembership> getFeatureMembership() { return $list($model().read(this, "featureMembership")); }
-    default Feature getFeatureTarget() { return $ref($model().read(this, "featureTarget")); }
-    default java.util.List<Type> getFeaturingType() { return $list($model().read(this, "featuringType")); }
-    default Function getFunction() { return $ref($model().read(this, "function")); }
-    default java.util.List<Membership> getImportedMembership() { return $list($model().read(this, "importedMembership")); }
-    default java.util.List<Feature> getInheritedFeature() { return $list($model().read(this, "inheritedFeature")); }
-    default java.util.List<Membership> getInheritedMembership() { return $list($model().read(this, "inheritedMembership")); }
-    default java.util.List<Feature> getInput() { return $list($model().read(this, "input")); }
-    default java.util.List<Type> getIntersectingType() { return $list($model().read(this, "intersectingType")); }
+    default java.util.List<Feature> getEndFeature() { return $list($model().read(this, "endFeature", Feature.class)); }
+    default Type getEndOwningType() { return $ref($model().read(this, "endOwningType", Type.class)); }
+    default java.util.List<Feature> getFeature() { return $list($model().read(this, "feature", Feature.class)); }
+    default java.util.List<FeatureMembership> getFeatureMembership() { return $list($model().read(this, "featureMembership", FeatureMembership.class)); }
+    default Feature getFeatureTarget() { return $ref($model().read(this, "featureTarget", Feature.class)); }
+    default java.util.List<Type> getFeaturingType() { return $list($model().read(this, "featuringType", Type.class)); }
+    default Function getFunction() { return $ref($model().read(this, "function", Function.class)); }
+    default java.util.List<Membership> getImportedMembership() { return $list($model().read(this, "importedMembership", Membership.class)); }
+    default java.util.List<Feature> getInheritedFeature() { return $list($model().read(this, "inheritedFeature", Feature.class)); }
+    default java.util.List<Membership> getInheritedMembership() { return $list($model().read(this, "inheritedMembership", Membership.class)); }
+    default java.util.List<Feature> getInput() { return $list($model().read(this, "input", Feature.class)); }
+    default java.util.List<Type> getIntersectingType() { return $list($model().read(this, "intersectingType", Type.class)); }
     default Boolean getIsAbstract() { return $bool($model().read(this, "isAbstract")); }
     default Boolean getIsComposite() { return $bool($model().read(this, "isComposite")); }
     default Boolean getIsConjugated() { return $bool($model().read(this, "isConjugated")); }
@@ -41,46 +41,46 @@ public interface Expression extends Step {
     default Boolean getIsUnique() { return $bool($model().read(this, "isUnique")); }
     default Boolean getIsVariable() { return $bool($model().read(this, "isVariable")); }
     default java.util.List<org.openmbee.sysml.Element> getMember() { return $list($model().read(this, "member")); }
-    default java.util.List<Membership> getMembership() { return $list($model().read(this, "membership")); }
-    default Multiplicity getMultiplicity() { return $ref($model().read(this, "multiplicity")); }
+    default java.util.List<Membership> getMembership() { return $list($model().read(this, "membership", Membership.class)); }
+    default Multiplicity getMultiplicity() { return $ref($model().read(this, "multiplicity", Multiplicity.class)); }
     default String getName() { return $string($model().read(this, "name")); }
-    default java.util.List<Feature> getOutput() { return $list($model().read(this, "output")); }
-    default java.util.List<Annotation> getOwnedAnnotation() { return $list($model().read(this, "ownedAnnotation")); }
-    default Conjugation getOwnedConjugator() { return $ref($model().read(this, "ownedConjugator")); }
-    default CrossSubsetting getOwnedCrossSubsetting() { return $ref($model().read(this, "ownedCrossSubsetting")); }
-    default java.util.List<Differencing> getOwnedDifferencing() { return $list($model().read(this, "ownedDifferencing")); }
-    default java.util.List<Disjoining> getOwnedDisjoining() { return $list($model().read(this, "ownedDisjoining")); }
+    default java.util.List<Feature> getOutput() { return $list($model().read(this, "output", Feature.class)); }
+    default java.util.List<Annotation> getOwnedAnnotation() { return $list($model().read(this, "ownedAnnotation", Annotation.class)); }
+    default Conjugation getOwnedConjugator() { return $ref($model().read(this, "ownedConjugator", Conjugation.class)); }
+    default CrossSubsetting getOwnedCrossSubsetting() { return $ref($model().read(this, "ownedCrossSubsetting", CrossSubsetting.class)); }
+    default java.util.List<Differencing> getOwnedDifferencing() { return $list($model().read(this, "ownedDifferencing", Differencing.class)); }
+    default java.util.List<Disjoining> getOwnedDisjoining() { return $list($model().read(this, "ownedDisjoining", Disjoining.class)); }
     default java.util.List<org.openmbee.sysml.Element> getOwnedElement() { return $list($model().read(this, "ownedElement")); }
-    default java.util.List<Feature> getOwnedEndFeature() { return $list($model().read(this, "ownedEndFeature")); }
-    default java.util.List<Feature> getOwnedFeature() { return $list($model().read(this, "ownedFeature")); }
-    default java.util.List<FeatureChaining> getOwnedFeatureChaining() { return $list($model().read(this, "ownedFeatureChaining")); }
-    default java.util.List<FeatureInverting> getOwnedFeatureInverting() { return $list($model().read(this, "ownedFeatureInverting")); }
-    default java.util.List<FeatureMembership> getOwnedFeatureMembership() { return $list($model().read(this, "ownedFeatureMembership")); }
-    default java.util.List<Import> getOwnedImport() { return $list($model().read(this, "ownedImport")); }
-    default java.util.List<Intersecting> getOwnedIntersecting() { return $list($model().read(this, "ownedIntersecting")); }
+    default java.util.List<Feature> getOwnedEndFeature() { return $list($model().read(this, "ownedEndFeature", Feature.class)); }
+    default java.util.List<Feature> getOwnedFeature() { return $list($model().read(this, "ownedFeature", Feature.class)); }
+    default java.util.List<FeatureChaining> getOwnedFeatureChaining() { return $list($model().read(this, "ownedFeatureChaining", FeatureChaining.class)); }
+    default java.util.List<FeatureInverting> getOwnedFeatureInverting() { return $list($model().read(this, "ownedFeatureInverting", FeatureInverting.class)); }
+    default java.util.List<FeatureMembership> getOwnedFeatureMembership() { return $list($model().read(this, "ownedFeatureMembership", FeatureMembership.class)); }
+    default java.util.List<Import> getOwnedImport() { return $list($model().read(this, "ownedImport", Import.class)); }
+    default java.util.List<Intersecting> getOwnedIntersecting() { return $list($model().read(this, "ownedIntersecting", Intersecting.class)); }
     default java.util.List<org.openmbee.sysml.Element> getOwnedMember() { return $list($model().read(this, "ownedMember")); }
-    default java.util.List<Membership> getOwnedMembership() { return $list($model().read(this, "ownedMembership")); }
-    default java.util.List<Redefinition> getOwnedRedefinition() { return $list($model().read(this, "ownedRedefinition")); }
-    default ReferenceSubsetting getOwnedReferenceSubsetting() { return $ref($model().read(this, "ownedReferenceSubsetting")); }
-    default java.util.List<Relationship> getOwnedRelationship() { return $list($model().read(this, "ownedRelationship")); }
-    default java.util.List<Specialization> getOwnedSpecialization() { return $list($model().read(this, "ownedSpecialization")); }
-    default java.util.List<Subsetting> getOwnedSubsetting() { return $list($model().read(this, "ownedSubsetting")); }
-    default java.util.List<TypeFeaturing> getOwnedTypeFeaturing() { return $list($model().read(this, "ownedTypeFeaturing")); }
-    default java.util.List<FeatureTyping> getOwnedTyping() { return $list($model().read(this, "ownedTyping")); }
-    default java.util.List<Unioning> getOwnedUnioning() { return $list($model().read(this, "ownedUnioning")); }
+    default java.util.List<Membership> getOwnedMembership() { return $list($model().read(this, "ownedMembership", Membership.class)); }
+    default java.util.List<Redefinition> getOwnedRedefinition() { return $list($model().read(this, "ownedRedefinition", Redefinition.class)); }
+    default ReferenceSubsetting getOwnedReferenceSubsetting() { return $ref($model().read(this, "ownedReferenceSubsetting", ReferenceSubsetting.class)); }
+    default java.util.List<Relationship> getOwnedRelationship() { return $list($model().read(this, "ownedRelationship", Relationship.class)); }
+    default java.util.List<Specialization> getOwnedSpecialization() { return $list($model().read(this, "ownedSpecialization", Specialization.class)); }
+    default java.util.List<Subsetting> getOwnedSubsetting() { return $list($model().read(this, "ownedSubsetting", Subsetting.class)); }
+    default java.util.List<TypeFeaturing> getOwnedTypeFeaturing() { return $list($model().read(this, "ownedTypeFeaturing", TypeFeaturing.class)); }
+    default java.util.List<FeatureTyping> getOwnedTyping() { return $list($model().read(this, "ownedTyping", FeatureTyping.class)); }
+    default java.util.List<Unioning> getOwnedUnioning() { return $list($model().read(this, "ownedUnioning", Unioning.class)); }
     default org.openmbee.sysml.Element getOwner() { return $ref($model().read(this, "owner")); }
-    default FeatureMembership getOwningFeatureMembership() { return $ref($model().read(this, "owningFeatureMembership")); }
-    default OwningMembership getOwningMembership() { return $ref($model().read(this, "owningMembership")); }
-    default Namespace getOwningNamespace() { return $ref($model().read(this, "owningNamespace")); }
-    default Relationship getOwningRelationship() { return $ref($model().read(this, "owningRelationship")); }
-    default Type getOwningType() { return $ref($model().read(this, "owningType")); }
-    default java.util.List<Feature> getParameter() { return $list($model().read(this, "parameter")); }
+    default FeatureMembership getOwningFeatureMembership() { return $ref($model().read(this, "owningFeatureMembership", FeatureMembership.class)); }
+    default OwningMembership getOwningMembership() { return $ref($model().read(this, "owningMembership", OwningMembership.class)); }
+    default Namespace getOwningNamespace() { return $ref($model().read(this, "owningNamespace", Namespace.class)); }
+    default Relationship getOwningRelationship() { return $ref($model().read(this, "owningRelationship", Relationship.class)); }
+    default Type getOwningType() { return $ref($model().read(this, "owningType", Type.class)); }
+    default java.util.List<Feature> getParameter() { return $list($model().read(this, "parameter", Feature.class)); }
     default String getQualifiedName() { return $string($model().read(this, "qualifiedName")); }
-    default Feature getResult() { return $ref($model().read(this, "result")); }
+    default Feature getResult() { return $ref($model().read(this, "result", Feature.class)); }
     default String getShortName() { return $string($model().read(this, "shortName")); }
-    default java.util.List<TextualRepresentation> getTextualRepresentation() { return $list($model().read(this, "textualRepresentation")); }
-    default java.util.List<Type> getType() { return $list($model().read(this, "type")); }
-    default java.util.List<Type> getUnioningType() { return $list($model().read(this, "unioningType")); }
+    default java.util.List<TextualRepresentation> getTextualRepresentation() { return $list($model().read(this, "textualRepresentation", TextualRepresentation.class)); }
+    default java.util.List<Type> getType() { return $list($model().read(this, "type", Type.class)); }
+    default java.util.List<Type> getUnioningType() { return $list($model().read(this, "unioningType", Type.class)); }
     default java.util.List<Feature> allRedefinedFeatures() { return $list($model().call(this, "allRedefinedFeatures", new Object[] {})); }
     default java.util.List<Feature> allRedefinedFeaturesOf(Membership membership) { return $list($model().call(this, "allRedefinedFeaturesOf", new Object[] {membership})); }
     default java.util.List<Type> allSupertypes() { return $list($model().call(this, "allSupertypes", new Object[] {})); }
@@ -146,7 +146,7 @@ public interface Expression extends Step {
     default boolean findIsLiteral() { return Boolean.TRUE.equals($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_IS_LITERAL)); }
     /**
      * A literal's value, a sign folded. Refused for anything else: a value with a unit (1500 [kg];
-     * findUnit gives the unit), an expression (2 * x), a reference (= other).
+     * findQuantity gives the number with its unit), an expression (2 * x), a reference (= other).
      *
      * @return The value as a Literal: an integer, a real, a Boolean, a string, or unbounded (*).
      * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
@@ -157,8 +157,8 @@ public interface Expression extends Step {
     default org.openmbee.sysml.Literal findLiteral() { return (org.openmbee.sysml.Literal) ($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_LITERAL)); }
     /**
      * A literal's value, a sign folded. Refused for anything else: a value with a unit (1500 [kg];
-     * findUnit gives the unit), an expression (2 * x), a reference (= other). Read as the type
-     * given: Long, Integer, Double, Boolean or String, or a case of Literal.
+     * findQuantity gives the number with its unit), an expression (2 * x), a reference (= other).
+     * Read as the type given: Long, Integer, Double, Boolean or String, or a case of Literal.
      *
      * @param type The class to read the value as: Long, Integer, Double, Boolean or String, or a
      *     case of Literal.
@@ -172,9 +172,10 @@ public interface Expression extends Step {
      */
     default <T> T findLiteral(java.lang.Class<T> type) { return findLiteral().as(type); }
     /**
-     * The unit a number literal is written in (1500 [kg], -5 [kg]: the element the reference names,
-     * SI::kilogram); none for a literal without a unit; refused for anything else, whose unit needs
-     * evaluation (3 [m/s], 2 * x). On a feature: findValue().findUnit().
+     * The unit a value is written in, as written: the expression in the brackets (1500 [kg], -5
+     * [kg]: the reference to the unit, whose referent is SI::kilogram; 3 [m/s]: the expression
+     * m/s). None for a literal without a unit; refused for anything else, which has no unit written
+     * (2 * x). On a feature: findValue().findUnit().
      *
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
@@ -182,7 +183,20 @@ public interface Expression extends Step {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default org.openmbee.sysml.Element findUnit() { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_UNIT)); }
+    default Expression findUnit() { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_UNIT)); }
+    /**
+     * A number with the unit it is written in (1500 [kg], -5 [kg], 3 [m/s]): the number, a sign
+     * folded, and the unit as findUnit gives it; a number without a unit (4, 0.5) has none. Refused
+     * for anything else: a value that is not a number literal (2 * x, count [kg], a reference, a
+     * string).
+     *
+     * @return A Quantity: the number, and the unit expression, null where the number has none.
+     * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
+     *     element, as described above.
+     * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
+     *     operation this member reads; the message names it.
+     */
+    default org.openmbee.sysml.Quantity findQuantity() { return (org.openmbee.sysml.Quantity) ($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_QUANTITY)); }
     /**
      * The result expression of a calculation or constraint, owned or inherited; the specification
      * has resultExpression only on analysis cases.
@@ -192,4 +206,34 @@ public interface Expression extends Step {
      *     operation this member reads; the message names it.
      */
     default Expression findResultExpression() { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_RESULT_EXPRESSION)); }
+    /** Sets {@code aliasIds} in the model's open edit (NoOpenEditException without one). */
+    default void setAliasIds(java.util.List<String> value) { $set("aliasIds", value); }
+    /** Sets {@code declaredName} in the model's open edit (NoOpenEditException without one). */
+    default void setDeclaredName(String value) { $set("declaredName", value); }
+    /**
+     * Sets {@code declaredShortName} in the model's open edit (NoOpenEditException without one).
+     */
+    default void setDeclaredShortName(String value) { $set("declaredShortName", value); }
+    /** Sets {@code direction} in the model's open edit (NoOpenEditException without one). */
+    default void setDirection(String value) { $set("direction", value); }
+    /** Sets {@code isAbstract} in the model's open edit (NoOpenEditException without one). */
+    default void setIsAbstract(boolean value) { $set("isAbstract", value); }
+    /** Sets {@code isComposite} in the model's open edit (NoOpenEditException without one). */
+    default void setIsComposite(boolean value) { $set("isComposite", value); }
+    /** Sets {@code isConstant} in the model's open edit (NoOpenEditException without one). */
+    default void setIsConstant(boolean value) { $set("isConstant", value); }
+    /** Sets {@code isDerived} in the model's open edit (NoOpenEditException without one). */
+    default void setIsDerived(boolean value) { $set("isDerived", value); }
+    /** Sets {@code isEnd} in the model's open edit (NoOpenEditException without one). */
+    default void setIsEnd(boolean value) { $set("isEnd", value); }
+    /** Sets {@code isOrdered} in the model's open edit (NoOpenEditException without one). */
+    default void setIsOrdered(boolean value) { $set("isOrdered", value); }
+    /** Sets {@code isPortion} in the model's open edit (NoOpenEditException without one). */
+    default void setIsPortion(boolean value) { $set("isPortion", value); }
+    /** Sets {@code isSufficient} in the model's open edit (NoOpenEditException without one). */
+    default void setIsSufficient(boolean value) { $set("isSufficient", value); }
+    /** Sets {@code isUnique} in the model's open edit (NoOpenEditException without one). */
+    default void setIsUnique(boolean value) { $set("isUnique", value); }
+    /** Sets {@code isVariable} in the model's open edit (NoOpenEditException without one). */
+    default void setIsVariable(boolean value) { $set("isVariable", value); }
 }

@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.Map;
 
 import org.openmbee.sysml.Element;
+import org.openmbee.sysml.InvalidModelException;
+import org.openmbee.sysml.Literal;
 import org.openmbee.sysml.ToolkitBackend;
 import org.openmbee.sysml.Model;
 import org.openmbee.sysml.NotImplementedInToolkitException;
@@ -129,6 +131,50 @@ public final class ToolkitChecks {
                     found |= "Sizes".equals(member.getName());
             check(found, "roots");
         }
+        // A reference to the wrong kind of element (a specialization of a package, a typing by a
+        // package, a redefinition of a definition) throws InvalidModelException, naming the property,
+        // through the SysML Toolkit and from its export alike.
+        String illTyped = "package P { part def A :> P; part x : P; part def B { part z :>> A; } }";
+        try (ToolkitBackend be = ToolkitBackend.openSources(Map.of("p.sysml", illTyped))) {
+            for (Model m : List.of(new Model(be), Model.fromFullJson(be.fullJson()))) {
+                Map<String, Runnable> reads = Map.of(
+                    "superclassifier", () -> ((PartDefinition) m.resolve("P::A")).getOwnedSubclassification().get(0).getSuperclassifier(),
+                    "type", () -> ((PartUsage) m.resolve("P::x")).getOwnedTyping().get(0).getType(),
+                    "redefinedFeature", () -> ((PartUsage) m.resolve("P::B::z")).getOwnedRedefinition().get(0).getRedefinedFeature());
+                for (Map.Entry<String, Runnable> read : reads.entrySet()) {
+                    String error = null;
+                    try {
+                        read.getValue().run();
+                    } catch (InvalidModelException e) {
+                        error = e.getMessage();
+                    }
+                    check(error != null && error.contains(read.getKey()), "an ill-typed " + read.getKey() + " throws InvalidModelException: " + error);
+                }
+            }
+        }
+
+        // MultiplicityRange::valueOf answers an UnlimitedNatural: a bound's number, `*` unbounded.
+        try (ToolkitBackend be = ToolkitBackend.openSources(Map.of("bounds.sysml", "package Bounds { part a[2..*]; part b[3]; }"))) {
+            Model bounds = new Model(be);
+            java.util.function.Function<String, org.openmbee.sysml.classes.MultiplicityRange> rangeOf = name ->
+                (org.openmbee.sysml.classes.MultiplicityRange) bounds.resolve(name).getOwnedElement().stream()
+                    .filter(e -> e instanceof org.openmbee.sysml.classes.MultiplicityRange).findFirst().orElseThrow();
+            var a = rangeOf.apply("Bounds::a");
+            var b = rangeOf.apply("Bounds::b");
+            check(a.valueOf(a.getLowerBound()) instanceof Literal.IntegerValue(long lower) && lower == 2, "valueOf a lower bound");
+            check(a.valueOf(a.getUpperBound()) instanceof Literal.Unbounded, "valueOf `*` is unbounded");
+            check(b.valueOf(b.getUpperBound()) instanceof Literal.IntegerValue(long upper) && upper == 3, "valueOf an upper bound");
+        }
+
+        // A convenience member that answers an enumeration literal answers its name: which kind of library
+        // package an element is in.
+        try (ToolkitBackend be = ToolkitBackend.openSources(Map.of("shelf.sysml",
+                "library package Shelf { part def Crate; } package Store { part c : Shelf::Crate; }"))) {
+            Model shelf = new Model(be);
+            check("user".equals(shelf.resolve("Shelf::Crate").findLibraryKind()), "findLibraryKind: a user's library package");
+            check("none".equals(shelf.resolve("Store::c").findLibraryKind()), "findLibraryKind: the model's own element");
+        }
+
         System.out.println("ALL JAVA SYSML TOOLKIT CHECKS PASSED");
     }
 }

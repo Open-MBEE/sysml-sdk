@@ -122,6 +122,8 @@ jobs:
         run: |
           python tools/extract_metamodel.py
           python tools/extract_convenience.py
+          python tools/gen_edit_metamodel.py
+          python tools/extract_edit.py
           python tools/gen_toolkit_table.py
           python tools/gen_toolkit_table_java.py
           python tools/gen_toolkit_table_cs.py
@@ -130,6 +132,7 @@ jobs:
           python tools/gen_abi.py
           python tools/gen_abi_convenience.py
           python tools/gen_pilot_convenience.py
+          python tools/gen_pilot_edit_table.py
           python tools/gen_classes.py
           python tools/gen_classes_ts.py
           python tools/gen_classes_cs.py
@@ -353,6 +356,7 @@ jobs:
           javac --enable-preview --release 21 -d "$out" $(find java/src -name '*.java')
           java --enable-preview -cp "$out" org.openmbee.sysml.checks.ToolkitChecks
           java --enable-preview -cp "$out" org.openmbee.sysml.checks.ConvenienceChecks
+          java --enable-preview -cp "$out" org.openmbee.sysml.checks.EditChecks
           javac --enable-preview --release 21 -cp "$out" -d "$out" examples/java/Tutorial.java
           java --enable-preview -cp "$out" Tutorial --toolkit
           javac --enable-preview --release 21 -cp "$out" -d "$out" examples/queries/java/*.java
@@ -391,6 +395,8 @@ jobs:
           "$out/toolkit_checks"
           c++ -std=c++17 -Wall -Werror -I cpp/include -I vendor cpp/checks/convenience_checks.cpp -o "$out/convenience_checks" -ldl
           "$out/convenience_checks"
+          c++ -std=c++17 -Wall -Werror -I cpp/include -I vendor cpp/checks/edit_checks.cpp -o "$out/edit_checks" -ldl
+          "$out/edit_checks"
           c++ -std=c++17 -Wall -Werror -I cpp/include -I vendor examples/cpp/tutorial.cpp -o "$out/tutorial" -ldl
           "$out/tutorial" --toolkit
           c++ -std=c++17 -Wall -Werror -I cpp/include -I vendor examples/queries/cpp/demo.cpp -o "$out/queries" -ldl
@@ -412,6 +418,7 @@ jobs:
           (cd abi && cargo build --release --locked --target wasm32-unknown-unknown)
           node ts/toolkit_checks.mjs
           node ts/convenience_checks.mjs
+          node ts/edit_checks.mjs
           node examples/typescript/tutorial.mjs --toolkit
           node examples/queries/typescript/demo.mjs | python tools/compare_report.py examples/queries/expected/report.txt
           R=../sysml-toolkit/spec-refs/SysML-v2-Release

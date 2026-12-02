@@ -22,7 +22,7 @@
   "toolkit": {
     "purpose": "the SysML Toolkit release the binding library (abi/) is built and tested against",
     "repository": "https://github.com/Open-MBEE/sysml-toolkit",
-    "tag": "v0.12.0",
-    "commit": "ab3d590fa8bf3602eeae7fcf9e5e263f1e5b4768"
+    "tag": "v0.13.0",
+    "commit": "c8d256bdf6638d3f867e61850df332da43a0f9e9"
   }
 }

@@ -113,7 +113,21 @@ void run_smoke(const std::string& payload) {
         std::cout << "Type.specializes() -> not_implemented_in_toolkit (as designed)\n";
     }
 
-    // (read-only guard is compile-time in C++: no setters are generated)
+    // --- a payload model does not edit ---------------------------------------
+    // Opening an edit, a setter and a change called on an element throw read_only; the SysML
+    // Toolkit's edits are checked in edit_checks.cpp.
+    auto throws_read_only = [](const std::function<void()>& change) {
+        try {
+            change();
+        } catch (const read_only&) {
+            return true;
+        }
+        return false;
+    };
+    check(throws_read_only([&] { (void)m.edit(); }), "edit() on a payload model");
+    check(throws_read_only([&] { pd.setDeclaredName("Truck"); }), "a setter on a payload model");
+    check(throws_read_only([&] { pd.create_value(wheel, 4); }), "create_value on a payload model");
+    std::cout << "edits on a payload model -> read_only (as designed)\n";
 
     // --- model-wide queries -------------------------------------------------
     int parts = 0, usages = 0;
@@ -141,7 +155,7 @@ void run_smoke(const std::string& payload) {
     const std::vector<std::pair<std::string, std::function<void()>>> finds = {
         {"findPartDefs", [&] { (void)demo.find_part_defs(); }},
         {"findPartDef", [&] { (void)demo.find_part_def("Vehicle", Scope::All); }},
-        {"findParts", [&] { (void)pd.find_parts(Scope::All, VisibilityFilter::Public, true); }},
+        {"findParts", [&] { (void)pd.find_parts(Scope::All, VisibilityFilter::Public, Libraries::All); }},
         {"findDocText", [&] { (void)pd.find_doc_text(); }},
         {"findParts", [&] {
              (void)ElementList<Type>(std::vector<Type>{vehicle.as<Type>(), base_def.as<Type>()}).find_parts();

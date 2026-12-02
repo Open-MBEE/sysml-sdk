@@ -1,18 +1,19 @@
 # Status
 
-Release 0.2.0, a preview, on the OpenMBEE SysML Toolkit release `Open-MBEE/sysml-toolkit` `v0.12.0`
-(0.1.1 was on `v0.10.2`), with the SysML v2 Pilot Implementation
-(`Systems-Modeling/SysML-v2-Pilot-Implementation`, release `2026-08`, version 0.62.0) as a third
-backend and the convenience members.
+Release 0.3.0, a preview, on the OpenMBEE SysML Toolkit release `Open-MBEE/sysml-toolkit` `v0.13.0`
+(0.2.0 was on `v0.12.0`), with the SysML v2 Pilot Implementation
+(`Systems-Modeling/SysML-v2-Pilot-Implementation`, release `2026-09.1`, version 0.63.1; 0.2.0 was on
+release `2026-08`, version 0.62.0) as a third backend, the convenience members, and edits on both the
+SysML Toolkit and the Pilot Implementation.
 
 ## What is there
 
 - **Five languages, three backends.** Python, JavaScript/TypeScript, Java, C# and C++ each read a
   model through the SysML Toolkit, through the Pilot Implementation, or from a full-form interchange
   JSON payload, with the same generated surface over all three.
-- **The convenience members.** 312 `find` members beside the specification's (features by kind,
-  definitions, lookups by name, typing, values, multiplicities, behaviour), each defined in OCL over
-  the specification in the contract `convenience.toml`, and checked on 456 examples on both the
+- **The convenience members.** 318 `find` members beside the specification's (features by kind,
+  definitions, lookups by name, typing, values, multiplicities, behaviour, cases and requirements), each defined in OCL over
+  the specification in the contract `convenience.toml`, and checked on 491 examples on both the
   SysML Toolkit and the Pilot Implementation in every language. The Pilot Implementation answers
   every example (four of its answers are listed as deviations from the specification); the SysML
   Toolkit refuses 26, where it cannot derive what a member reads yet.
@@ -41,17 +42,133 @@ property of every one of its 7,117 elements was read through the SysML Toolkit (
 |---|---|
 | a value | 173,532 |
 | empty (no value in the model, or an empty list) | 214,069 |
-| refused: the SysML Toolkit cannot derive the member completely yet | 14,601 |
+| refused: the SysML Toolkit cannot derive the member completely yet | 14,598 |
 | a reference that does not resolve | 83 |
+| ill-typed: the SysML Toolkit built this part of the model against the metamodel | 3 |
 
-The refusals are concentrated in a few derived properties: a feature's `featuringType` (on every
-feature), `isImpliedIncluded`, `directedFeature` and `parameter`, `type` and `definition` on some
-usages, `isModelLevelEvaluable`, an occurrence usage's `individualDefinition`, the owned lists of
-operator and feature reference expressions, and the `result` of literals; the relationships those
-derive from are answered.
-These numbers are pinned in the test suite (`python/tests/toolkit_gaps.py`); a new SysML Toolkit
-release that answers more changes them, and the table moves with the pin. What the SysML Toolkit
-answers differently from the specification is listed under **Known limitations** in `CHANGELOG.md`.
+The refusals are concentrated in a few derived properties, and the relationships those derive from
+are answered; both are listed under **Known limitations** below, with what the SysML Toolkit answers
+differently from the specification. These numbers are pinned in the test suite
+(`python/tests/toolkit_gaps.py`); a new SysML Toolkit release that answers more changes them, and the
+table moves with the pin.
+
+## Known limitations
+
+Rechecked on the SysML Toolkit `v0.13.0`. What the SysML Toolkit cannot derive completely is refused
+(`NotImplementedInToolkit`), never answered with an invented value; where it answers differently from
+the specification, it is listed here.
+
+The SysML Toolkit backend:
+
+- **Some derived properties are refused**: 3.6 % of all reads on the Annex A model (12.7 % on
+  `v0.10.0`). A feature's `featuringType` (on every feature), `isImpliedIncluded` and
+  `directedFeature` on many types, `parameter` (on every behavior and step), `type` and `definition`
+  on some features and usages, `isModelLevelEvaluable` (on every expression), an occurrence usage's
+  `individualDefinition`, the owned lists of feature reference, feature chain, invocation and most
+  operator expressions, and the `result` of literals and of some constraints, calculations and
+  requirements. The inherited and imported member lists (`inheritedMembership`, `inheritedFeature`,
+  `importedMembership`, `membership`, `member`, `feature`) are refused on 149 of that model's 2,869
+  namespaces, and on models read without the standard library. The relationships these derive from are
+  answered: `ownedTyping`, `ownedSubclassification`, `ownedSubsetting`, `ownedRedefinition`,
+  `ownedFeature` and `ownedMember` (the guides show how to read them).
+- **`isVariable`, `mayTimeVary` and `isConstant` are refused on some features**: 21, 21 and 174 of
+  the Annex A model's.
+- **An operation is refused where the SysML Toolkit lacks the evidence for its answer**, though every
+  one of the 103 declarations has a body: `inheritedMemberships(...)` on a model read without the
+  standard library, for instance.
+- **`evaluate(target)` is refused where the SysML Toolkit gives its result as values** rather than
+  as the literal expressions the specification describes, such as for a reference to a feature whose
+  value is a literal; the message names the values.
+- **`evaluate(target)` answers an empty list where the expression is not model-level evaluable**,
+  where it should refuse (its precondition, KerML 8.3.4.7.3): a reference to a feature that has
+  featuring types, and the expressions over one. `isModelLevelEvaluable` itself is refused, so the
+  precondition cannot be checked first.
+- **26 of the 491 convenience examples are refused**, where the SysML Toolkit does not answer what
+  the members read: `type` on action, state, calculation, case, allocation and flow usages and on
+  enumeration values (15), a metadata usage's `metaclass` (4), the member lists of a definition with
+  a public import in its body (6), and an operator expression's `ownedFeature` (1).
+- **Names the model makes ambiguous do not resolve.** In the Annex A model, the recursive import
+  `VehicleConfiguration_b::**` brings in three elements named `vehicle_b`, so `vehicle_b` and the names
+  reached through it (`engine`, `mass`, `providePower`, `ignitionCmdPort`, `vehicleToRoadPort`) raise
+  `UnresolvedReference` (83 reads). The SysML Toolkit leaves out imported memberships whose names
+  collide, as the description of `Namespace::importedMemberships` (KerML 8.3.2.4.5) says; its OCL keeps
+  them, an inconsistency the OMG has open (KERML11-75), and the Pilot Implementation picks one of them.
+- **Conditional operands are built as the expressions themselves.** The second operand of `and`,
+  `or`, `implies` and `??`, and the branches of `if`, are the operand expressions, where the
+  specification wraps each in a reference to it.
+- **Prefix metadata on a dependency is built as a membership.** `#refinement dependency a to b;`
+  gives the dependency an `OwningMembership` of the metadata usage, where the grammar gives it an
+  `Annotation`. A dependency is not a namespace, so reading that membership's
+  `membershipOwningNamespace` and `source`, and the metadata usage's `owningNamespace`, raises
+  `InvalidModel` (the three ill-typed reads of the Annex A model).
+- **A property derived over an ill-typed relationship is refused** where a payload of the same model
+  raises `InvalidModel`: the `type` of a feature typed by a package, for instance. The relationship's
+  own reference raises `InvalidModel` on both.
+
+Edits on the SysML Toolkit backend:
+
+- **Values and members are written as text.** Until the SysML Toolkit takes them as data, the binding
+  library builds them in the toolkit's own syntax, has its printer write them, inserts the text, and
+  reads every new element back after the commit; where the toolkit wrote something else, the change
+  answers `NotAnswered`. Elements before and after a commit are paired by their declarations' places in
+  the text, until the toolkit reports a complete change map.
+- **On an element of the model, three properties are set**: the declared name, a comment's body and a
+  relationship end written as a name; setting another property answers `NotAnswered`. A body set reads
+  back with white space after it (`NotAnswered`), and member text for a KerML file is not taken
+  (`NotAnswered`).
+- **A relationship is removed only with its member declaration.** Removing a typing, a specialization, a
+  redefinition or an import on its own (and so the cleanup `remove_referrer`) answers `NotAnswered`; removing
+  the member that holds it (`remove_referring_member`) works.
+- **Most new relationships in an existing declaration are not written yet.** New members of every kind are
+  written, and an import, a typing where none is written, and a value; a new specialization, conjugation,
+  dependency, feature chaining, or the like in an element that already exists answers `NotAnswered`.
+- **A connection's ends are written with it.** When an edit changes one end of a `connect a to b`, the
+  connection keeps its identity, and both its ends come back as new elements: handles to the old ends raise
+  `Gone`, and the report lists them removed and created.
+- **Moving and the `create` families are not there yet.**
+
+Edits on the Pilot Implementation backend:
+
+- **The model changes in memory only.** The Pilot writes no SysML text: a commit reports no text edits, and
+  what an edit changed is not saved to the model's files.
+- **New elements take the textual notation's defaults.** The Pilot completes a new element as its parser
+  completes one it reads: a usage is composite unless its kind, a direction, being an end or its place makes it
+  referential, a usage without a redefinition gets the default multiplicity, and a relationship's ends left
+  out are its owner's. A port definition owns its conjugated port definition, and an individual definition an
+  empty multiplicity, as the notation gives them. A property the edit gives stands over these defaults.
+- **An integer literal is a 32-bit integer** in the Pilot: a larger integer value answers `NotAnswered`.
+- **A value refers to elements of the model**: a reference or a unit naming an element the open edit creates
+  raises `Pending`, and a feature the edit creates takes a value in its own namespace only (`NotAnswered`
+  elsewhere).
+
+A payload, and the SysML Toolkit's JSON export:
+
+- **A payload holds what its writer wrote.** The SysML Toolkit's export writes the result parameter
+  an expression inherits from the library as its `result`, which the SysML Toolkit's reader refuses,
+  and writes `isVariable` and `mayTimeVary` as null where the SysML Toolkit answers their default.
+  Only the SysML Toolkit backend can say that a member is not computed.
+- **An unresolved reference in an export** is carried by elements the SysML Toolkit adds for it,
+  with a recovery note in the unit's root namespace through a membership the model does not have.
+- **An export contains the model's own elements, not the standard library's.** Reading a reference
+  into the library raises `UnresolvedReference` unless the payload model is given the library JSON.
+  A model exported without the library loaded refers to library names by ids that resolve nowhere.
+- **The library JSON holds each library element's own side.** Its inherited and imported member
+  lists are empty, and properties such as `feature` list owned members only.
+- **The SysML Toolkit's command-line export writes the owned side by default** (`--closures
+  passthrough`): its inherited and imported member lists are empty. `--closures closure` writes the
+  specification's values, as the SDK's own export does by default.
+
+Platforms and packages:
+
+- Java needs `--enable-preview` on JDK 21; from JDK 22 on it does not.
+- The Linux library is linked against glibc 2.28, so it loads on distributions with glibc 2.28 or
+  later (for example RHEL 8, Debian 10, Ubuntu 20.04 and newer); CI tests it on Ubuntu 24.04.
+- The C++ package is tested with GCC on Linux and with Apple Clang on macOS in CI, and with MinGW GCC
+  on Windows by hand.
+- On macOS a library downloaded through a web browser is quarantined; remove the attribute with
+  `xattr -d com.apple.quarantine`.
+- Python is on PyPI (`pip install sysml`); the other packages are release assets, not on their
+  language registries yet.
 
 ## Testing
 
@@ -64,7 +181,7 @@ answers differently from the specification is listed under **Known limitations**
   closure-level export read as a payload.
 - Expected failures: a test that meets a refusal by the SysML Toolkit is listed with the refused
   member; it fails when it starts to pass.
-- The convenience examples: each of the 456 on the SysML Toolkit and the Pilot Implementation, in
+- The convenience examples: each of the 465 on the SysML Toolkit and the Pilot Implementation, in
   every language, against the contract's answer; a known deviation of a backend is listed with its
   reason, and fails when the backend starts to agree.
 - Package checks: each package installed somewhere empty, read through, and its language's guide

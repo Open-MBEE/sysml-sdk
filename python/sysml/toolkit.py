@@ -23,7 +23,7 @@ import os
 import sys
 from typing import Any, Iterable, Optional
 
-from .base import SdkError, Gone, NotImplementedInToolkit, Refused, UnresolvedReference
+from .base import SdkError, Gone, InvalidModel, NotImplementedInToolkit, Pending, Refused, UnresolvedReference
 from . import toolkit_table as T
 
 # ---------------------------------------------------------------- C structures
@@ -36,6 +36,9 @@ class Handles(C.Structure):
 
 class Ref(C.Structure):
     _fields_ = [("present", C.c_bool), ("value", C.c_uint64)]
+
+def _ref(handle: Optional[int]) -> "Ref":
+    return Ref(False, 0) if handle is None else Ref(True, handle)
 
 class Bool(C.Structure):
     _fields_ = [("present", C.c_bool), ("value", C.c_bool)]
@@ -54,8 +57,9 @@ class LoadOptions(C.Structure):
     ]
 
 # "T", a list of strings, crosses the ABI as JSON text in a Str.
-OUT_TYPES = {"H": Handles, "R": Ref, "S": Str, "T": Str, "M": Str, "B": Bool, "I": Int, "F": Real}
-OK, NOT_IMPLEMENTED, NOT_APPLICABLE, INVALID_HANDLE, INVALID_ARG, LOAD_FAILED, INTERNAL, UNRESOLVED, REFUSED = range(9)
+OUT_TYPES = {"H": Handles, "R": Ref, "S": Str, "T": Str, "M": Str, "Q": Str, "B": Bool, "I": Int, "F": Real}
+OK, NOT_IMPLEMENTED, NOT_APPLICABLE, INVALID_HANDLE, INVALID_ARG, LOAD_FAILED, INTERNAL, UNRESOLVED, REFUSED, GONE, PENDING = range(11)
+INVALID_MODEL = 11
 
 
 class ToolkitError(SdkError):
@@ -237,12 +241,16 @@ class ToolkitBackend:
         msg = self._error()
         if st == NOT_IMPLEMENTED:
             raise NotImplementedInToolkit(msg or f"{where}: not implemented by the SysML Toolkit")
-        if st == INVALID_HANDLE:
+        if st in (INVALID_HANDLE, GONE):
             raise Gone(msg or f"{where}: invalid handle")
+        if st == PENDING:
+            raise Pending(msg or f"{where}: the element is created by the open edit; it is read after the commit")
         if st == UNRESOLVED:
             raise UnresolvedReference(msg or f"{where}: a reference did not resolve")
         if st == REFUSED:
             raise Refused(msg or f"{where}: refused")
+        if st == INVALID_MODEL:
+            raise InvalidModel(msg or f"{where}: the model is ill-typed")
         raise ToolkitError(f"{where}: status {st}: {msg}")
 
     # -- dispatch ------------------------------------------------------------
@@ -286,6 +294,12 @@ class ToolkitBackend:
         if code == "M":  # a name-keyed map: JSON pairs of a name and a handle (a decimal string)
             text = self._L.take_str(out)
             return [] if text is None else [[name, {"@id": int(h)}] for name, h in json.loads(text)]
+        if code == "Q":  # a quantity: JSON {"number": a tagged literal, "unit": a handle (a decimal string) or null}
+            text = self._L.take_str(out)
+            if text is None:
+                return None
+            q = json.loads(text)
+            return {"number": q["number"], "unit": None if q["unit"] is None else {"@id": int(q["unit"])}}
         return out.value if out.present else None
 
     # -- the backend contract --------------------------------------------------
@@ -339,10 +353,11 @@ class ToolkitBackend:
 
     # A convenience member's parameters and result at the binding library (tools/naming.py,
     # convenience_abi): an enumeration literal by its index, a Boolean, a string, an element.
-    _FIND_PARAM = {"scope": C.c_uint32, "visibility": C.c_uint32, "bool": C.c_bool, "str": C.POINTER(Str),
+    _FIND_PARAM = {"scope": C.c_uint32, "visibility": C.c_uint32, "libraries": C.c_uint32, "bool": C.c_bool,
+                   "str": C.POINTER(Str),
                    "element": C.c_uint64}
     _FIND_OUT = {"elements": "H", "element": "R", "bool": "B", "int": "I", "unlimited": "I", "real": "F",
-                 "strings": "T", "literal": "S", "map": "M"}
+                 "strings": "T", "literal": "S", "enum": "S", "map": "M", "quantity": "Q"}
 
     def find(self, handle: int, member, args: list) -> Any:
         """Answer a convenience member through its binding library function."""
@@ -350,7 +365,7 @@ class ToolkitBackend:
         keep: list = []
         cargs, argtypes = [], [C.c_void_p, C.c_uint64]
         for (pname, kind, _), value in zip(member.params, args):
-            if kind in ("scope", "visibility"):
+            if kind in ("scope", "visibility", "libraries"):
                 cargs.append(C.c_uint32(list(type(value)).index(value)))
             elif kind == "bool":
                 cargs.append(C.c_bool(value))
@@ -430,3 +445,89 @@ class ToolkitBackend:
         st = self._L.lib.sysmlv2_session_roots(self._s, C.byref(out))
         self._check(st, "roots")
         return self._L.take_handles(out)
+
+    # -- edits (sysml.edit.Edit) ---------------------------------------------------
+
+    # One handle per element, the same across commits: elements compare and hash by it, since a commit
+    # may give an element a new elementId (a rename gives its descendants new derived ids).
+    handles_are_identity = True
+
+    def _edit_fn(self, name: str, argtypes: list):
+        f = getattr(self._L.lib, "sysmlv2_" + name)
+        f.argtypes = [C.c_void_p, *argtypes]
+        f.restype = C.c_int
+        return f
+
+    def _edit_check(self, st: int, where: str) -> None:
+        if st == NOT_APPLICABLE:
+            raise Refused(self._error() or f"{where}: does not apply to this element")
+        if st == INVALID_ARG:
+            raise ToolkitError(f"{where}: {self._error()}")
+        self._check(st, where)
+
+    _LIBRARIES = ("none", "user", "all")
+
+    def edit_begin(self, libraries: str = "none") -> None:
+        self._edit_check(self._edit_fn("edit_begin", [])(self._s), "edit")
+        if libraries != "none":
+            self._edit_check(self._edit_fn("edit_set_libraries", [C.c_uint32])(self._s, C.c_uint32(self._LIBRARIES.index(libraries))),
+                             "edit")
+
+    def edit_abort(self) -> None:
+        self._edit_check(self._edit_fn("edit_abort", [])(self._s), "abort")
+
+    def edit_create_value(self, handle: int, value_json: str, is_default: Optional[bool], is_initial: Optional[bool],
+                       place: Optional[int] = None) -> None:
+        keep: list = []
+        f = self._edit_fn("edit_create_value", [C.c_uint64, C.POINTER(Str), Bool, Bool, Ref])
+        flag = lambda b: Bool(False, False) if b is None else Bool(True, bool(b))
+        st = f(self._s, C.c_uint64(handle), C.byref(_c_str(value_json.encode(), keep)), flag(is_default), flag(is_initial),
+               _ref(place))
+        self._edit_check(st, "create_value")
+
+    def edit_clear_value(self, handle: int, place: Optional[int] = None) -> None:
+        f = self._edit_fn("edit_clear_value", [C.c_uint64, Ref])
+        self._edit_check(f(self._s, C.c_uint64(handle), _ref(place)), "clear_value")
+
+    def edit_set(self, handle: int, prop: str, value_json: str) -> None:
+        keep: list = []
+        f = self._edit_fn("edit_set", [C.c_uint64, C.POINTER(Str), C.POINTER(Str)])
+        st = f(self._s, C.c_uint64(handle), C.byref(_c_str(prop.encode(), keep)), C.byref(_c_str(value_json.encode(), keep)))
+        if st == INVALID_ARG:
+            raise TypeError(self._error())
+        self._edit_check(st, "set")
+
+    def edit_new_owned(self, owner: int, containment: str, metaclass: str, props_json: str) -> int:
+        keep: list = []
+        f = self._edit_fn("edit_new_owned", [C.c_uint64, C.POINTER(Str), C.POINTER(Str), C.POINTER(Str), C.POINTER(C.c_uint64)])
+        out = C.c_uint64()
+        st = f(self._s, C.c_uint64(owner), C.byref(_c_str(containment.encode(), keep)), C.byref(_c_str(metaclass.encode(), keep)),
+               C.byref(_c_str(props_json.encode(), keep)), C.byref(out))
+        if st == INVALID_ARG:
+            raise TypeError(self._error())
+        self._edit_check(st, "new_" + containment)
+        return out.value
+
+    def edit_discard(self, handle: int) -> None:
+        self._edit_check(self._edit_fn("edit_discard", [C.c_uint64])(self._s, C.c_uint64(handle)), "discard")
+
+    def edit_remove(self, handle: int) -> None:
+        self._edit_check(self._edit_fn("edit_remove", [C.c_uint64])(self._s, C.c_uint64(handle)), "remove")
+
+    def references_to(self, handle: int) -> list[tuple[int, str]]:
+        out = Str()
+        st = self._edit_fn("references_to", [C.c_uint64, C.POINTER(Str)])(self._s, C.c_uint64(handle), C.byref(out))
+        self._edit_check(st, "references")
+        return [(r["referrer"], r["property"]) for r in json.loads(self._L.take_str(out) or "[]")]
+
+    def _edit_report(self, name: str) -> str:
+        out = Str()
+        st = self._edit_fn(name, [C.POINTER(Str)])(self._s, C.byref(out))
+        self._edit_check(st, name.removeprefix("edit_"))
+        return self._L.take_str(out) or "{}"
+
+    def edit_check(self) -> str:
+        return self._edit_report("edit_check")
+
+    def edit_commit(self) -> str:
+        return self._edit_report("edit_commit")

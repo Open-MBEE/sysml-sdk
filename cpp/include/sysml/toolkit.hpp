@@ -5,15 +5,21 @@
 // does for payloads.
 //
 // The Backend contract hands out pointers to JSON nodes that must stay valid while the backend
-// lives, so every value read from the SysML Toolkit is kept in a per-backend cache keyed by
-// handle and member; the pointer returned refers into that cache.
+// lives and its model is unchanged, so every value read from the SysML Toolkit is kept in a
+// per-backend cache keyed by handle and member; the pointer returned refers into that cache, which
+// a commit empties.
 //
 // Dispatch: get(handle, prop) finds the declaring class of prop for the element's metaclass
 // through toolkit_table.g.hpp and calls that export; call(handle, op, args) finds the operation's
 // row the same way and passes each argument as the binding library's parameter C type says.
 // Status codes follow the ABI specification: NOT_IMPLEMENTED throws not_implemented_in_toolkit,
-// NOT_APPLICABLE is an absent value, INVALID_HANDLE throws gone, UNRESOLVED throws
-// unresolved_reference.
+// NOT_APPLICABLE is an absent value, INVALID_HANDLE and GONE throw gone, UNRESOLVED throws
+// unresolved_reference, PENDING (a read of an element the open edit creates) throws pending.
+//
+// Edits (Edit, in sdk.hpp) go through the binding library's edit functions. There a refusal by
+// the contract (REFUSED, and NOT_APPLICABLE: the change does not apply to the element) throws
+// refused, and INVALID_ARG (a value of the wrong type) std::invalid_argument. A commit changes
+// the model: the cached values and metaclasses are dropped, and read anew.
 #pragma once
 
 #include <cstdint>
@@ -54,7 +60,8 @@ public:
         const Str* source_names; const Str* source_texts; std::size_t sources_len;
         Str library_dir;
     };
-    static constexpr int OK = 0, NOT_IMPLEMENTED = 1, NOT_APPLICABLE = 2, INVALID_HANDLE = 3, UNRESOLVED = 7, REFUSED = 8;
+    static constexpr int OK = 0, NOT_IMPLEMENTED = 1, NOT_APPLICABLE = 2, INVALID_HANDLE = 3, INVALID_ARG = 4,
+                         UNRESOLVED = 7, REFUSED = 8, GONE = 9, PENDING = 10, INVALID_MODEL = 11;
 
     /// One loaded library, shared by every session created from it.
     class Library {
@@ -280,15 +287,16 @@ public:
         return unpack(e->code, o, st, where);
     }
 
-    /// A convenience member, through its binding library function: a scope or visibility filter as
-    /// the literal's index, a boolean as a C bool, a string as text, an element as its handle.
+    /// A convenience member, through its binding library function: a scope, visibility filter, or
+    /// libraries setting as the literal's index, a boolean as a C bool, a string as text, an element as
+    /// its handle. A literal or an enumeration literal comes back as tagged JSON text.
     nlohmann::json find(const std::string& handle, const Find& member, const nlohmann::json& args) const override {
         lib_->check_convenience();
         const std::string where = metaclass(handle) + "." + member.name + "()";
         const std::string_view result = member.result;
         const char code = result == "elements" ? 'H' : result == "element" ? 'R' : result == "bool" ? 'B'
                         : result == "int" || result == "unlimited" ? 'I' : result == "real" ? 'F'
-                        : result == "strings" ? 'T' : result == "map" ? 'M' : 'S';
+                        : result == "strings" ? 'T' : result == "map" ? 'M' : result == "quantity" ? 'Q' : 'S';
         const std::size_t n = member.param_kinds.size();
         std::vector<std::string> texts(n);
         std::vector<Str> strs(n);
@@ -309,6 +317,8 @@ public:
                 words[i] = index_of(a.get<std::string>(), {"owned", "inherited", "all"}); sig += 'E';
             } else if (kind == "visibility") {
                 words[i] = index_of(a.get<std::string>(), {"any", "protected", "public"}); sig += 'E';
+            } else if (kind == "libraries") {
+                words[i] = index_of(a.get<std::string>(), {"none", "user", "all"}); sig += 'E';
             } else if (kind == "bool") {
                 words[i] = a.is_boolean() && a.get<bool>() ? 1 : 0; sig += 'B';
             } else if (kind == "str") {
@@ -329,13 +339,14 @@ public:
         Out o{};
         int st;
         if (sig.empty()) st = reinterpret_cast<int (*)(void*, std::uint64_t, void*)>(f)(session_, h, &o);
-        else if (sig == "E") st = reinterpret_cast<int (*)(void*, std::uint64_t, std::uint32_t, void*)>(f)(session_, h, e(0), &o);
         else if (sig == "P") st = reinterpret_cast<int (*)(void*, std::uint64_t, void*, void*)>(f)(session_, h, p(0), &o);
         else if (sig == "U") st = reinterpret_cast<int (*)(void*, std::uint64_t, std::uint64_t, void*)>(f)(session_, h, words[0], &o);
-        else if (sig == "PE") st = reinterpret_cast<int (*)(void*, std::uint64_t, void*, std::uint32_t, void*)>(f)(session_, h, p(0), e(1), &o);
-        else if (sig == "EEB") st = reinterpret_cast<int (*)(void*, std::uint64_t, std::uint32_t, std::uint32_t, bool, void*)>(f)(session_, h, e(0), e(1), b(2), &o);
-        else if (sig == "PEEB") st = reinterpret_cast<int (*)(void*, std::uint64_t, void*, std::uint32_t, std::uint32_t, bool, void*)>(f)(session_, h, p(0), e(1), e(2), b(3), &o);
-        else if (sig == "UEEB") st = reinterpret_cast<int (*)(void*, std::uint64_t, std::uint64_t, std::uint32_t, std::uint32_t, bool, void*)>(f)(session_, h, words[0], e(1), e(2), b(3), &o);
+        else if (sig == "B") st = reinterpret_cast<int (*)(void*, std::uint64_t, bool, void*)>(f)(session_, h, b(0), &o);
+        else if (sig == "EE") st = reinterpret_cast<int (*)(void*, std::uint64_t, std::uint32_t, std::uint32_t, void*)>(f)(session_, h, e(0), e(1), &o);
+        else if (sig == "EEE") st = reinterpret_cast<int (*)(void*, std::uint64_t, std::uint32_t, std::uint32_t, std::uint32_t, void*)>(f)(session_, h, e(0), e(1), e(2), &o);
+        else if (sig == "PEE") st = reinterpret_cast<int (*)(void*, std::uint64_t, void*, std::uint32_t, std::uint32_t, void*)>(f)(session_, h, p(0), e(1), e(2), &o);
+        else if (sig == "PEEE") st = reinterpret_cast<int (*)(void*, std::uint64_t, void*, std::uint32_t, std::uint32_t, std::uint32_t, void*)>(f)(session_, h, p(0), e(1), e(2), e(3), &o);
+        else if (sig == "UEEE") st = reinterpret_cast<int (*)(void*, std::uint64_t, std::uint64_t, std::uint32_t, std::uint32_t, std::uint32_t, void*)>(f)(session_, h, words[0], e(1), e(2), e(3), &o);
         else throw sdk_error(where + ": no call shape for parameters '" + sig + "'");
         return unpack(code, o, st, where);
     }
@@ -367,6 +378,106 @@ public:
     }
 
     std::vector<std::string> all_handles() const override { return handles_of("sysmlv2_user_elements", "user_elements"); }
+
+    // -- edits ------------------------------------------------------------------------------
+
+    /// The SysML Toolkit edits.
+    bool can_edit() const override { return true; }
+    /// One handle per element, the same across commits (a commit may give an element a new element id:
+    /// a rename gives its descendants new derived ids).
+    bool handles_are_identity() const override { return true; }
+
+    /// Open an edit on the session (sysmlv2_edit_begin); refused while one is open. A libraries setting
+    /// other than None is then given to it (sysmlv2_edit_set_libraries: 0 none, 1 user, 2 all); when
+    /// that fails, the edit is dropped again.
+    void edit_begin(Libraries libraries) override {
+        edit_status(fn<int (*)(void*)>("sysmlv2_edit_begin")(session_), "edit");
+        if (libraries == Libraries::None) return;
+        const std::uint32_t index = libraries == Libraries::User ? 1u : 2u;
+        try {
+            edit_status(fn<int (*)(void*, std::uint32_t)>("sysmlv2_edit_set_libraries")(session_, index), "edit");
+        } catch (...) {
+            fn<int (*)(void*)>("sysmlv2_edit_abort")(session_);
+            throw;
+        }
+    }
+
+    /// Drop the open edit (sysmlv2_edit_abort): the handles of the elements it was creating are gone.
+    void edit_abort() override {
+        edit_status(fn<int (*)(void*)>("sysmlv2_edit_abort")(session_), "abort");
+        metaclass_.clear();  // the elements the edit was creating are gone
+    }
+
+    /// sysmlv2_edit_create_value: an element in the value (a reference, a unit) by its handle.
+    void edit_create_value(const std::string& handle, const nlohmann::json& value, std::optional<bool> is_default,
+                           std::optional<bool> is_initial, const std::optional<std::string>& place) override {
+        const std::string text = for_binding(value, true).dump();
+        const Str v = str_of(text);
+        auto flag = [](std::optional<bool> b) { return b ? Bool{true, *b} : Bool{false, false}; };
+        using F = int (*)(void*, std::uint64_t, const Str*, Bool, Bool, Ref);
+        edit_status(fn<F>("sysmlv2_edit_create_value")(session_, std::stoull(handle), &v, flag(is_default), flag(is_initial),
+                                                        ref_of(place)),
+                    "create_value");
+    }
+
+    /// sysmlv2_edit_clear_value.
+    void edit_clear_value(const std::string& handle, const std::optional<std::string>& place) override {
+        using F = int (*)(void*, std::uint64_t, Ref);
+        edit_status(fn<F>("sysmlv2_edit_clear_value")(session_, std::stoull(handle), ref_of(place)), "clear_value");
+    }
+
+    /// sysmlv2_edit_set: an element as {"@id": handle}, the handle a number.
+    void edit_set(const std::string& handle, const std::string& property, const nlohmann::json& value) override {
+        const std::string text = for_binding(value, false).dump();
+        const Str p = str_of(property), v = str_of(text);
+        using F = int (*)(void*, std::uint64_t, const Str*, const Str*);
+        edit_status(fn<F>("sysmlv2_edit_set")(session_, std::stoull(handle), &p, &v), "set");
+    }
+
+    /// sysmlv2_edit_new_owned: the new element's handle, pending until the commit.
+    std::string edit_new_owned(const std::string& owner, const std::string& containment, const std::string& metaclass,
+                               const nlohmann::json& properties) override {
+        const std::string text = for_binding(properties, false).dump();
+        const Str c = str_of(containment), m = str_of(metaclass), p = str_of(text);
+        std::uint64_t out = 0;
+        using F = int (*)(void*, std::uint64_t, const Str*, const Str*, const Str*, std::uint64_t*);
+        const int st = fn<F>("sysmlv2_edit_new_owned")(session_, std::stoull(owner), &c, &m, &p, &out);
+        edit_status(st, containment == "ownedRelationship" ? "newOwnedRelationship" : "newOwnedRelatedElement");
+        return std::to_string(out);
+    }
+
+    /// sysmlv2_edit_discard: the element's handle is gone.
+    void edit_discard(const std::string& handle) override {
+        edit_status(fn<int (*)(void*, std::uint64_t)>("sysmlv2_edit_discard")(session_, std::stoull(handle)), "discard");
+        metaclass_.erase(handle);
+    }
+
+    /// sysmlv2_edit_check: the report, its handles as decimal strings.
+    /// sysmlv2_edit_remove.
+    void edit_remove(const std::string& handle) override {
+        edit_status(fn<int (*)(void*, std::uint64_t)>("sysmlv2_edit_remove")(session_, std::stoull(handle)), "remove");
+    }
+
+    /// sysmlv2_references_to: the referrers' handles as decimal strings.
+    nlohmann::json references_to(const std::string& handle) override {
+        Str s{};
+        edit_status(fn<int (*)(void*, std::uint64_t, Str*)>("sysmlv2_references_to")(session_, std::stoull(handle), &s), "references");
+        nlohmann::json r = nlohmann::json::parse(take_str(s).value_or("[]"));
+        for (auto& x : r)
+            if (x.contains("referrer") && x["referrer"].is_number()) x["referrer"] = std::to_string(x["referrer"].get<std::uint64_t>());
+        return r;
+    }
+
+    nlohmann::json edit_check() override { return edit_report("sysmlv2_edit_check", "check"); }
+
+    /// sysmlv2_edit_commit: the report, its handles as decimal strings. The cached reads are dropped.
+    nlohmann::json edit_commit() override {
+        nlohmann::json report = edit_report("sysmlv2_edit_commit", "commit");
+        // The model changed: what was read before is read anew (a removed element's handle is gone).
+        values_.clear();
+        metaclass_.clear();
+        return report;
+    }
 
 private:
     std::shared_ptr<Library> lib_;
@@ -411,10 +522,75 @@ private:
         if (st == NOT_APPLICABLE) return false;
         std::string msg = last_error();
         if (st == NOT_IMPLEMENTED) throw not_implemented_in_toolkit(msg.empty() ? where + ": not implemented by the SysML Toolkit" : msg);
-        if (st == INVALID_HANDLE) throw gone(msg.empty() ? where + ": invalid handle" : msg);
+        if (st == INVALID_HANDLE || st == GONE) throw gone(msg.empty() ? where + ": invalid handle" : msg);
+        if (st == PENDING) throw pending(msg.empty() ? where + ": the element is created by the open edit; it is read after the commit" : msg);
         if (st == UNRESOLVED) throw unresolved_reference(msg.empty() ? where + ": a reference did not resolve" : msg);
         if (st == REFUSED) throw refused(msg.empty() ? where + ": refused" : msg);
+        if (st == INVALID_MODEL) throw invalid_model(msg.empty() ? where + ": the model is ill-typed" : msg);
         throw sdk_error(where + ": status " + std::to_string(st) + ": " + msg);
+    }
+
+    /// An edit call's status: as check, except that NOT_APPLICABLE (the change does not apply to the
+    /// element) throws refused and INVALID_ARG (an argument of the wrong kind) std::invalid_argument.
+    void edit_status(int st, const std::string& where) const {
+        if (st == NOT_APPLICABLE) {
+            const std::string msg = last_error();
+            throw refused(msg.empty() ? where + ": does not apply to this element" : msg);
+        }
+        if (st == INVALID_ARG) {
+            const std::string msg = last_error();
+            throw std::invalid_argument(msg.empty() ? where + ": an argument the SysML Toolkit does not take" : msg);
+        }
+        check(st, where);
+    }
+
+    static Str str_of(const std::string& s) {
+        return Str{reinterpret_cast<const std::uint8_t*>(s.data()), s.size(), true, nullptr};
+    }
+
+    static Ref ref_of(const std::optional<std::string>& handle) {
+        return handle ? Ref{true, std::stoull(*handle)} : Ref{false, 0};
+    }
+
+    /// Values as the binding library's edit functions take them: an element, {"@id": handle} with the
+    /// handle a decimal string, becomes {"@id": handle} with a number, or the bare number (`bare`, as
+    /// sysmlv2_edit_create_value takes a reference or a unit).
+    static nlohmann::json for_binding(const nlohmann::json& v, bool bare) {
+        if (v.is_object() && v.size() == 1 && v.contains("@id") && v["@id"].is_string()) {
+            const std::uint64_t h = std::stoull(v["@id"].get<std::string>());
+            return bare ? nlohmann::json(h) : nlohmann::json{{"@id", h}};
+        }
+        if (v.is_object()) {
+            nlohmann::json out = nlohmann::json::object();
+            for (auto it = v.begin(); it != v.end(); ++it) out[it.key()] = for_binding(it.value(), bare);
+            return out;
+        }
+        if (v.is_array()) {
+            nlohmann::json out = nlohmann::json::array();
+            for (const auto& x : v) out.push_back(for_binding(x, bare));
+            return out;
+        }
+        return v;
+    }
+
+    /// The report of a check or commit (Backend::edit_check), its handles as decimal strings.
+    nlohmann::json edit_report(const char* symbol, const char* where) {
+        Str s{};
+        edit_status(fn<int (*)(void*, Str*)>(symbol)(session_, &s), where);
+        nlohmann::json r = nlohmann::json::parse(take_str(s).value_or("{}"));
+        nlohmann::json created = nlohmann::json::array();
+        for (const auto& h : r.value("created", nlohmann::json::array())) created.push_back(std::to_string(h.get<std::uint64_t>()));
+        r["created"] = std::move(created);
+        if (!r.contains("textEdits")) r["textEdits"] = nlohmann::json::array();
+        if (!r.contains("removed")) r["removed"] = nlohmann::json::array();
+        if (!r.contains("findings")) r["findings"] = nlohmann::json::array();
+        for (auto& f : r["findings"])
+            if (f.contains("element") && f["element"].is_number()) f["element"] = std::to_string(f["element"].get<std::uint64_t>());
+        if (!r.contains("moved")) r["moved"] = nlohmann::json::array();
+        for (auto& m : r["moved"])
+            for (const char* k : {"referrer", "oldTarget", "newTarget"})
+                if (m.contains(k) && m[k].is_number()) m[k] = std::to_string(m[k].get<std::uint64_t>());
+        return r;
     }
 
     std::optional<std::string> take_str(const Str& s) const {
@@ -469,6 +645,16 @@ private:
                         pairs.push_back(nlohmann::json::array({p.at(0), ref}));
                     }
                 return pairs;
+            }
+            case 'Q': {  // a quantity: JSON {"number": a tagged literal, "unit": a handle or null}
+                auto s = take_str(o.s);
+                if (!s)
+                    return nlohmann::json(nullptr);
+                nlohmann::json q = nlohmann::json::parse(*s);
+                nlohmann::json out = {{"number", q.at("number")}, {"unit", nullptr}};
+                if (!q.at("unit").is_null())
+                    out["unit"] = {{"@id", q.at("unit")}};
+                return out;
             }
             case 'B': return o.b.present ? nlohmann::json(o.b.value) : nlohmann::json(nullptr);
             case 'I': return o.i.present ? nlohmann::json(o.i.value) : nlohmann::json(nullptr);

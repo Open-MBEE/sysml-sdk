@@ -108,6 +108,42 @@ public static class ToolkitChecks
         IElement owner = light.owner!;
         Check(owner.name == "Sizes", "the members of Element, read on a plain IElement");
         Check(sizes.Roots().OfType<Namespace>().Any(r => r.ownedMember.Any(m => m.name == "Sizes")), "roots");
+
+        // A reference to the wrong kind of element (a specialization of a package, a typing by a
+        // package, a redefinition of a definition) throws InvalidModelException, naming the property,
+        // through the SysML Toolkit and from its export alike.
+        using var illTyped = ToolkitBackend.OpenSources(new Dictionary<string, string>
+        {
+            ["p.sysml"] = "package P { part def A :> P; part x : P; part def B { part z :>> A; } }",
+        });
+        foreach (var model in new[] { new Model(illTyped), Model.FromFullJson(illTyped.FullJson()) })
+        {
+            var reads = new (string Prop, Func<object?> Read)[]
+            {
+                ("superclassifier", () => ((PartDefinition)model.Resolve("P::A")!).ownedSubclassification[0].superclassifier),
+                ("type", () => ((PartUsage)model.Resolve("P::x")!).ownedTyping[0].type),
+                ("redefinedFeature", () => ((PartUsage)model.Resolve("P::B::z")!).ownedRedefinition[0].redefinedFeature),
+            };
+            foreach (var (prop, read) in reads)
+            {
+                string? error = null;
+                try { read(); }
+                catch (InvalidModelException e) { error = e.Message; }
+                Check(error?.Contains(prop) == true, $"an ill-typed {prop} throws InvalidModelException: {error}");
+            }
+        }
+
+        // MultiplicityRange::valueOf answers an UnlimitedNatural: a bound's number, `*` unbounded.
+        using var boundsBackend = ToolkitBackend.OpenSources(new Dictionary<string, string>
+        {
+            ["bounds.sysml"] = "package Bounds { part a[2..*]; part b[3]; }",
+        });
+        var bounds = new Model(boundsBackend);
+        MultiplicityRange RangeOf(string name) => bounds.Resolve(name)!.ownedElement.OfType<MultiplicityRange>().Single();
+        var (ra, rb) = (RangeOf("Bounds::a"), RangeOf("Bounds::b"));
+        Check(ra.valueOf(ra.lowerBound) is Literal.IntegerValue(2), "valueOf a lower bound");
+        Check(ra.valueOf(ra.upperBound) is Literal.Unbounded, "valueOf `*` is unbounded");
+        Check(rb.valueOf(rb.upperBound) is Literal.IntegerValue(3), "valueOf an upper bound");
         Console.WriteLine("ALL C# SYSML TOOLKIT CHECKS PASSED");
     }
 }

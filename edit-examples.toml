@@ -1,0 +1,1045 @@
+# Examples of the edit contract (edit.toml): a small model, one change, and what the contract says
+# follows.
+#
+# An example names its model, the change, the element it is made on (`at`, a qualified name; for
+# createValue and clearValue, the feature), the arguments (`args`; a value as a one-key table: integer, real
+# (decimal text), boolean, string, quantity {number, unit}, reference (a qualified name), null; `ctx`, the
+# context, a qualified name, the feature's owner when omitted), and one of:
+#   after    the lines of the model's text that show the change, each as it reads after the commit
+#            (whitespace trimmed); everything else in the text is unchanged;
+#   same     true: the commit changes nothing (no text edits);
+#   refused  true: the contract refuses the change (a precondition does not hold); the model is unchanged.
+# Optionally:
+#   removed  with `after`, the lines that are gone (trimmed); without it, each line in `after` replaces
+#            one line of the text;
+#   findings the rules the commit reports (none, if omitted);
+#   survive  elements, by qualified name before the change, whose handles denote them after it (every
+#            example also checks that no handle denotes another element);
+#   note     what a backend answers today where it differs: `NotAnswered` until the backend can make it.
+# Each example starts from the model as written.
+
+[models.Edits]
+doc = "A part definition whose attributes cover every kind of value: none, bound, default, initial, typed by an enumeration, typed by a string."
+text = '''
+package Edits {
+    enum def Color { enum red; enum green; }
+    part def Vehicle {
+        attribute mass;
+        attribute wheelCount default = 4;
+        attribute speed := 0;
+        attribute color : Color;
+        attribute label : ScalarValues::String = "car";
+        attribute ratio;
+        attribute active;
+    }
+    part car : Vehicle;
+}
+'''
+
+[models.Overrides]
+doc = "Usages and a subtype that inherit features of a definition: one usage gives a value of its own, a subtype a default of its own."
+text = '''
+package Overrides {
+    enum def Color { enum red; enum green; }
+    part def Vehicle {
+        attribute mass;
+        attribute wheelCount default = 4;
+        attribute label : ScalarValues::String = "car";
+        attribute color : Color;
+    }
+    part def Truck :> Vehicle {
+        attribute :>> mass default = 9000;
+    }
+    part car : Vehicle;
+    part truck : Truck;
+    part van : Vehicle {
+        attribute :>> mass = 2500;
+    }
+}
+'''
+
+[models.Engines]
+doc = "A usage that another usage specializes, the specializing one with a value of its own for an inherited feature."
+text = '''
+package Engines {
+    part def Engine {
+        attribute maxTorque;
+    }
+    part def Car {
+        part engine : Engine;
+        part sportEngine :> engine {
+            attribute :>> maxTorque = 400;
+        }
+    }
+}
+'''
+
+# ------------------------------------------------------------------ createValue
+
+[[example]]
+change = "createValue"
+model = "Edits"
+at = "Edits::Vehicle::mass"
+args = { value = { quantity = { number = 1500, unit = "SI::kilogram" } } }
+after = ["attribute mass = 1500 [SI::kilogram];"]
+survive = ["Edits::Vehicle", "Edits::Vehicle::mass", "Edits::car"]
+
+[[example]]
+change = "createValue"
+model = "Edits"
+at = "Edits::Vehicle::mass"
+args = { value = { integer = -5 } }
+after = ["attribute mass = -5;"]
+
+[[example]]
+change = "createValue"
+model = "Edits"
+at = "Edits::Vehicle::ratio"
+args = { value = { real = "0.5" } }
+after = ["attribute ratio = 0.5;"]
+
+[[example]]
+change = "createValue"
+model = "Edits"
+at = "Edits::Vehicle::active"
+args = { value = { boolean = true } }
+after = ["attribute active = true;"]
+
+[[example]]
+change = "createValue"
+model = "Edits"
+at = "Edits::Vehicle::label"
+args = { value = { string = "truck" } }
+after = ['attribute label : ScalarValues::String = "truck";']
+survive = ["Edits::Vehicle::label"]
+
+[[example]]
+change = "createValue"
+model = "Edits"
+at = "Edits::Vehicle::color"
+args = { value = { reference = "Edits::Color::red" } }
+after = ["attribute color : Color = Color::red;"]
+
+[[example]]
+change = "createValue"
+model = "Edits"
+at = "Edits::Vehicle::ratio"
+args = { value = { null = true } }
+after = ["attribute ratio = null;"]
+
+[[example]]
+change = "createValue"
+model = "Edits"
+at = "Edits::Vehicle::wheelCount"
+args = { value = { integer = 6 } }
+after = ["attribute wheelCount default = 6;"]
+doc = "The kind is kept: the value replaced was a default."
+
+[[example]]
+change = "createValue"
+model = "Edits"
+at = "Edits::Vehicle::speed"
+args = { value = { integer = 5 } }
+after = ["attribute speed := 5;"]
+doc = "The kind is kept: the value replaced was initial."
+
+[[example]]
+change = "createValue"
+model = "Edits"
+at = "Edits::Vehicle::wheelCount"
+args = { value = { integer = 6 }, isDefault = false }
+after = ["attribute wheelCount = 6;"]
+doc = "The kind changes: a default becomes bound."
+note = "SysML Toolkit v0.13.0: NotAnswered (it replaces a value keeping its kind)."
+
+[[example]]
+change = "createValue"
+model = "Edits"
+at = "Edits::Vehicle::mass"
+args = { value = { integer = 3 }, isDefault = true }
+after = ["attribute mass default = 3;"]
+doc = "A new value that is a default."
+note = "SysML Toolkit v0.13.0: NotAnswered (it writes a new value bound)."
+
+[[example]]
+change = "createValue"
+model = "Edits"
+at = "SI::kilogram"
+args = { value = { integer = 1 } }
+refused = true
+doc = "A library element is not edited."
+
+# ------------------------------------------------------------------ createValue in a definition or usage
+
+[[example]]
+change = "createValue"
+model = "Overrides"
+at = "Overrides::Vehicle::mass"
+args = { value = { integer = 1800 }, ctx = "Overrides::car" }
+after = ["part car : Vehicle {", "attribute :>> mass = 1800;", "}"]
+removed = ["part car : Vehicle;"]
+survive = ["Overrides::car", "Overrides::Vehicle", "Overrides::Vehicle::mass"]
+doc = "car has no member of its own for mass: one is added that redefines it, with the value. Vehicle::mass keeps having no value."
+
+[[example]]
+change = "createValue"
+model = "Overrides"
+at = "Overrides::Vehicle::mass"
+args = { value = { integer = 1800 }, ctx = "Overrides::car", isDefault = true }
+after = ["part car : Vehicle {", "attribute :>> mass default = 1800;", "}"]
+removed = ["part car : Vehicle;"]
+doc = "A new member's value can be of any kind."
+
+[[example]]
+change = "createValue"
+model = "Overrides"
+at = "Overrides::Vehicle::wheelCount"
+args = { value = { integer = 6 }, ctx = "Overrides::car" }
+after = ["part car : Vehicle {", "attribute :>> wheelCount = 6;", "}"]
+removed = ["part car : Vehicle;"]
+doc = "A new member's value is bound unless asked otherwise; the inherited value it overrides is a default, as validateFeatureValueOverriding allows."
+
+[[example]]
+change = "createValue"
+model = "Overrides"
+at = "Overrides::Vehicle::label"
+args = { value = { string = "racer" }, ctx = "Overrides::car" }
+after = ["part car : Vehicle {", 'attribute :>> label = "racer";', "}"]
+removed = ["part car : Vehicle;"]
+findings = ["validateFeatureValueOverriding"]
+doc = "The inherited value is bound, not a default: the commit goes through and reports the rule (KerML 8.3.4.10.2)."
+
+[[example]]
+change = "createValue"
+model = "Overrides"
+at = "Overrides::Vehicle::color"
+args = { value = { reference = "Overrides::Color::red" }, ctx = "Overrides::car" }
+after = ["part car : Vehicle {", "attribute :>> color = Color::red;", "}"]
+removed = ["part car : Vehicle;"]
+
+[[example]]
+change = "createValue"
+model = "Overrides"
+at = "Overrides::Vehicle::mass"
+args = { value = { integer = 2600 }, ctx = "Overrides::van" }
+after = ["attribute :>> mass = 2600;"]
+survive = ["Overrides::van"]
+doc = "van has its own member redefining mass: that member takes the value, keeping its kind."
+
+[[example]]
+change = "createValue"
+model = "Overrides"
+at = "Overrides::Vehicle::mass"
+args = { value = { integer = 9500 }, ctx = "Overrides::Truck" }
+after = ["attribute :>> mass default = 9500;"]
+doc = "The subtype's own member takes the value; the kind it had, a default, is kept."
+
+[[example]]
+change = "createValue"
+model = "Overrides"
+at = "Overrides::Vehicle::mass"
+args = { value = { integer = 12000 }, ctx = "Overrides::truck" }
+after = ["part truck : Truck {", "attribute :>> mass = 12000;", "}"]
+removed = ["part truck : Truck;"]
+doc = "truck sees mass as Truck redefines it: the new member redefines that one."
+
+[[example]]
+change = "createValue"
+model = "Overrides"
+at = "Overrides::Vehicle::mass"
+args = { value = { integer = 1 }, ctx = "Overrides::Vehicle" }
+after = ["attribute mass = 1;"]
+findings = ["validateFeatureValueOverriding", "validateFeatureValueOverriding"]
+doc = "In the feature's owning type, the feature's own value. It is bound, and Truck and van redefine mass with values of their own: each of them now breaks the rule (KerML 8.3.4.10.2), and the commit reports both."
+
+[[example]]
+change = "createValue"
+model = "Engines"
+at = "Engines::Engine::maxTorque"
+args = { value = { integer = 300 }, ctx = "Engines::Car::engine" }
+after = ["part engine : Engine {", "attribute :>> maxTorque = 300;", "}"]
+removed = ["part engine : Engine;"]
+findings = ["validateFeatureValueOverriding"]
+doc = "sportEngine specializes engine, so its redefinition of maxTorque now names engine's new member (KerML 8.3.3.3.8), whose value is bound: the commit reports the rule (KerML 8.3.4.10.2)."
+note = "SysML Toolkit v0.13.0: NotAnswered (it refuses a reference that changes its target, here sportEngine's `:>> maxTorque`)."
+
+[[example]]
+change = "createValue"
+model = "Overrides"
+at = "Overrides::Vehicle::mass"
+args = { value = { integer = 1 }, ctx = "Overrides::Color" }
+refused = true
+doc = "Color has no feature that is, or redefines, Vehicle::mass."
+
+[[example]]
+change = "createValue"
+model = "Overrides"
+at = "Overrides::Vehicle::mass"
+args = { value = { integer = 1 }, ctx = "SI::kilogram" }
+refused = true
+doc = "A library element is not edited, and is no place for a value either."
+
+# ------------------------------------------------------------------ clearValue
+
+[[example]]
+change = "clearValue"
+model = "Edits"
+at = "Edits::Vehicle::wheelCount"
+after = ["attribute wheelCount;"]
+survive = ["Edits::Vehicle::wheelCount"]
+
+[[example]]
+change = "clearValue"
+model = "Edits"
+at = "Edits::Vehicle::speed"
+after = ["attribute speed;"]
+
+[[example]]
+change = "clearValue"
+model = "Edits"
+at = "Edits::Vehicle::mass"
+same = true
+doc = "A feature without a value of its own is left as it is."
+
+[[example]]
+change = "clearValue"
+model = "Overrides"
+at = "Overrides::Vehicle::mass"
+args = { ctx = "Overrides::van" }
+after = ["attribute :>> mass;"]
+survive = ["Overrides::van"]
+doc = "van's member keeps redefining mass, without a value."
+
+[[example]]
+change = "clearValue"
+model = "Overrides"
+at = "Overrides::Vehicle::mass"
+args = { ctx = "Overrides::car" }
+same = true
+doc = "car has no value of its own for mass: nothing changes."
+
+# ------------------------------------------------------------------ setDeclaredName
+
+[[example]]
+change = "setDeclaredName"
+model = "Edits"
+at = "Edits::Vehicle"
+args = { value = "Truck" }
+after = ["part def Truck {", "part car : Truck;"]
+survive = ["Edits::Vehicle", "Edits::Vehicle::mass", "Edits::car"]
+doc = "The reference in car's typing is rewritten."
+
+[[example]]
+change = "setDeclaredName"
+model = "Edits"
+at = "Edits::Vehicle::mass"
+args = { value = "wheelCount" }
+refused = true
+doc = "Another member of Vehicle has the name."
+
+[[example]]
+change = "setDeclaredName"
+model = "Edits"
+at = "Edits::Vehicle::ratio"
+args = { value = "" }
+after = ["attribute '';"]
+doc = "An empty name is a name: the notation writes it `''` (KerML 8.2.2.3), and declaredName has no constraint against it."
+note = "NotAnswered: the SysML Toolkit does not write an empty name."
+
+[[example]]
+change = "setDeclaredName"
+model = "Edits"
+at = "Edits::Vehicle::active"
+args = { value = { none = true } }
+after = ["attribute;"]
+doc = "declaredName is [0..1]: the element keeps its place and loses its name."
+note = "NotAnswered: the SysML Toolkit does not remove a name."
+
+# ------------------------------------------------------------------ scripts: several changes in one edit
+#
+# A script makes several changes in one edit, on its model, and says what follows as an example does
+# (`after`, `removed`, `findings`, `note`), or:
+#   refused      the commit is refused by the contract; the message contains this text. The edit stays open
+#                and its new elements pending; the script then aborts it.
+#   notAnswered  true: the commit answers NotAnswered (the backend cannot write what the contract allows).
+#   reads        after the commit, each { of = <element>, property = <name> } and what it reads: `is` (a
+#                value, an element, or a list of them) or `metaclass` (the metaclass of the element read); or
+#                { valueOf = <feature>, in = <element> (omitted: the feature's owner), is = <a value as in an
+#                example's args>, isDefault, isInitial }: the value the feature has there (edit.toml:
+#                valueHolder, featureValue and the value's `denotes`), and its kind where given.
+# The reads and `gone` decide whether a script passes, on every backend. `after` and `removed` document the text a
+# backend that writes text writes; they are checked there, to keep the documentation current.
+#   gone         elements, found before the edit, that the commit removes: after it, each raises Gone, and
+#                the report's `removed` lists its elementId (and check's, before the commit).
+# Each step is a change of edit.toml (`do`), the element it is made on, and its arguments:
+#   createMember            on, metaclass, membership, visibility, props
+#   newOwnedRelationship    on, metaclass, props
+#   newOwnedRelatedElement  on, metaclass, props
+#   set                     on, property, value
+#   createValue             ctx, feature, value (as in an example's args), isDefault, isInitial
+#   remove                  on, cleanup (omitted: none; else a standard cleanup by its edit.toml name,
+#                           removeReferrer or removeReferringMember)
+#   libraries    which libraries the script's edit may change (`Model.edit(libraries=...)`): none (omitted), user, all.
+# `as` names a step's new element for later steps; `refused` on a step: the step itself is refused (the
+# message contains this text), and the script ends there. An element is { find = <qualified name> }, { new
+# = <a name given with as> }, or either with `first = <property>` (the first element that property reads), or `first`
+# a list of properties, a path: each step the first element its property reads (a single value as it is).
+# A property value in `props`, or set, is a string, a Boolean, a number, an enumeration literal's name, a
+# list of strings, an element, or `{ none = true }`: no value (a read's `is` too).
+
+[models.Creating]
+doc = "Definitions and usages to create in and refer to: a package, a definition with an attribute and documentation, a usage typed by a definition."
+text = '''
+package Creating {
+    part def Vehicle {
+        attribute mass;
+        doc /* A vehicle. */
+    }
+    part def OldEngine;
+    part def Motor;
+    part car : Vehicle {
+        part engine : OldEngine;
+    }
+}
+'''
+
+[models.Kernel]
+doc = "A KerML file: a classifier to specialize."
+file = "Kernel.kerml"
+text = '''
+package Kernel {
+    classifier A;
+}
+'''
+
+[models.Removing]
+doc = "Elements to remove and what refers to them: a definition that types a usage, a feature a subtype redefines and a value refers to, a definition nothing refers to."
+text = '''
+package Removing {
+    part def Engine {
+        attribute maxTorque;
+    }
+    part def Vehicle {
+        part engine : Engine;
+        attribute mass;
+    }
+    part def Truck :> Vehicle {
+        attribute :>> mass = 9000;
+    }
+    part car : Vehicle {
+        attribute load = mass * 2;
+    }
+    part def Unused;
+}
+'''
+
+[[script]]
+name = "a definition created in a package"
+model = "Creating"
+steps = [
+  { do = "createMember", on = { find = "Creating" }, metaclass = "PartDefinition", props = { declaredName = "Engine", isAbstract = true }, as = "engine" },
+]
+after = ["abstract part def Engine;"]
+removed = []
+reads = [
+  { of = { new = "engine" }, property = "qualifiedName", is = "Creating::Engine" },
+  { of = { new = "engine" }, property = "isAbstract", is = true },
+  { of = { new = "engine" }, property = "owningMembership", metaclass = "OwningMembership" },
+]
+
+[[script]]
+name = "a typed usage refers to a new definition"
+model = "Creating"
+steps = [
+  { do = "createMember", on = { find = "Creating" }, metaclass = "PartDefinition", props = { declaredName = "Engine" }, as = "engine" },
+  { do = "createMember", on = { find = "Creating::Vehicle" }, metaclass = "PartUsage", props = { declaredName = "engine" }, as = "part" },
+  { do = "newOwnedRelationship", on = { new = "part" }, metaclass = "FeatureTyping", props = { type = { new = "engine" } } },
+]
+after = ["part def Engine;", "part engine : Engine;"]
+removed = []
+findings = ["validateNamespaceDistinguishibility"]
+reads = [
+  { of = { new = "part" }, property = "type", is = [{ new = "engine" }] },
+  { of = { new = "part" }, property = "owningMembership", metaclass = "FeatureMembership" },
+]
+doc = "car's own engine does not redefine the engine it now inherits: the finding is the specification's."
+
+[[script]]
+name = "values of new attributes"
+model = "Creating"
+steps = [
+  { do = "createMember", on = { find = "Creating::Vehicle" }, metaclass = "AttributeUsage", props = { declaredName = "wheels" }, as = "wheels" },
+  { do = "createValue", ctx = { find = "Creating::Vehicle" }, feature = { new = "wheels" }, value = { integer = 4 } },
+  { do = "createMember", on = { find = "Creating::Vehicle" }, metaclass = "AttributeUsage", props = { declaredName = "doors" }, as = "doors" },
+  { do = "newOwnedRelationship", on = { new = "doors" }, metaclass = "FeatureValue", props = { isDefault = true }, as = "value" },
+  { do = "newOwnedRelatedElement", on = { new = "value" }, metaclass = "LiteralInteger", props = { value = 5 } },
+]
+after = ["attribute wheels = 4;", "attribute doors default = 5;"]
+removed = []
+reads = [
+  { valueOf = { new = "wheels" }, is = { integer = 4 }, isDefault = false },
+  { valueOf = { new = "doors" }, is = { integer = 5 }, isDefault = true },
+]
+
+[[script]]
+name = "a value for an attribute of the model"
+model = "Creating"
+steps = [
+  { do = "newOwnedRelationship", on = { find = "Creating::Vehicle::mass" }, metaclass = "FeatureValue", as = "value" },
+  { do = "newOwnedRelatedElement", on = { new = "value" }, metaclass = "LiteralRational", props = { value = 1500.5 } },
+]
+after = ["attribute mass = 1500.5;"]
+reads = [{ valueOf = { find = "Creating::Vehicle::mass" }, is = { real = "1500.5" } }]
+
+[[script]]
+name = "an end of an existing typing set"
+model = "Creating"
+steps = [
+  { do = "set", on = { find = "Creating::car::engine", first = "ownedTyping" }, property = "type", value = { find = "Creating::Motor" } },
+]
+after = ["part engine : Creating::Motor;"]
+reads = [{ of = { find = "Creating::car::engine" }, property = "type", is = [{ find = "Creating::Motor" }] }]
+doc = "The SysML Toolkit writes the new end by its qualified name."
+
+[[script]]
+name = "an end set by the name of the end it redefines"
+model = "Creating"
+steps = [
+  { do = "set", on = { find = "Creating::car::engine", first = "ownedTyping" }, property = "general", value = { find = "Creating::Motor" } },
+]
+after = ["part engine : Creating::Motor;"]
+doc = "A FeatureTyping's type redefines its general: setting either sets the same end."
+reads = [{ of = { find = "Creating::car::engine" }, property = "type", is = [{ find = "Creating::Motor" }] }]
+
+[[script]]
+name = "an end of an existing typing set to a new definition"
+model = "Creating"
+steps = [
+  { do = "createMember", on = { find = "Creating" }, metaclass = "PartDefinition", props = { declaredName = "NewEngine" }, as = "new" },
+  { do = "set", on = { find = "Creating::car::engine", first = "ownedTyping" }, property = "type", value = { new = "new" } },
+]
+after = ["part def NewEngine;", "part engine : NewEngine;"]
+removed = ["part engine : OldEngine;"]
+reads = [{ of = { find = "Creating::car::engine" }, property = "type", is = [{ new = "new" }] }]
+
+[[script]]
+name = "documentation created"
+model = "Creating"
+steps = [
+  { do = "createMember", on = { find = "Creating::Motor" }, metaclass = "Documentation", props = { body = "Turns energy into motion." }, as = "doc" },
+]
+after = ["part def Motor {", "doc /* Turns energy into motion.*/", "}"]
+removed = ["part def Motor;"]
+reads = [{ of = { new = "doc" }, property = "body", is = "Turns energy into motion." }]
+doc = "KerML 8.2.3.3.2 removes the white space after `/*` from a comment's body and keeps the white space before `*/`: written so, the body reads back as given."
+
+[[script]]
+name = "a documentation's body set"
+model = "Creating"
+steps = [
+  { do = "set", on = { find = "Creating::Vehicle", first = "documentation" }, property = "body", value = "A thing that moves." },
+]
+after = ["doc /* A thing that moves.*/"]
+reads = [{ of = { find = "Creating::Vehicle", first = "documentation" }, property = "body", is = "A thing that moves." }]
+note = "NotAnswered: the SysML Toolkit writes the body as `/* A thing that moves. */`, which reads back with a space after it."
+
+[[script]]
+name = "an alias and an import"
+model = "Creating"
+steps = [
+  { do = "newOwnedRelationship", on = { find = "Creating" }, metaclass = "Membership", props = { memberName = "Drive", memberElement = { find = "Creating::Motor" } } },
+  { do = "createMember", on = { find = "Creating" }, metaclass = "Package", props = { declaredName = "Users" }, as = "users" },
+  { do = "newOwnedRelationship", on = { new = "users" }, metaclass = "NamespaceImport", props = { importedNamespace = { find = "Creating" }, visibility = "private" } },
+]
+after = ["alias Drive for Motor;", "package Users {", "private import Creating::*;", "}"]
+removed = []
+reads = [{ of = { find = "Creating::Drive" }, property = "qualifiedName", is = "Creating::Motor" }]
+
+[[script]]
+name = "a definition in a new usage"
+model = "Creating"
+steps = [
+  { do = "createMember", on = { find = "Creating::Vehicle" }, metaclass = "PartUsage", props = { declaredName = "body" }, as = "body" },
+  { do = "createMember", on = { new = "body" }, metaclass = "PartDefinition", props = { declaredName = "Panel" }, as = "panel" },
+]
+after = ["part body {", "part def Panel;", "}"]
+removed = []
+reads = [
+  { of = { new = "panel" }, property = "qualifiedName", is = "Creating::Vehicle::body::Panel" },
+  { of = { new = "panel" }, property = "owningMembership", metaclass = "OwningMembership" },
+]
+doc = "A new usage also owns the membership of its multiplicity: the new member is found by its own metaclass."
+
+[[script]]
+name = "a membership without its member"
+model = "Creating"
+steps = [{ do = "newOwnedRelationship", on = { find = "Creating" }, metaclass = "OwningMembership" }]
+refused = "ownedMemberElement"
+
+[[script]]
+name = "a subclassification owned by a feature"
+model = "Creating"
+steps = [{ do = "newOwnedRelationship", on = { find = "Creating::car" }, metaclass = "Subclassification", refused = "subclassifier" }]
+doc = "A Type that owns a specialization is its specific (Specialization::owningType subsets specific), and a subclassification's subclassifier is a Classifier: car, a part usage, cannot be one."
+
+[[script]]
+name = "a conjugated port definition is not created"
+model = "Creating"
+steps = [{ do = "createMember", on = { find = "Creating" }, metaclass = "ConjugatedPortDefinition", refused = "is not created here" }]
+doc = "A port definition's conjugate is implied, one per port definition, and comes with it."
+
+[[script]]
+name = "a user's library package is not edited by default"
+model = "Shelf"
+steps = [{ do = "set", on = { find = "Shelf::Crate" }, property = "declaredName", value = "Box", refused = "library package" }]
+doc = "The edit's libraries is none: the model's own elements only."
+
+[[script]]
+name = "a user's library package edited with libraries user"
+model = "Shelf"
+libraries = "user"
+steps = [{ do = "set", on = { find = "Shelf::Crate" }, property = "declaredName", value = "Box" }]
+after = ["part def Box;", "part c : Shelf::Box;"]
+reads = [
+  { of = { find = "Store::c" }, property = "type", is = [{ find = "Shelf::Box" }] },
+  { of = { find = "Shelf::Box" }, property = "declaredName", is = "Box" },
+]
+doc = "With libraries user, a user's library package is edited like the model; the reference to the renamed definition follows it."
+
+[[script]]
+name = "the standard library is not edited with libraries user"
+model = "Shelf"
+libraries = "user"
+steps = [{ do = "set", on = { find = "ScalarValues::Real" }, property = "declaredName", value = "Number", refused = "standard library" }]
+doc = "Only libraries all edits the standard library."
+
+[[script]]
+name = "a typing without its type"
+model = "Creating"
+steps = [
+  { do = "createMember", on = { find = "Creating::Vehicle" }, metaclass = "PartUsage", props = { declaredName = "p" }, as = "p" },
+  { do = "newOwnedRelationship", on = { new = "p" }, metaclass = "FeatureTyping" },
+]
+refused = "FeatureTyping::type [1]"
+
+[[script]]
+name = "a reference to a new element without a name"
+model = "Creating"
+steps = [
+  { do = "createMember", on = { find = "Creating" }, metaclass = "PartDefinition", as = "anonymous" },
+  { do = "createMember", on = { find = "Creating::Vehicle" }, metaclass = "PartUsage", props = { declaredName = "p" }, as = "p" },
+  { do = "newOwnedRelationship", on = { new = "p" }, metaclass = "FeatureTyping", props = { type = { new = "anonymous" } } },
+]
+notAnswered = true
+doc = "The contract allows a reference to any element; a backend that writes text names what it refers to, so it cannot write a reference to an element without a name."
+
+[[script]]
+name = "a feature membership outside a type"
+model = "Creating"
+steps = [
+  { do = "createMember", on = { find = "Creating" }, metaclass = "PartUsage", membership = "FeatureMembership", props = { declaredName = "p" } },
+]
+refused = "owningType"
+
+[[script]]
+name = "an end of the wrong type"
+model = "Creating"
+steps = [
+  { do = "createMember", on = { find = "Creating::Vehicle" }, metaclass = "PartUsage", props = { declaredName = "p" }, as = "p" },
+  { do = "newOwnedRelationship", on = { new = "p" }, metaclass = "FeatureTyping", props = { type = { find = "Creating" } }, refused = "Type, not a Package" },
+]
+
+[[script]]
+name = "a KerML metaclass in a SysML file"
+model = "Creating"
+steps = [{ do = "createMember", on = { find = "Creating" }, metaclass = "Class", props = { declaredName = "C" } }]
+notAnswered = true
+
+[[script]]
+name = "a feature of a definition through an owning membership"
+model = "Creating"
+steps = [
+  { do = "createMember", on = { find = "Creating::Vehicle" }, metaclass = "PartUsage", membership = "OwningMembership", props = { declaredName = "p" } },
+]
+notAnswered = true
+doc = "The SysML notation writes a feature of a definition with a FeatureMembership."
+
+[[script]]
+name = "a name on an owned typing"
+model = "Creating"
+steps = [
+  { do = "createMember", on = { find = "Creating::Vehicle" }, metaclass = "PartUsage", props = { declaredName = "q" }, as = "q" },
+  { do = "newOwnedRelationship", on = { new = "q" }, metaclass = "FeatureTyping", props = { declaredName = "t", type = { find = "Creating::Motor" } } },
+]
+notAnswered = true
+
+[[script]]
+name = "KerML elements in a KerML file"
+model = "Kernel"
+steps = [
+  { do = "createMember", on = { find = "Kernel" }, metaclass = "Class", props = { declaredName = "B" }, as = "b" },
+  { do = "newOwnedRelationship", on = { new = "b" }, metaclass = "Subclassification", props = { superclassifier = { find = "Kernel::A" } } },
+  { do = "createMember", on = { new = "b" }, metaclass = "Feature", props = { declaredName = "f", isComposite = true }, as = "f" },
+  { do = "newOwnedRelationship", on = { new = "f" }, metaclass = "FeatureTyping", props = { type = { find = "Kernel::A" } } },
+]
+after = ["class B :> A {", "composite feature f : A;", "}"]
+removed = []
+reads = [
+  { of = { new = "b", first = "ownedSubclassification" }, property = "superclassifier", is = { find = "Kernel::A" } },
+  { of = { new = "f" }, property = "type", is = [{ find = "Kernel::A" }] },
+  { of = { new = "f" }, property = "isComposite", is = true },
+]
+note = "NotAnswered: the SysML Toolkit parses member text inserted into a KerML file as SysML."
+
+[[script]]
+name = "a redefinition comes to redefine the member that takes its feature's place"
+model = "Engines"
+steps = [{ do = "createValue", ctx = { find = "Engines::Car::engine" }, feature = { find = "Engines::Engine::maxTorque" }, value = { integer = 300 } }]
+reads = [{ of = { find = "Engines::Car::sportEngine::maxTorque", first = "ownedRedefinition" }, property = "redefinedFeature", is = { find = "Engines::Car::engine::maxTorque" } }]
+findings = ["validateFeatureValueOverriding"]
+doc = "engine gets a member redefining Engine::maxTorque, so sportEngine (which specializes engine) no longer inherits Engine::maxTorque: its own maxTorque comes to redefine engine's new member. References stay on their elements; redefinition is the one exception, and the report lists the reference moved."
+note = "NotAnswered: the SysML Toolkit refuses a reference that changes its target, here sportEngine's `:>> maxTorque`."
+
+# ------------------------------------------------------------------ scripts: one kind of value each
+#
+# Every kind of value a setter takes, once: what each language passes to the backend.
+
+[models.Values]
+doc = "A definition with a short name, a value of each literal kind, an undirected feature; another definition; a usage typed by the first."
+text = '''
+package Values {
+    part def <V> Vehicle {
+        attribute count = 4;
+        attribute ratio = 1.5;
+        attribute label = "car";
+        attribute rate;
+    }
+    part def Truck;
+    part car : Vehicle;
+}
+'''
+
+[[script]]
+name = "a string: a name"
+model = "Values"
+steps = [{ do = "set", on = { find = "Values::Truck" }, property = "declaredName", value = "Lorry" }]
+after = ["part def Lorry;"]
+reads = [{ of = { find = "Values::Lorry" }, property = "declaredName", is = "Lorry" }]
+
+[[script]]
+name = "a Boolean"
+model = "Values"
+steps = [{ do = "set", on = { find = "Values::Truck" }, property = "isAbstract", value = true }]
+after = ["abstract part def Truck;"]
+reads = [{ of = { find = "Values::Truck" }, property = "isAbstract", is = true }]
+note = "NotAnswered: the SysML Toolkit sets a declaration's attributes other than its name not yet."
+
+[[script]]
+name = "an integer"
+model = "Values"
+steps = [{ do = "set", on = { find = "Values::Vehicle::count", first = "ownedElement" }, property = "value", value = 7 }]
+after = ["attribute count = 7;"]
+reads = [{ of = { find = "Values::Vehicle::count", first = "ownedElement" }, property = "value", is = 7 }]
+note = "NotAnswered: the SysML Toolkit sets a literal's value not yet."
+
+[[script]]
+name = "a real"
+model = "Values"
+steps = [{ do = "set", on = { find = "Values::Vehicle::ratio", first = "ownedElement" }, property = "value", value = 2.5 }]
+after = ["attribute ratio = 2.5;"]
+reads = [{ of = { find = "Values::Vehicle::ratio", first = "ownedElement" }, property = "value", is = 2.5 }]
+note = "NotAnswered: the SysML Toolkit sets a literal's value not yet."
+
+[[script]]
+name = "a string: a literal's value"
+model = "Values"
+steps = [{ do = "set", on = { find = "Values::Vehicle::label", first = "ownedElement" }, property = "value", value = "truck" }]
+after = ["attribute label = \"truck\";"]
+reads = [{ of = { find = "Values::Vehicle::label", first = "ownedElement" }, property = "value", is = "truck" }]
+note = "NotAnswered: the SysML Toolkit sets a literal's value not yet."
+
+[[script]]
+name = "an enumeration literal"
+model = "Values"
+steps = [{ do = "set", on = { find = "Values::Vehicle::rate" }, property = "direction", value = "out" }]
+after = ["out attribute rate;"]
+reads = [{ of = { find = "Values::Vehicle::rate" }, property = "direction", is = "out" }]
+note = "NotAnswered: the SysML Toolkit sets a declaration's attributes other than its name not yet."
+
+[[script]]
+name = "a list of strings"
+model = "Values"
+steps = [{ do = "set", on = { find = "Values::Truck" }, property = "aliasIds", value = ["Lorry", "Hauler"] }]
+notAnswered = true
+doc = "No textual notation writes aliasIds: a backend that edits text cannot keep them."
+
+[[script]]
+name = "an element"
+model = "Values"
+steps = [{ do = "set", on = { find = "Values::car", first = "ownedTyping" }, property = "type", value = { find = "Values::Truck" } }]
+after = ["part car : Values::Truck;"]
+reads = [{ of = { find = "Values::car", first = "ownedTyping" }, property = "type", is = { find = "Values::Truck" } }]
+doc = "The SysML Toolkit writes the new end by its qualified name."
+
+[[script]]
+name = "no value"
+model = "Values"
+steps = [{ do = "set", on = { find = "Values::Vehicle" }, property = "declaredShortName", value = { none = true } }]
+after = ["part def Vehicle {"]
+reads = [{ of = { find = "Values::Vehicle" }, property = "declaredShortName", is = { none = true } }]
+note = "NotAnswered: the SysML Toolkit sets a declaration's attributes other than its name not yet."
+
+# ------------------------------------------------------------------ scripts: removing elements
+
+[[script]]
+name = "an element nothing refers to"
+model = "Removing"
+steps = [{ do = "remove", on = { find = "Removing::Unused" } }]
+after = []
+removed = ["part def Unused;"]
+gone = [{ find = "Removing::Unused" }]
+reads = [{ of = { find = "Removing::Engine" }, property = "declaredName", is = "Engine" }]
+
+[[script]]
+name = "a referenced element without a cleanup"
+model = "Removing"
+steps = [{ do = "remove", on = { find = "Removing::Engine" } }]
+refused = "still referred to"
+doc = "Vehicle's engine is typed by Engine; with no cleanup, the reference would be left pointing at nothing."
+
+[[script]]
+name = "the referring members go with the element"
+model = "Removing"
+steps = [{ do = "remove", on = { find = "Removing::Engine" }, cleanup = "removeReferringMember" }]
+after = []
+removed = ["part def Engine {", "attribute maxTorque;", "}", "part engine : Engine;"]
+gone = [{ find = "Removing::Engine" }, { find = "Removing::Engine::maxTorque" }, { find = "Removing::Vehicle::engine" }]
+reads = [{ of = { find = "Removing::Vehicle" }, property = "declaredName", is = "Vehicle" }]
+
+[[script]]
+name = "a feature, the member that redefines it and the member whose value refers to it"
+model = "Removing"
+steps = [{ do = "remove", on = { find = "Removing::Vehicle::mass" }, cleanup = "removeReferringMember" }]
+after = []
+removed = ["attribute mass;", "attribute :>> mass = 9000;", "attribute load = mass * 2;"]
+gone = [{ find = "Removing::Vehicle::mass" }, { find = "Removing::car::load" }]
+reads = [
+  { of = { find = "Removing::Truck" }, property = "ownedFeature", is = [] },
+  { of = { find = "Removing::car" }, property = "declaredName", is = "car" },
+]
+doc = "Truck's mass redefines Vehicle's (a Redefinition); car's load refers to it in its value (the Membership of a feature reference, inside the expression): the member declaration holding each goes."
+
+[[script]]
+name = "the references to what the element owns are cleaned up first"
+model = "Removing"
+steps = [{ do = "remove", on = { find = "Removing::Vehicle" }, cleanup = "removeReferringMember" }]
+after = []
+removed = ["part def Vehicle {", "part engine : Engine;", "attribute mass;", "}", "part def Truck :> Vehicle {", "attribute :>> mass = 9000;", "}", "part car : Vehicle {", "attribute load = mass * 2;", "}"]
+gone = [{ find = "Removing::Vehicle" }, { find = "Removing::Vehicle::mass" }, { find = "Removing::Truck" }, { find = "Removing::car" }]
+reads = [{ of = { find = "Removing::Engine" }, property = "declaredName", is = "Engine" }]
+doc = "Truck's mass and car's load refer to Vehicle's mass, which Vehicle owns: they go first; then Truck (which specializes Vehicle) and car (typed by it), Truck's mass with Truck."
+
+[[script]]
+name = "the referring relationships go with the element"
+model = "Removing"
+steps = [{ do = "remove", on = { find = "Removing::Engine" }, cleanup = "removeReferrer" }]
+notAnswered = true
+reads = [{ of = { find = "Removing::Vehicle::engine" }, property = "ownedTyping", is = [] }]
+gone = [{ find = "Removing::Engine" }]
+doc = "The typing of Vehicle's engine goes, and the usage stays, untyped."
+
+[[script]]
+name = "a relationship on its own"
+model = "Removing"
+steps = [{ do = "remove", on = { find = "Removing::Vehicle::engine", first = "ownedTyping" } }]
+notAnswered = true
+reads = [{ of = { find = "Removing::Vehicle::engine" }, property = "ownedTyping", is = [] }]
+doc = "The typing of Vehicle's engine by Engine goes; the usage stays, untyped. Nothing refers to the typing. (Removing car's typing by Vehicle instead would leave car's load referring to mass, which car no longer has: the commit goes through and reports it.)"
+
+[[script]]
+name = "a library element"
+model = "Removing"
+steps = [{ do = "remove", on = { find = "ScalarValues::Real" }, refused = "standard library" }]
+
+[models.Declarations]
+doc = "Member declarations that are relationships or hold one: an alias, a dependency, a usage that subsets a feature chain."
+text = '''
+package Declarations {
+    part def Source;
+    part def Target;
+    part holder {
+        part held;
+    }
+    part chained :> holder.held;
+    package Inner {
+        alias Other for Declarations::Target;
+        dependency Uses from Declarations::Source to Declarations::Target;
+        part kept;
+    }
+}
+'''
+
+[models.Mounting]
+doc = "A part mounted by a connection, and a connection definition whose ends are declared on their own."
+text = '''
+package Mounting {
+    part def Sensor;
+    part def Slot;
+    connection def Link {
+        end part held : Sensor;
+        end part holder : Slot;
+    }
+    part lander {
+        part slot : Slot;
+        part sensor : Sensor;
+        part spare : Sensor;
+        connection mount connect sensor to slot;
+    }
+}
+'''
+
+[models.Mounts]
+doc = "A connection definition whose first end is the slot, a lander with two slots, and a sensor mounted in the first through a connection whose other end is a feature chain."
+text = '''
+package Mounts {
+    part def Sensor { port mount; }
+    connection def Link { end port slot; end port held; }
+    part lander {
+        port corner1;
+        port corner2;
+        part nav { part sensor1 : Sensor; }
+        connection m1 : Link connect corner1 to nav.sensor1.mount;
+    }
+}
+'''
+
+[models.Shelf]
+doc = "A user's library package, and a package that uses its definition."
+text = '''
+library package Shelf {
+    part def Crate;
+}
+package Store {
+    part c : Shelf::Crate;
+}
+'''
+
+[models.KernelDeclarations]
+doc = "A KerML file: a specialization declared on its own in a package."
+file = "KernelDeclarations.kerml"
+text = '''
+package KernelDeclarations {
+    class Sub;
+    class Base;
+    package Inner {
+        specialization Spec subtype KernelDeclarations::Sub specializes KernelDeclarations::Base;
+        class Kept;
+    }
+}
+'''
+
+[[script]]
+name = "a dependency is the member that refers"
+model = "Declarations"
+steps = [{ do = "remove", on = { find = "Declarations::Source" }, cleanup = "removeReferringMember" }]
+after = []
+removed = ["part def Source;", "dependency Uses from Declarations::Source to Declarations::Target;"]
+gone = [{ find = "Declarations::Source" }]
+reads = [{ of = { find = "Declarations::Inner::kept" }, property = "declaredName", is = "kept" }]
+doc = "The dependency is a member declaration of Inner: it goes, Inner and its other members stay."
+
+[[script]]
+name = "an alias is the member that refers"
+model = "Declarations"
+steps = [{ do = "remove", on = { find = "Declarations::Target" }, cleanup = "removeReferringMember" }]
+after = []
+removed = ["part def Target;", "alias Other for Declarations::Target;", "dependency Uses from Declarations::Source to Declarations::Target;"]
+gone = [{ find = "Declarations::Target" }]
+reads = [{ of = { find = "Declarations::Inner::kept" }, property = "declaredName", is = "kept" }]
+doc = "The alias and the dependency are member declarations of Inner: they go, Inner and its other members stay."
+note = "NotAnswered: the SysML Toolkit removes a membership only with the member declaration that writes it, and an alias owns no member."
+
+[[script]]
+name = "a feature chain's member is the usage that holds it"
+model = "Declarations"
+steps = [{ do = "remove", on = { find = "Declarations::holder" }, cleanup = "removeReferringMember" }]
+after = []
+removed = ["part holder {", "part held;", "}", "part chained :> holder.held;"]
+gone = [{ find = "Declarations::holder" }, { find = "Declarations::chained" }]
+reads = [{ of = { find = "Declarations::Target" }, property = "declaredName", is = "Target" }]
+doc = "chained subsets the chain holder.held: the chain is owned by chained's subsetting, so chained goes, not the chain alone."
+
+[[script]]
+name = "a part and a connection to it, in one edit"
+model = "Mounts"
+steps = [
+  { do = "createMember", on = { find = "Mounts::lander::nav" }, metaclass = "PartUsage", props = { declaredName = "sensor2" }, as = "s2" },
+  { do = "newOwnedRelationship", on = { new = "s2" }, metaclass = "FeatureTyping", props = { type = { find = "Mounts::Sensor" } } },
+  { do = "newOwnedRelationship", on = { new = "s2" }, metaclass = "Subsetting", props = { subsettedFeature = { find = "Mounts::lander::nav::sensor1" } } },
+  { do = "createMember", on = { find = "Mounts::lander" }, metaclass = "ConnectionUsage", props = { declaredName = "m2" }, as = "c" },
+  { do = "newOwnedRelationship", on = { new = "c" }, metaclass = "FeatureTyping", props = { type = { find = "Mounts::Link" } } },
+  { do = "newOwnedRelationship", on = { new = "c" }, metaclass = "EndFeatureMembership", as = "em1" },
+  { do = "newOwnedRelatedElement", on = { new = "em1" }, metaclass = "ReferenceUsage", props = { isEnd = true }, as = "end1" },
+  { do = "newOwnedRelationship", on = { new = "end1" }, metaclass = "ReferenceSubsetting", props = { referencedFeature = { find = "Mounts::lander::corner2" } } },
+  { do = "newOwnedRelationship", on = { new = "c" }, metaclass = "EndFeatureMembership", as = "em2" },
+  { do = "newOwnedRelatedElement", on = { new = "em2" }, metaclass = "ReferenceUsage", props = { isEnd = true }, as = "end2" },
+  { do = "newOwnedRelationship", on = { new = "end2" }, metaclass = "ReferenceSubsetting", as = "rs2" },
+  { do = "newOwnedRelatedElement", on = { new = "rs2" }, metaclass = "Feature", as = "chain" },
+  { do = "newOwnedRelationship", on = { new = "chain" }, metaclass = "FeatureChaining", props = { chainingFeature = { find = "Mounts::lander::nav" } } },
+  { do = "newOwnedRelationship", on = { new = "chain" }, metaclass = "FeatureChaining", props = { chainingFeature = { new = "s2" } } },
+  { do = "newOwnedRelationship", on = { new = "chain" }, metaclass = "FeatureChaining", props = { chainingFeature = { find = "Mounts::Sensor::mount" } } },
+  { do = "set", on = { new = "rs2" }, property = "referencedFeature", value = { new = "chain" } },
+]
+after = ["part sensor2 : Sensor :> sensor1;", "connection m2 : Link connect corner2 to nav.sensor2.mount;"]
+removed = []
+reads = [
+  { of = { new = "s2" }, property = "type", is = [{ find = "Mounts::Sensor" }] },
+  { of = { new = "c" }, property = "type", is = [{ find = "Mounts::Link" }] },
+  { of = { new = "chain" }, property = "chainingFeature", is = [{ find = "Mounts::lander::nav" }, { new = "s2" }, { find = "Mounts::Sensor::mount" }] },
+]
+doc = "A sensor added to the navigation part, typed and subsetting the sensor it joins, and a connection that mounts it in the free slot: its second end is a feature chain through the new part, which is pending until the commit. A feature an end feature membership owns is an end (validateEndFeatureMembershipIsEnd): the ends are created with isEnd, and so redefine Link's ends by position."
+note = "NotAnswered: the SysML Toolkit does not write a new connection's ends yet."
+
+[[script]]
+name = "a connection end moved to another slot"
+model = "Mounts"
+steps = [
+  { do = "set", on = { find = "Mounts::lander::m1", first = ["connectorEnd", "ownedReferenceSubsetting"] }, property = "referencedFeature", value = { find = "Mounts::lander::corner2" } },
+]
+after = ["connection m1 : Link connect Mounts::lander::corner2 to nav.sensor1.mount;"]
+reads = [
+  { of = { find = "Mounts::lander::m1", first = ["connectorEnd", "ownedReferenceSubsetting"] }, property = "referencedFeature", is = { find = "Mounts::lander::corner2" } },
+  { of = { find = "Mounts::lander::m1", first = ["connectorEnd"] }, property = "declaredName", is = { none = true } },
+]
+doc = "The connection stays the same element: only its first end's reference subsetting changes, from corner1 to corner2. The SysML Toolkit writes the new end by its qualified name."
+
+[[script]]
+name = "a connection is the member that refers through its end"
+model = "Mounting"
+steps = [{ do = "remove", on = { find = "Mounting::lander::sensor" }, cleanup = "removeReferringMember" }]
+after = []
+removed = ["part sensor : Sensor;", "connection mount connect sensor to slot;"]
+gone = [{ find = "Mounting::lander::sensor" }, { find = "Mounting::lander::mount" }]
+reads = [{ of = { find = "Mounting::lander::spare" }, property = "declaredName", is = "spare" }]
+doc = "`connect sensor to slot` declares the connection's ends with it: the member that refers to sensor is the connection, which goes; the lander's other members stay."
+
+[[script]]
+name = "an end a connection definition declares is the member that refers"
+model = "Mounting"
+steps = [{ do = "remove", on = { find = "Mounting::Sensor" }, cleanup = "removeReferringMember" }]
+after = []
+removed = ["part def Sensor;", "end part held : Sensor;", "part sensor : Sensor;", "part spare : Sensor;", "connection mount connect sensor to slot;"]
+gone = [{ find = "Mounting::Sensor" }, { find = "Mounting::Link::held" }, { find = "Mounting::lander::sensor" }, { find = "Mounting::lander::mount" }]
+reads = [{ of = { find = "Mounting::Link::holder" }, property = "declaredName", is = "holder" }]
+findings = ["validateAssociationRelatedTypes"]
+doc = "Link's end `held` is declared on its own, typed by Sensor: it goes, Link and its other end stay, and the commit reports the rule Link now breaks (one end). The usages typed by Sensor go, and the connection with the usage it connects."
+
+[[script]]
+name = "a specialization declared on its own is the member that refers"
+model = "KernelDeclarations"
+steps = [{ do = "remove", on = { find = "KernelDeclarations::Base" }, cleanup = "removeReferringMember" }]
+after = []
+removed = ["class Base;", "specialization Spec subtype KernelDeclarations::Sub specializes KernelDeclarations::Base;"]
+gone = [{ find = "KernelDeclarations::Base" }]
+reads = [{ of = { find = "KernelDeclarations::Inner::Kept" }, property = "declaredName", is = "Kept" }]
+doc = "Spec refers to Base through its general end: it goes, Inner and Sub stay."

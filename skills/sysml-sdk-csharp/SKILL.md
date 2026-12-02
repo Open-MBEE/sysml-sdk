@@ -1,6 +1,6 @@
 ---
 name: sysml-sdk-csharp
-description: Writes C# (.NET 8) code that reads, navigates and queries SysML v2 and KerML models with the OpenMBEE.SysML NuGet package, through the OpenMBEE SysML Toolkit (a native binding library), the SysML v2 Pilot Implementation, or a full-form interchange JSON payload. Use when a task involves loading .sysml/.kerml files or SysML v2 JSON in C#, walking parts, features, states, connections or requirements, evaluating a model's expressions, or answering questions about a SysML v2 model with code.
+description: Writes C# (.NET 8) code that reads, navigates and queries SysML v2 and KerML models with the OpenMBEE.SysML NuGet package, through the OpenMBEE SysML Toolkit (a native binding library), the SysML v2 Pilot Implementation, or a full-form interchange JSON payload. Use when a task involves loading .sysml/.kerml files or SysML v2 JSON in C#, walking parts, features, states, connections or requirements, evaluating a model's expressions, answering questions about a SysML v2 model with code, or changing a model (values, names, new or removed elements) through an edit.
 ---
 
 # SysML v2 SDK for C#
@@ -17,7 +17,8 @@ interface inheritance. A model comes from one of three backends:
 - **a payload**: a full-form interchange JSON export from any SysML v2 tool, pure .NET.
 
 Besides the specification's members, the interfaces have `Find` convenience members (`FindParts()`,
-`FindPartDefs()`, `FindValue()`, ...) for what takes several steps in the specification.
+`FindPartDefs()`, `FindValue()`, ...) for what takes several steps in the specification, and the
+SysML Toolkit and Pilot Implementation backends edit a model (`model.Edit(...)`, see Editing).
 
 The SDK never guesses. A member the SysML Toolkit does not answer throws
 `NotImplementedInToolkitException` with the reason the SysML Toolkit gives; a reference that does
@@ -27,7 +28,7 @@ value; read around them as described below, or report them.
 ## Setup
 
 ```sh
-dotnet add package OpenMBEE.SysML --version 0.2.0 --source <folder with the .nupkg>
+dotnet add package OpenMBEE.SysML --version 0.3.0 --source <folder with the .nupkg>
 ```
 
 `--source` is not saved in the project; for later restores (another machine, a cleared cache), add
@@ -60,7 +61,7 @@ var libraryJson = StandardLibrary.Json();       // the library as JSON, for a pa
 `StandardLibrary.Json()` downloads the JSON from the SDK's GitHub release on its first call (checked
 against the SHA-256 GitHub states, kept in the user cache; later calls read the cache) and throws
 `LibraryUnavailableException` with instructions when it cannot. Offline, `SYSML_LIBRARY_JSON` names a
-copy (the `sysml.library.full.json` of the release's `sysml_library-0.2.0.zip`). Call only the one
+copy (the `sysml.library.full.json` of the release's `sysml_library-0.3.0.zip`). Call only the one
 the chosen backend needs.
 
 Costs: opening a model with the standard library takes one to three seconds; the SysML Toolkit's
@@ -154,27 +155,32 @@ var model = new Model(pilot);
   nullable: `bool?` (test `== true`), `long?` for Integer, `double?` for Real, `string?` (enumeration
   values are lowercase strings: `"requirement"`). `sourceFeature` is one feature, `targetFeature` a
   list. An unnamed element has `name` null.
-- **Identity:** within one model, `Equals`/`GetHashCode` go by element id, so elements work in
+- **Identity:** within one model, `Equals`/`GetHashCode` go by element id (on the SysML Toolkit by
+  the element's handle, which stays the same across edits), so elements work in
   `HashSet`/`Dictionary`. The same element read through two models (the SysML Toolkit's and its
   export's) is not `Equals`: compare their `ElementId`s.
-- **Errors:** `NotImplementedInToolkitException`, `UnresolvedReferenceException`, `GoneException`,
-  all `SdkException`s. An operation argument that must be an element and is null throws
+- **Errors:** `NotImplementedInToolkitException`, `UnresolvedReferenceException`,
+  `InvalidModelException` (a reference to an element of the wrong metaclass), `GoneException`, all
+  `SdkException`s. An operation argument that must be an element and is null throws
   `ArgumentException`.
-- **Operations** need the SysML Toolkit (a payload throws for every one) and take the
+- **Operations** need a backend that computes them, the SysML Toolkit or the
+  Pilot Implementation (a payload throws for every one) and take the
   specification's parameters in order, as the interfaces declare them
-  (`inheritedMemberships(excludedNamespaces, excludedTypes, excludeImplied)`). The SysML Toolkit has
-  a body for about a third of them and answers a call only where its evidence for the model is
-  complete. Answered on a typical model: `effectiveName()` (not on every unnamed feature),
-  `effectiveShortName()`, `resolveGlobal`, `supertypes(true)` (the argument is `excludeImplied`),
-  `evaluate(target)` (target: the element to evaluate in, such as the part usage, never null; it
-  returns elements, such as the literal a feature is bound to), `modelLevelEvaluable`. Refused
-  there: `resolve`, `resolveLocal`, `resolveVisible`, `visibleMemberships`, `namesOf`,
-  `inheritedMemberships`, `supertypes(false)`. No body at all: `isCompatibleWith`, `specializes`,
-  `allSupertypes`, `directionOf`, ... Catch the refusal.
+  (`inheritedMemberships(excludedNamespaces, excludedTypes, excludeImplied)`). The SysML Toolkit evaluates every
+  operation the specification declares and refuses a call where its evidence for the model is
+  incomplete (as without the standard library). On a typical model read with the standard library all of these
+  answer, on both backends: `effectiveName()` (not on
+  every unnamed feature), `effectiveShortName()`, `resolve`, `resolveGlobal`, `resolveLocal`,
+  `resolveVisible`, `visibleMemberships`, `namesOf`, `inheritedMemberships`, `supertypes(true)` (the
+  argument is `excludeImplied`), `allSupertypes()`, `specializes`, `isCompatibleWith`, `directionOf`,
+  `modelLevelEvaluable`, `evaluate(target)` (target: the element to evaluate in, such as the part
+  usage, never null; it returns elements, such as the literal a feature is bound to). The answers can
+  differ: `allSupertypes()` includes the type itself on the SysML Toolkit, as the specification
+  says, and leaves it out on the Pilot Implementation. Catch the refusal.
 
 ## Convenience members
 
-Besides the specification's members, the interfaces have `Find` members (312), each defined by the
+Besides the specification's members, the interfaces have `Find` members (318), each defined by the
 SDK over the specification's properties and operations; every one has its definition as XML
 documentation. Use one wherever it answers: one call instead of a walk.
 
@@ -197,33 +203,85 @@ t.FindLowerBound(); t.FindUpperBound();   // t's own multiplicity as a Literal; 
 
 - The feature kinds (27): `FindAttributes`, `FindPorts`, `FindItems`, `FindActions`, `FindStates`,
   `FindConnections`, `FindRequirements`, `FindConstraints`, ... Every list takes `scope`,
-  `visibility` (`VisibilityFilter.Public`, `Protected`; `Any` by default) and `library` (`true`
-  keeps what the standard library's types contribute, left out by default). On a namespace:
+  `visibility` (`VisibilityFilter.Public`, `Protected`; `Any` by default) and `libraries`
+  (`Libraries.User` by default: a user's library packages are kept, the standard library's
+  contributions left out; `Libraries.None`: the model's own elements only; `Libraries.All`). On a namespace:
   `Find<Kind>Defs()`, `Find<Kind>Def(name)`, `Find<Kind>DefsByName()`, and the usages it has through
   any membership, `FindMember<Kinds>()`.
 - Also: `FindSubsettedFeatures()`, `FindRedefinedFeatures()`, `FindReferencedFeature()`,
-  `FindEffectiveFeature(f)`, `FindUnit()` (`1500 [kg]`: `SI::kilogram`), `FindParameters()`,
+  `FindEffectiveFeature(f)`, `FindUnit()` (`1500 [kg]`: the reference `kg`, whose `referent` is
+  `SI::kilogram`; `3 [m/s]`: the expression `m/s`), `FindQuantity()` (the number and that unit), `FindParameters()`,
   `FindInputs()`, `FindOutputs()`, `FindInitialStates()`, `FindAcceptedTypes()`,
   `FindIsAcceptedType(t)`, `FindResultExpression()`, `FindPath()`, `FindAppliedMetadata()`,
-  `FindDocText()`.
+  `FindLibraryKind()` (a string: `"none"`, `"user"`, or `"standard"`), `FindSubject()`,
+  `FindActors()`, `FindStakeholders()`, `FindObjective()`, `FindDocText()`.
 - `RefusedException` (a `NotAnsweredException`): the member's definition gives no answer for this
   element (`FindLiteral()` of `2 * x`, or of a value with a unit). `NotAnsweredException`: the
   backend cannot answer something the member reads, named in the message
   (`NotImplementedInToolkitException` from the SysML Toolkit).
 - **On the Pilot Implementation** every member answers.
-- **On the SysML Toolkit**, the members answer: every list, lookup and exact list in the owned scope;
-  the definition lists and name maps of a package; the types, supertypes, subsettings and
-  redefinitions as written; values, unsigned literals and own bounds; paths, metadata and
-  documentation. They are refused, with the reason: the inherited scope and `Scope.All` of feature
-  and member lists and the semantic lists (`specializes()`), `FindEffectiveFeature`, the implied
-  supertypes, `FindParameters`, `FindInputs` and `FindOutputs` (`directionOf()`), the accepted types
-  (`payloadParameter`), `FindInitialStates`, `FindResultExpression`, and a literal with a sign or a
-  unit (`argument`). For those, use the helpers below: `FeaturesWithInherited`, `AcceptedTypes`,
-  `InitialStates`, `Number`.
+- **On the SysML Toolkit** (`v0.13.0`), the members answer on the SDK's examples, every scope included,
+  except where the toolkit refuses a property they read, named in the refusal: the semantic lists and
+  tests of actions, states, calculations, cases, flows, allocations, and attributes (the `type` of
+  behavioral usages and enumeration values); `FindAppliedMetadata` and `FindMemberMetadata` (a metadata usage's
+  `metaclass`); the inherited scope and `Scope.All` of a type whose supertype imports into its body
+  (`inheritedMembership`, `membership`); and `FindTypeArgument` (an operator expression's
+  `ownedFeature`).
 - `FindLowerBound()`/`FindUpperBound()` read the type's own multiplicity only; for SysML's default
   and the multiplicity a usage takes from what it redefines, use `MultiplicityOf` below.
 - Outside the owned scope, a member or definition list is in the backend's order: the specification
   does not define the order of a namespace's memberships.
+
+## Editing
+
+The SysML Toolkit and the Pilot Implementation backends edit; a payload model throws
+`ReadOnlyException`. An edit collects changes and applies all of them or none.
+
+```csharp
+var report = model.Edit(edit =>                     // commits when the block ends; aborts if it throws
+{
+    edit.CreateValue(myCar, mass, 1500);             // ctx, feature, value: myCar's (redefining) mass = 1500
+    spoiler.declaredName = "wing";                   // a setter goes into the model's open edit
+    var trim = edit.CreateMember<AttributeUsage>(sports, properties: new Dictionary<string, object?> { ["declaredName"] = "trim" });
+    edit.Remove(tank, Cleanups.RemoveReferringMember);   // with the member declarations that refer to it
+});
+// Or explicitly: var edit = model.Edit(); ...; edit.Check(); edit.Commit(); (or edit.Abort())
+```
+
+- **Changes** (methods of `Edit`; each is also an extension method on the element, going into the
+  model's open edit or the one passed as `edit:`): `CreateValue(ctx, feature, value, isDefault,
+  isInitial)` / `ClearValue(ctx, feature)` (ctx is the feature's owner for its own value, or a
+  definition or usage that has the feature: its redefining member takes the value, added when
+  missing); `Set(element, "property", value)` or a property setter (`declaredName`, `isAbstract`, a
+  typing's `type`; only stored, settable properties have setters); `NewOwnedRelationship<T>(owner,
+  properties)`, `NewOwnedRelatedElement<T>(relationship, properties)`, `CreateMember<T>(ns,
+  membership:, visibility:, properties:)`; `Remove(element, cleanup)` with `Cleanups.RemoveReferrer`,
+  `Cleanups.RemoveReferringMember`, or a `Cleanup` delegate `(edit, referrer, property, removed)`.
+  Without a cleanup, removing a referred-to element is refused at the commit.
+- **Values are data**, never text: `long`/`int` (any integral type), `double`/`float`, `decimal`
+  (exact), `bool`, `string`, `null`, `new Quantity(1500, kilogram)` (a unit element from the
+  library), or a feature (a reference). Property values: strings, bools, numbers, enumeration
+  literal names (`"private"`), elements.
+- **Pending:** an element the edit creates can be used by later changes in the same edit, but
+  reading it throws `PendingException` until the commit. Reads during an edit see the model before
+  it. After the commit, held elements are the same elements (or throw `GoneException` if removed).
+- **Report** (`EditReport`, from `Check()` without changing anything, or `Commit()`; also
+  `edit.Report`): `TextEdits` (`File`, `Start`, `End` as UTF-8 byte offsets into the text before the
+  commit, `Text`; apply them last offset first), `Created` (empty from `Check()`), `Removed`
+  (elementIds), `Findings` (`Rule`, `Element`, `Message`: validation rules newly broken; the commit
+  still goes through), `Moved` (references the commit retargeted).
+- **Errors:** `RefusedException` (the edit contract forbids the change; the message says why; a
+  refused commit leaves the model unchanged and the edit open: abort or fix it),
+  `NotAnsweredException` (the backend cannot make an allowed change), `NoOpenEditException` (a
+  setter or element-side change with no edit open), `ReadOnlyException`, `PendingException`,
+  `GoneException`, and `ArgumentException` (not a value, a property not set through an edit, an
+  element of another model). One edit per model at a time; a second `model.Edit()` is refused.
+- **Libraries:** an edit changes the model's own elements only; `model.Edit(Libraries.User)` also
+  edits a user's library packages, `model.Edit(Libraries.All)` the standard library too (the scoped
+  form: `model.Edit(changes, Libraries.User)`). `element.FindLibraryKind()` tells which applies.
+- **Backends:** the SysML Toolkit writes the model's text (the report's `TextEdits`; your files
+  change only when you apply them) and reads it back; the Pilot Implementation changes its model in
+  memory only (no text edits).
 
 ## When the SysML Toolkit refuses a read (read this before writing queries)
 

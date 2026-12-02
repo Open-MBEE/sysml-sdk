@@ -10,12 +10,12 @@ generalizations.
 A model is read through one of three backends, with the same classes over all of them:
 
 - **the SysML Toolkit**: the OpenMBEE SysML Toolkit
-  ([Open-MBEE/sysml-toolkit](https://github.com/Open-MBEE/sysml-toolkit), release `v0.12.0`),
+  ([Open-MBEE/sysml-toolkit](https://github.com/Open-MBEE/sysml-toolkit), release `v0.13.0`),
   reached through this SDK's binding library. It reads `.sysml` and `.kerml` text, resolves names,
   computes derived properties and evaluates specification operations;
 - **the Pilot Implementation**: the SysML v2 Pilot Implementation
   ([Systems-Modeling/SysML-v2-Pilot-Implementation](https://github.com/Systems-Modeling/SysML-v2-Pilot-Implementation),
-  release `2026-08`, version 0.62.0), run in Java. It reads the text, resolves names, adds the
+  release `2026-09.1`, version 0.63.1), run in Java. It reads the text, resolves names, adds the
   implied relationships, and computes every property and operation with its own code;
 - **a payload**: a model exported as full-form interchange JSON by any SysML v2 tool, read with no
   native code at all.
@@ -25,10 +25,10 @@ the payload holds. A member the SysML Toolkit does not answer raises `NotImpleme
 the SysML Toolkit's reason, and a reference that does not resolve raises `UnresolvedReference`;
 nothing is silently empty.
 
-This is release 0.2.0, a preview. The payload backend is the dependable path; the SysML Toolkit
-backend is a preview of the SysML Toolkit's own coverage. What the SysML Toolkit does not answer yet
-is listed under **Known limitations** in [CHANGELOG.md](CHANGELOG.md); [STATUS.md](STATUS.md) has
-the numbers.
+This is release 0.3.0, a preview. The payload backend is the dependable path; the SysML Toolkit
+backend is a preview of the SysML Toolkit's own coverage. What the SysML Toolkit does not answer yet,
+and where it answers differently from the specification, is listed under **Known limitations** in
+[STATUS.md](STATUS.md), with the numbers.
 
 ## Get started
 
@@ -66,11 +66,11 @@ How the Python packages are published: [PUBLISHING.md](PUBLISHING.md).
 
 | Language | Asset | Install | SysML Toolkit backend |
 |---|---|---|---|
-| Python 3.10+ | `sysml-0.2.0-py3-none-<platform>.whl` | `pip install sysml` (or the wheel's file) | included in the wheel |
-| JavaScript / TypeScript (Node 20+, browsers) | `sysml-0.2.0.tgz` | `npm install ./sysml-0.2.0.tgz` | included, as WebAssembly |
-| Java 21+ | `sysml-sdk-0.2.0.jar` | put it on the class path | included in the jar |
-| C# (.NET 8) | `OpenMBEE.SysML.0.2.0.nupkg` | `dotnet add package OpenMBEE.SysML --version 0.2.0 --source <folder with the .nupkg>` | included in the package |
-| C++17 | `sysml-sdk-cpp-0.2.0.zip` | put its `include/` on the include path (header-only) | included in the archive (`lib/<target>/`): copy it beside your program |
+| Python 3.10+ | `sysml-0.3.0-py3-none-<platform>.whl` | `pip install sysml` (or the wheel's file) | included in the wheel |
+| JavaScript / TypeScript (Node 20+, browsers) | `sysml-0.3.0.tgz` | `npm install ./sysml-0.3.0.tgz` | included, as WebAssembly |
+| Java 21+ | `sysml-sdk-0.3.0.jar` | put it on the class path, or install it as an OSGi bundle | included in the jar |
+| C# (.NET 8) | `OpenMBEE.SysML.0.3.0.nupkg` | `dotnet add package OpenMBEE.SysML --version 0.3.0 --source <folder with the .nupkg>` | included in the package |
+| C++17 | `sysml-sdk-cpp-0.3.0.zip` | put its `include/` on the include path (header-only) | included in the archive (`lib/<target>/`): copy it beside your program |
 
 - **The standard library.** Most models refer to it (`ScalarValues::Real`, `ISQ::mass`, and
   implicitly `Parts::parts` and the like), so a program gets it first, as each language's guide
@@ -80,7 +80,7 @@ How the Python packages are published: [PUBLISHING.md](PUBLISHING.md).
   `sysml.library/` copied beside the program. The same library as JSON, for payloads, is too large
   for a package: `standard_library_json()` and its counterparts download it from the release on
   their first call (checked against the SHA-256 GitHub states, kept in the user cache, shared by all
-  languages; C++ reads that cache but does not download). `sysml_library-0.2.0.zip` on the release
+  languages; C++ reads that cache but does not download). `sysml_library-0.3.0.zip` on the release
   has both, for machines without access to GitHub (`SYSML_LIBRARY_JSON` names its JSON). It is the
   SysML v2 release's library, under the Eclipse Public License 2.0.
 - **The binding library** comes with every package: the wheel carries the one for its platform,
@@ -88,7 +88,7 @@ How the Python packages are published: [PUBLISHING.md](PUBLISHING.md).
   each of Windows x64, Linux x64, and macOS on Apple silicon and on Intel. The jar copies its library out on first use and loads it; .NET finds the
   NuGet package's; a C++ program finds the one beside its executable. `SYSMLV2_ABI` (and
   `SYSMLV2_ABI_WASM` for JavaScript) overrides it with another build. The release also has each
-  platform's library on its own, `sysmlv2_abi-0.2.0-<target>.zip` (Windows) and `.tar.gz` (others),
+  platform's library on its own, `sysmlv2_abi-0.3.0-<target>.zip` (Windows) and `.tar.gz` (others),
   each with a README.
 
 | Platform | Target | Wheel tag |
@@ -100,7 +100,10 @@ How the Python packages are published: [PUBLISHING.md](PUBLISHING.md).
 | Anywhere JavaScript runs | `wasm32-unknown-unknown` | (in the npm package) |
 
 Java: on JDK 21 run with `--enable-preview`, because the foreign function API the SysML Toolkit
-backend uses is a preview there; from JDK 22 on nothing is needed. The jar serves both. Add
+backend uses is a preview there; from JDK 22 on nothing is needed. The jar serves both. The jar is
+also an OSGi bundle (`org.openmbee.sysml`, which exports its three packages and imports nothing outside
+the JDK), so an Eclipse plug-in can depend on it or carry it on its own class path. The Pilot
+backend runs there as anywhere else, with its own copy of the Pilot in a class loader of its own. Add
 `--enable-native-access=ALL-UNNAMED` to silence the JDK's warning about native access. On macOS, a
 library downloaded through a web browser is quarantined and will not load until the attribute is
 removed: `xattr -d com.apple.quarantine libsysmlv2_abi.dylib`.
@@ -155,8 +158,8 @@ places. The elements it creates by elaboration are among the model's elements.
 The Pilot needs a Java 21 or newer runtime (`JAVA_HOME`, else `java` on the path) and is not part
 of any package. The SDK finds it: `SYSML_PILOT_HOME`, a directory holding a Pilot jar and its
 `sysml.library` (beside it or under `sysml/`, as the Pilot's release archive unpacks); else the copy
-in the user's cache; else the release the SDK is pinned to, `jupyter-sysml-kernel-0.62.0.zip` of
-the Pilot's `2026-08` release, downloaded into that cache on the first use (about 130 MB), checked
+in the user's cache; else the release the SDK is pinned to, `jupyter-sysml-kernel-0.63.1.zip` of
+the Pilot's `2026-09.1` release, downloaded into that cache on the first use (about 130 MB), checked
 against its pinned SHA-256, and shared by all languages. A program in Python, JavaScript, C# or C++
 reaches it through the SDK's Pilot engine, `sysml-pilot-server.jar`, which those packages carry (C++:
 copy it beside the program, or name it in `SYSML_PILOT_SERVER`); the Java SDK has the engine
@@ -192,16 +195,17 @@ library names by ids that resolve nowhere; export with the library.
 
 Every language has the same errors: `NotAnswered` (a member the backend does not answer for this
 element; `NotImplementedInToolkit` is the SysML Toolkit's kind of it), `UnresolvedReference` (a
-reference that does not resolve), `Gone` (an element that is no longer there), `BackendError` (the
-engine behind a backend failed, or is not available); in Java and C# they end in `Exception`, in C++
-they are `not_answered`, `not_implemented_in_toolkit`, `unresolved_reference`, `gone` and
-`backend_error`.
+reference that does not resolve), `InvalidModel` (a reference to an element of the wrong metaclass,
+such as a specialization of a package: the model breaks the metamodel there), `Gone` (an element
+that is no longer there), `BackendError` (the engine behind a backend failed, or is not available);
+in Java and C# they end in `Exception`, in C++ they are `not_answered`, `not_implemented_in_toolkit`,
+`unresolved_reference`, `invalid_model`, `gone` and `backend_error`.
 
 ## Convenience members
 
 Beside the specification's members, every class has members for what takes several steps in the
 specification: `find_parts()`, `find_part("engine")`, `find_part_defs()`,
-`find_part_defs_by_name()`, `find_value().find_literal()`, `find_lower_bound()`, 312 in all
+`find_part_defs_by_name()`, `find_value().find_literal()`, `find_lower_bound()`, 318 in all
 (`findParts` in Java and JavaScript, `FindParts` in C#, `find_parts` in C++). They are the SDK's
 own, so their names start with `find`, and each one is defined over the specification's properties
 and operations, in OCL, in the SDK's contract ([convenience.toml](convenience.toml)). The SysML
@@ -210,20 +214,54 @@ same examples ([convenience-examples.toml](convenience-examples.toml)) check the
 in every language.
 
 - Features by kind (27 kinds), the type's own, the inherited ones or both (`scope`), by visibility,
-  and with or without what the standard library's types contribute (`library`); the definitions a
+  and with or without what the libraries contribute (`libraries`: none, a user's library packages,
+  or all); the definitions a
   namespace owns, by kind, as a list, by name or as a name-keyed map; and members one by one: typing
   and specialization as written, redefinitions, values and literals, multiplicity bounds,
-  parameters, inputs and outputs, accepted types, applied metadata, documentation.
+  parameters, inputs and outputs, a case's or requirement's subject, actors, stakeholders,
+  and objective, accepted types, applied metadata, documentation.
 - A list carries the members of its elements, so calls chain: `package.find_part_defs().find_ports()`.
 - Where a member's definition gives no answer, it raises `Refused`, a kind of `NotAnswered`; where
   the backend cannot answer something a member reads, `NotAnswered` names it. On the examples the
-  Pilot Implementation answers every member; the SysML Toolkit does not answer about a third of them
-  yet, mostly where they read `specializes()`, `directionOf()` or the inherited members.
+  Pilot Implementation answers every member; the SysML Toolkit refuses 26 of the 491 examples, where
+  they read the `type` of behavioral usages, a metadata usage's `metaclass`, the inherited members of a
+  type whose supertype imports into its body, or an operator expression's owned features.
 - In Java, C# and C++, a literal's value and a multiplicity bound are a `Literal`: an integer, a
   real, a Boolean, a string, or unbounded (`*`).
 - Each language's guide shows them in use. Every member, with its definition, its signature in each
   language, its examples and what each backend answers on them, is in the release's
   `sysml-sdk-reference-<version>.html`.
+
+## Editing
+
+The SysML Toolkit and the Pilot Implementation backends edit their model, in every language. An edit
+collects changes and applies all of them or none (`model.edit()`, then `check()`, `commit()`, or
+`abort()`):
+
+- **Values as data.** A feature's value (`create_value`, `clear_value`): a number, a Boolean, a
+  string, a quantity with its unit, a reference to a feature, or none; in the feature's owner, or in a
+  definition or usage that has the feature, through its member that redefines it.
+- **The metamodel.** Every property the specification stores and an edit can set has a setter, and
+  every relationship end too (`vehicle.declaredName = "Truck"`, `typing.type = engine`);
+  `new_owned_relationship` and `new_owned_related_element` create what an element owns, and
+  `create_member` a member with its membership. What each metaclass sets and creates is
+  [edit-metamodel.json](edit-metamodel.json).
+- **Removal.** `remove` takes an element out with what it owns. A cleanup decides what happens to
+  what refers to it: the referring relationship goes (`remove_referrer`), or the member declaration
+  holding the reference (`remove_referring_member`); without one, removing an element something
+  refers to is refused.
+- **The report.** What a commit did: the text edits (on the SysML Toolkit, which writes the model's
+  text; the Pilot Implementation changes its model in memory), the elements created and removed, the
+  validation rules the change newly breaks, and the references it moved.
+- **Identity.** After a commit, every element held before it is the same element, or is gone.
+- **Libraries.** An edit changes the model's own elements; `libraries` opens a user's library
+  packages, or the standard library too.
+
+What an edit may do, and what follows from it, is the SDK's contract
+([edit.toml](edit.toml), in OCL), with examples and scripts ([edit-examples.toml](edit-examples.toml))
+that every language checks on both backends by reading the model back. A backend that cannot make a
+change the contract allows says so (`NotAnswered`): the SysML Toolkit writes text and does not write
+everything yet. Each language's guide shows an edit.
 
 ## Names
 
@@ -285,11 +323,11 @@ cp -r skills/sysml-sdk-python ~/.claude/skills/
 
 The binding library (`abi/`) is a Rust crate that depends on the SysML Toolkit by path: clone it
 beside this repository, under its own name `sysml-toolkit`, at the tag
-`vendor/sysml-toolkit/PIN.json` names under `toolkit` (`v0.12.0`). [abi/README.md](abi/README.md)
+`vendor/sysml-toolkit/PIN.json` names under `toolkit` (`v0.13.0`). [abi/README.md](abi/README.md)
 has the build, the WebAssembly build, and how to move to a newer SysML Toolkit release.
 
 ```sh
-git clone --branch v0.12.0 https://github.com/Open-MBEE/sysml-toolkit
+git clone --branch v0.13.0 https://github.com/Open-MBEE/sysml-toolkit
 git -C sysml-toolkit submodule update --init --depth 1 spec-refs/SysML-v2-Release   # the standard library, for the tests
 cd sysml-sdk/abi && cargo build --release                # the native library, into abi/target/release
 cargo build --release --target wasm32-unknown-unknown       # the WebAssembly build
@@ -330,6 +368,7 @@ python tools/gen_conformance.py       # the conformance checks of every language
 python tools/gen_abi.py               # abi/src/generated.rs
 python tools/gen_abi_convenience.py   # abi/src/generated_convenience.rs, the convenience members
 python tools/gen_pilot_convenience.py # the Pilot engine's dispatch of the convenience members
+python tools/gen_pilot_edit_table.py  # the Pilot engine's copy of the edit table
 python tools/export_example.py --library <sysml.library>
                                       # the example JSON, through the SysML Toolkit: the payloads
                                       #   (examples/vehicle.full.json, examples/queries/models/*.full.json)
@@ -348,13 +387,15 @@ changes those names across the repository.
 python -m pytest -q                   # runtime, conformance, the SysML Toolkit (Annex A needs the
                                       #   sysml-toolkit checkout's spec-refs/SysML-v2-Release)
 python python/demo.py
-node ts/demo.mjs && node ts/conformance.generated.mjs && node ts/toolkit_checks.mjs
+node ts/demo.mjs && node ts/conformance.generated.mjs && node ts/toolkit_checks.mjs && node ts/edit_checks.mjs
 dotnet run --project csharp/OpenMBEE.SysML.Checks -c Release
 javac --enable-preview --release 21 -d java/out $(find java/src -name '*.java')
 java --enable-preview -cp java/out org.openmbee.sysml.checks.Checks
 java --enable-preview -cp java/out org.openmbee.sysml.checks.ToolkitChecks
+java --enable-preview -cp java/out org.openmbee.sysml.checks.EditChecks
 g++ -std=c++17 -Wall -Werror -O0 -I cpp/include -I vendor cpp/checks/checks.cpp cpp/checks/conformance.g.cpp -o cpp/out/checks && cpp/out/checks
 g++ -std=c++17 -Wall -Werror -I cpp/include -I vendor cpp/checks/toolkit_checks.cpp -o cpp/out/toolkit_checks && cpp/out/toolkit_checks
+g++ -std=c++17 -Wall -Werror -I cpp/include -I vendor cpp/checks/edit_checks.cpp -o cpp/out/edit_checks && cpp/out/edit_checks
 cd abi && cargo test --release --lib && python smoke.py ../examples/vehicle.sysml
 ```
 

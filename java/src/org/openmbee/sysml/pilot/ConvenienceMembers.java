@@ -12,7 +12,7 @@ final class ConvenienceMembers {
     private ConvenienceMembers() { }
 
     /** The number of convenience members this dispatch answers. */
-    static final int COUNT = 312;
+    static final int COUNT = 318;
 
     static Object find(Convenience c, Object e, String member, Map<?, ?> a) throws ReflectiveOperationException {
         switch (member) {
@@ -21,232 +21,235 @@ final class ConvenienceMembers {
                 return c.findAcceptedTypes(e);
             case "findAction":
                 c.applicable(e, member, "Type");
-                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "ActionUsage");
+                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "ActionUsage");
             case "findActionDef":
                 c.applicable(e, member, "Namespace");
-                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), "ActionDefinition");
+                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "ActionDefinition");
             case "findActionDefs":
                 c.applicable(e, member, "Namespace");
-                return c.defList(e, Convenience.scope(a, "scope", "owned"), "ActionDefinition");
+                return c.defList(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "ActionDefinition");
             case "findActionDefsByName":
                 c.applicable(e, member, "Namespace");
-                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), "ActionDefinition");
+                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "ActionDefinition");
             case "findActionDefsExact":
                 c.applicable(e, member, "Namespace");
-                return c.defExact(e, Convenience.scope(a, "scope", "owned"), "ActionDefinition");
+                return c.defExact(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "ActionDefinition");
             case "findActionDefsSemantic":
                 c.applicable(e, member, "Namespace");
-                return c.defSemantic(e, Convenience.scope(a, "scope", "owned"), "Actions::Action");
+                return c.defSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "Actions::Action");
             case "findActions":
                 c.applicable(e, member, "Type");
-                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "ActionUsage");
+                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "ActionUsage");
             case "findActionsExact":
                 c.applicable(e, member, "Type");
-                return c.kindExact(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "ActionUsage");
+                return c.kindExact(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "ActionUsage");
             case "findActionsSemantic":
                 c.applicable(e, member, "Type");
-                return c.kindSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "Actions::Action");
+                return c.kindSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "Actions::Action");
+            case "findActors":
+                c.applicable(e, member, "CaseDefinition", "CaseUsage", "RequirementDefinition", "RequirementUsage");
+                return c.findActors(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"));
             case "findAllocation":
                 c.applicable(e, member, "Type");
-                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "AllocationUsage");
+                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "AllocationUsage");
             case "findAllocationDef":
                 c.applicable(e, member, "Namespace");
-                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), "AllocationDefinition");
+                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "AllocationDefinition");
             case "findAllocationDefs":
                 c.applicable(e, member, "Namespace");
-                return c.defList(e, Convenience.scope(a, "scope", "owned"), "AllocationDefinition");
+                return c.defList(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "AllocationDefinition");
             case "findAllocationDefsByName":
                 c.applicable(e, member, "Namespace");
-                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), "AllocationDefinition");
+                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "AllocationDefinition");
             case "findAllocationDefsSemantic":
                 c.applicable(e, member, "Namespace");
-                return c.defSemantic(e, Convenience.scope(a, "scope", "owned"), "Allocations::Allocation");
+                return c.defSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "Allocations::Allocation");
             case "findAllocations":
                 c.applicable(e, member, "Type");
-                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "AllocationUsage");
+                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "AllocationUsage");
             case "findAllocationsSemantic":
                 c.applicable(e, member, "Type");
-                return c.kindSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "Allocations::Allocation");
+                return c.kindSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "Allocations::Allocation");
             case "findAnalysisCase":
                 c.applicable(e, member, "Type");
-                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "AnalysisCaseUsage");
+                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "AnalysisCaseUsage");
             case "findAnalysisCaseDef":
                 c.applicable(e, member, "Namespace");
-                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), "AnalysisCaseDefinition");
+                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "AnalysisCaseDefinition");
             case "findAnalysisCaseDefs":
                 c.applicable(e, member, "Namespace");
-                return c.defList(e, Convenience.scope(a, "scope", "owned"), "AnalysisCaseDefinition");
+                return c.defList(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "AnalysisCaseDefinition");
             case "findAnalysisCaseDefsByName":
                 c.applicable(e, member, "Namespace");
-                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), "AnalysisCaseDefinition");
+                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "AnalysisCaseDefinition");
             case "findAnalysisCaseDefsSemantic":
                 c.applicable(e, member, "Namespace");
-                return c.defSemantic(e, Convenience.scope(a, "scope", "owned"), "AnalysisCases::AnalysisCase");
+                return c.defSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "AnalysisCases::AnalysisCase");
             case "findAnalysisCases":
                 c.applicable(e, member, "Type");
-                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "AnalysisCaseUsage");
+                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "AnalysisCaseUsage");
             case "findAnalysisCasesSemantic":
                 c.applicable(e, member, "Type");
-                return c.kindSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "AnalysisCases::AnalysisCase");
+                return c.kindSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "AnalysisCases::AnalysisCase");
             case "findAppliedMetadata":
                 c.applicable(e, member, "Element");
                 return c.findAppliedMetadata(e);
             case "findAttribute":
                 c.applicable(e, member, "Type");
-                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "AttributeUsage");
+                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "AttributeUsage");
             case "findAttributeDef":
                 c.applicable(e, member, "Namespace");
-                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), "AttributeDefinition");
+                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "AttributeDefinition");
             case "findAttributeDefs":
                 c.applicable(e, member, "Namespace");
-                return c.defList(e, Convenience.scope(a, "scope", "owned"), "AttributeDefinition");
+                return c.defList(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "AttributeDefinition");
             case "findAttributeDefsByName":
                 c.applicable(e, member, "Namespace");
-                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), "AttributeDefinition");
+                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "AttributeDefinition");
             case "findAttributeDefsExact":
                 c.applicable(e, member, "Namespace");
-                return c.defExact(e, Convenience.scope(a, "scope", "owned"), "AttributeDefinition");
+                return c.defExact(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "AttributeDefinition");
             case "findAttributeDefsSemantic":
                 c.applicable(e, member, "Namespace");
-                return c.defSemantic(e, Convenience.scope(a, "scope", "owned"), "Base::DataValue");
+                return c.defSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "Base::DataValue");
             case "findAttributes":
                 c.applicable(e, member, "Type");
-                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "AttributeUsage");
+                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "AttributeUsage");
             case "findAttributesExact":
                 c.applicable(e, member, "Type");
-                return c.kindExact(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "AttributeUsage");
+                return c.kindExact(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "AttributeUsage");
             case "findAttributesSemantic":
                 c.applicable(e, member, "Type");
-                return c.kindSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "Base::DataValue");
+                return c.kindSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "Base::DataValue");
             case "findCalculation":
                 c.applicable(e, member, "Type");
-                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "CalculationUsage");
+                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "CalculationUsage");
             case "findCalculationDef":
                 c.applicable(e, member, "Namespace");
-                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), "CalculationDefinition");
+                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "CalculationDefinition");
             case "findCalculationDefs":
                 c.applicable(e, member, "Namespace");
-                return c.defList(e, Convenience.scope(a, "scope", "owned"), "CalculationDefinition");
+                return c.defList(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "CalculationDefinition");
             case "findCalculationDefsByName":
                 c.applicable(e, member, "Namespace");
-                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), "CalculationDefinition");
+                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "CalculationDefinition");
             case "findCalculationDefsExact":
                 c.applicable(e, member, "Namespace");
-                return c.defExact(e, Convenience.scope(a, "scope", "owned"), "CalculationDefinition");
+                return c.defExact(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "CalculationDefinition");
             case "findCalculationDefsSemantic":
                 c.applicable(e, member, "Namespace");
-                return c.defSemantic(e, Convenience.scope(a, "scope", "owned"), "Calculations::Calculation");
+                return c.defSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "Calculations::Calculation");
             case "findCalculations":
                 c.applicable(e, member, "Type");
-                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "CalculationUsage");
+                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "CalculationUsage");
             case "findCalculationsExact":
                 c.applicable(e, member, "Type");
-                return c.kindExact(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "CalculationUsage");
+                return c.kindExact(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "CalculationUsage");
             case "findCalculationsSemantic":
                 c.applicable(e, member, "Type");
-                return c.kindSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "Calculations::Calculation");
+                return c.kindSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "Calculations::Calculation");
             case "findCase":
                 c.applicable(e, member, "Type");
-                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "CaseUsage");
+                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "CaseUsage");
             case "findCaseDef":
                 c.applicable(e, member, "Namespace");
-                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), "CaseDefinition");
+                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "CaseDefinition");
             case "findCaseDefs":
                 c.applicable(e, member, "Namespace");
-                return c.defList(e, Convenience.scope(a, "scope", "owned"), "CaseDefinition");
+                return c.defList(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "CaseDefinition");
             case "findCaseDefsByName":
                 c.applicable(e, member, "Namespace");
-                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), "CaseDefinition");
+                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "CaseDefinition");
             case "findCaseDefsExact":
                 c.applicable(e, member, "Namespace");
-                return c.defExact(e, Convenience.scope(a, "scope", "owned"), "CaseDefinition");
+                return c.defExact(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "CaseDefinition");
             case "findCaseDefsSemantic":
                 c.applicable(e, member, "Namespace");
-                return c.defSemantic(e, Convenience.scope(a, "scope", "owned"), "Cases::Case");
+                return c.defSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "Cases::Case");
             case "findCases":
                 c.applicable(e, member, "Type");
-                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "CaseUsage");
+                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "CaseUsage");
             case "findCasesExact":
                 c.applicable(e, member, "Type");
-                return c.kindExact(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "CaseUsage");
+                return c.kindExact(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "CaseUsage");
             case "findCasesSemantic":
                 c.applicable(e, member, "Type");
-                return c.kindSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "Cases::Case");
+                return c.kindSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "Cases::Case");
             case "findConcern":
                 c.applicable(e, member, "Type");
-                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "ConcernUsage");
+                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "ConcernUsage");
             case "findConcernDef":
                 c.applicable(e, member, "Namespace");
-                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), "ConcernDefinition");
+                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "ConcernDefinition");
             case "findConcernDefs":
                 c.applicable(e, member, "Namespace");
-                return c.defList(e, Convenience.scope(a, "scope", "owned"), "ConcernDefinition");
+                return c.defList(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "ConcernDefinition");
             case "findConcernDefsByName":
                 c.applicable(e, member, "Namespace");
-                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), "ConcernDefinition");
+                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "ConcernDefinition");
             case "findConcernDefsSemantic":
                 c.applicable(e, member, "Namespace");
-                return c.defSemantic(e, Convenience.scope(a, "scope", "owned"), "Requirements::ConcernCheck");
+                return c.defSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "Requirements::ConcernCheck");
             case "findConcerns":
                 c.applicable(e, member, "Type");
-                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "ConcernUsage");
+                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "ConcernUsage");
             case "findConcernsSemantic":
                 c.applicable(e, member, "Type");
-                return c.kindSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "Requirements::ConcernCheck");
+                return c.kindSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "Requirements::ConcernCheck");
             case "findConnection":
                 c.applicable(e, member, "Type");
-                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "ConnectorAsUsage");
+                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "ConnectorAsUsage");
             case "findConnectionDef":
                 c.applicable(e, member, "Namespace");
-                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), "ConnectionDefinition");
+                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "ConnectionDefinition");
             case "findConnectionDefs":
                 c.applicable(e, member, "Namespace");
-                return c.defList(e, Convenience.scope(a, "scope", "owned"), "ConnectionDefinition");
+                return c.defList(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "ConnectionDefinition");
             case "findConnectionDefsByName":
                 c.applicable(e, member, "Namespace");
-                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), "ConnectionDefinition");
+                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "ConnectionDefinition");
             case "findConnectionDefsExact":
                 c.applicable(e, member, "Namespace");
-                return c.defExact(e, Convenience.scope(a, "scope", "owned"), "ConnectionDefinition");
+                return c.defExact(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "ConnectionDefinition");
             case "findConnectionDefsSemantic":
                 c.applicable(e, member, "Namespace");
-                return c.defSemantic(e, Convenience.scope(a, "scope", "owned"), "Connections::Connection");
+                return c.defSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "Connections::Connection");
             case "findConnections":
                 c.applicable(e, member, "Type");
-                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "ConnectorAsUsage");
+                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "ConnectorAsUsage");
             case "findConnectionsExact":
                 c.applicable(e, member, "Type");
-                return c.kindExact(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "ConnectionUsage");
+                return c.kindExact(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "ConnectionUsage");
             case "findConnectionsSemantic":
                 c.applicable(e, member, "Type");
-                return c.kindSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "Connections::Connection");
+                return c.kindSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "Connections::Connection");
             case "findConstraint":
                 c.applicable(e, member, "Type");
-                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "ConstraintUsage");
+                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "ConstraintUsage");
             case "findConstraintDef":
                 c.applicable(e, member, "Namespace");
-                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), "ConstraintDefinition");
+                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "ConstraintDefinition");
             case "findConstraintDefs":
                 c.applicable(e, member, "Namespace");
-                return c.defList(e, Convenience.scope(a, "scope", "owned"), "ConstraintDefinition");
+                return c.defList(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "ConstraintDefinition");
             case "findConstraintDefsByName":
                 c.applicable(e, member, "Namespace");
-                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), "ConstraintDefinition");
+                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "ConstraintDefinition");
             case "findConstraintDefsExact":
                 c.applicable(e, member, "Namespace");
-                return c.defExact(e, Convenience.scope(a, "scope", "owned"), "ConstraintDefinition");
+                return c.defExact(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "ConstraintDefinition");
             case "findConstraintDefsSemantic":
                 c.applicable(e, member, "Namespace");
-                return c.defSemantic(e, Convenience.scope(a, "scope", "owned"), "Constraints::ConstraintCheck");
+                return c.defSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "Constraints::ConstraintCheck");
             case "findConstraints":
                 c.applicable(e, member, "Type");
-                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "ConstraintUsage");
+                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "ConstraintUsage");
             case "findConstraintsExact":
                 c.applicable(e, member, "Type");
-                return c.kindExact(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "ConstraintUsage");
+                return c.kindExact(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "ConstraintUsage");
             case "findConstraintsSemantic":
                 c.applicable(e, member, "Type");
-                return c.kindSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "Constraints::ConstraintCheck");
+                return c.kindSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "Constraints::ConstraintCheck");
             case "findDeclaredAndImpliedSupertypes":
                 c.applicable(e, member, "Type");
                 return c.findDeclaredAndImpliedSupertypes(e);
@@ -258,13 +261,13 @@ final class ConvenienceMembers {
                 return c.findDeclaredTypes(e);
             case "findDefinition":
                 c.applicable(e, member, "Namespace");
-                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), "Definition");
+                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "Definition");
             case "findDefinitions":
                 c.applicable(e, member, "Namespace");
-                return c.defList(e, Convenience.scope(a, "scope", "owned"), "Definition");
+                return c.defList(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "Definition");
             case "findDefinitionsByName":
                 c.applicable(e, member, "Namespace");
-                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), "Definition");
+                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "Definition");
             case "findDocText":
                 c.applicable(e, member, "Element");
                 return c.findDocText(e);
@@ -273,49 +276,49 @@ final class ConvenienceMembers {
                 return c.findEffectiveFeature(e, c.element(a, "feature"));
             case "findEnumeration":
                 c.applicable(e, member, "Type");
-                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "EnumerationUsage");
+                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "EnumerationUsage");
             case "findEnumerationDef":
                 c.applicable(e, member, "Namespace");
-                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), "EnumerationDefinition");
+                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "EnumerationDefinition");
             case "findEnumerationDefs":
                 c.applicable(e, member, "Namespace");
-                return c.defList(e, Convenience.scope(a, "scope", "owned"), "EnumerationDefinition");
+                return c.defList(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "EnumerationDefinition");
             case "findEnumerationDefsByName":
                 c.applicable(e, member, "Namespace");
-                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), "EnumerationDefinition");
+                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "EnumerationDefinition");
             case "findEnumerations":
                 c.applicable(e, member, "Type");
-                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "EnumerationUsage");
+                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "EnumerationUsage");
             case "findFeature":
                 c.applicable(e, member, "Type");
-                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "Feature");
+                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "Feature");
             case "findFeatures":
                 c.applicable(e, member, "Type");
-                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "Feature");
+                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "Feature");
             case "findFlow":
                 c.applicable(e, member, "Type");
-                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "FlowUsage");
+                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "FlowUsage");
             case "findFlowDef":
                 c.applicable(e, member, "Namespace");
-                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), "FlowDefinition");
+                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "FlowDefinition");
             case "findFlowDefs":
                 c.applicable(e, member, "Namespace");
-                return c.defList(e, Convenience.scope(a, "scope", "owned"), "FlowDefinition");
+                return c.defList(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "FlowDefinition");
             case "findFlowDefsByName":
                 c.applicable(e, member, "Namespace");
-                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), "FlowDefinition");
+                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "FlowDefinition");
             case "findFlowDefsSemantic":
                 c.applicable(e, member, "Namespace");
-                return c.defSemantic(e, Convenience.scope(a, "scope", "owned"), "Flows::MessageAction");
+                return c.defSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "Flows::MessageAction");
             case "findFlows":
                 c.applicable(e, member, "Type");
-                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "FlowUsage");
+                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "FlowUsage");
             case "findFlowsExact":
                 c.applicable(e, member, "Type");
-                return c.kindExact(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "FlowUsage");
+                return c.kindExact(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "FlowUsage");
             case "findFlowsSemantic":
                 c.applicable(e, member, "Type");
-                return c.kindSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "Flows::MessageAction");
+                return c.kindSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "Flows::MessageAction");
             case "findHasDefaultValue":
                 c.applicable(e, member, "Feature");
                 return c.findHasDefaultValue(e);
@@ -339,28 +342,28 @@ final class ConvenienceMembers {
                 return c.findInitialStates(e);
             case "findInputs":
                 c.applicable(e, member, "Type");
-                return c.findInputs(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false));
+                return c.findInputs(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"));
             case "findInterface":
                 c.applicable(e, member, "Type");
-                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "InterfaceUsage");
+                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "InterfaceUsage");
             case "findInterfaceDef":
                 c.applicable(e, member, "Namespace");
-                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), "InterfaceDefinition");
+                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "InterfaceDefinition");
             case "findInterfaceDefs":
                 c.applicable(e, member, "Namespace");
-                return c.defList(e, Convenience.scope(a, "scope", "owned"), "InterfaceDefinition");
+                return c.defList(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "InterfaceDefinition");
             case "findInterfaceDefsByName":
                 c.applicable(e, member, "Namespace");
-                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), "InterfaceDefinition");
+                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "InterfaceDefinition");
             case "findInterfaceDefsSemantic":
                 c.applicable(e, member, "Namespace");
-                return c.defSemantic(e, Convenience.scope(a, "scope", "owned"), "Interfaces::Interface");
+                return c.defSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "Interfaces::Interface");
             case "findInterfaces":
                 c.applicable(e, member, "Type");
-                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "InterfaceUsage");
+                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "InterfaceUsage");
             case "findInterfacesSemantic":
                 c.applicable(e, member, "Type");
-                return c.kindSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "Interfaces::Interface");
+                return c.kindSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "Interfaces::Interface");
             case "findIsAcceptedType":
                 c.applicable(e, member, "AcceptActionUsage", "TransitionUsage");
                 return c.findIsAcceptedType(e, c.element(a, "type"));
@@ -438,31 +441,34 @@ final class ConvenienceMembers {
                 return c.semanticTest(e, "Views::ViewpointCheck");
             case "findItem":
                 c.applicable(e, member, "Type");
-                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "ItemUsage");
+                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "ItemUsage");
             case "findItemDef":
                 c.applicable(e, member, "Namespace");
-                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), "ItemDefinition");
+                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "ItemDefinition");
             case "findItemDefs":
                 c.applicable(e, member, "Namespace");
-                return c.defList(e, Convenience.scope(a, "scope", "owned"), "ItemDefinition");
+                return c.defList(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "ItemDefinition");
             case "findItemDefsByName":
                 c.applicable(e, member, "Namespace");
-                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), "ItemDefinition");
+                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "ItemDefinition");
             case "findItemDefsExact":
                 c.applicable(e, member, "Namespace");
-                return c.defExact(e, Convenience.scope(a, "scope", "owned"), "ItemDefinition");
+                return c.defExact(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "ItemDefinition");
             case "findItemDefsSemantic":
                 c.applicable(e, member, "Namespace");
-                return c.defSemantic(e, Convenience.scope(a, "scope", "owned"), "Items::Item");
+                return c.defSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "Items::Item");
             case "findItems":
                 c.applicable(e, member, "Type");
-                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "ItemUsage");
+                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "ItemUsage");
             case "findItemsExact":
                 c.applicable(e, member, "Type");
-                return c.kindExact(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "ItemUsage");
+                return c.kindExact(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "ItemUsage");
             case "findItemsSemantic":
                 c.applicable(e, member, "Type");
-                return c.kindSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "Items::Item");
+                return c.kindSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "Items::Item");
+            case "findLibraryKind":
+                c.applicable(e, member, "Element");
+                return c.findLibraryKind(e);
             case "findLiteral":
                 c.applicable(e, member, "Expression");
                 return c.findLiteral(e);
@@ -474,208 +480,211 @@ final class ConvenienceMembers {
                 return c.findLowerBoundExpr(e);
             case "findMemberAction":
                 c.applicable(e, member, "Namespace");
-                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "ActionUsage");
+                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "ActionUsage");
             case "findMemberActions":
                 c.applicable(e, member, "Namespace");
-                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "ActionUsage");
+                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "ActionUsage");
             case "findMemberAllocation":
                 c.applicable(e, member, "Namespace");
-                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "AllocationUsage");
+                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "AllocationUsage");
             case "findMemberAllocations":
                 c.applicable(e, member, "Namespace");
-                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "AllocationUsage");
+                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "AllocationUsage");
             case "findMemberAnalysisCase":
                 c.applicable(e, member, "Namespace");
-                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "AnalysisCaseUsage");
+                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "AnalysisCaseUsage");
             case "findMemberAnalysisCases":
                 c.applicable(e, member, "Namespace");
-                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "AnalysisCaseUsage");
+                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "AnalysisCaseUsage");
             case "findMemberAttribute":
                 c.applicable(e, member, "Namespace");
-                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "AttributeUsage");
+                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "AttributeUsage");
             case "findMemberAttributes":
                 c.applicable(e, member, "Namespace");
-                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "AttributeUsage");
+                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "AttributeUsage");
             case "findMemberCalculation":
                 c.applicable(e, member, "Namespace");
-                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "CalculationUsage");
+                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "CalculationUsage");
             case "findMemberCalculations":
                 c.applicable(e, member, "Namespace");
-                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "CalculationUsage");
+                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "CalculationUsage");
             case "findMemberCase":
                 c.applicable(e, member, "Namespace");
-                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "CaseUsage");
+                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "CaseUsage");
             case "findMemberCases":
                 c.applicable(e, member, "Namespace");
-                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "CaseUsage");
+                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "CaseUsage");
             case "findMemberConcern":
                 c.applicable(e, member, "Namespace");
-                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "ConcernUsage");
+                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "ConcernUsage");
             case "findMemberConcerns":
                 c.applicable(e, member, "Namespace");
-                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "ConcernUsage");
+                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "ConcernUsage");
             case "findMemberConnection":
                 c.applicable(e, member, "Namespace");
-                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "ConnectorAsUsage");
+                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "ConnectorAsUsage");
             case "findMemberConnections":
                 c.applicable(e, member, "Namespace");
-                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "ConnectorAsUsage");
+                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "ConnectorAsUsage");
             case "findMemberConstraint":
                 c.applicable(e, member, "Namespace");
-                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "ConstraintUsage");
+                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "ConstraintUsage");
             case "findMemberConstraints":
                 c.applicable(e, member, "Namespace");
-                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "ConstraintUsage");
+                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "ConstraintUsage");
             case "findMemberEnumeration":
                 c.applicable(e, member, "Namespace");
-                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "EnumerationUsage");
+                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "EnumerationUsage");
             case "findMemberEnumerations":
                 c.applicable(e, member, "Namespace");
-                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "EnumerationUsage");
+                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "EnumerationUsage");
             case "findMemberFeature":
                 c.applicable(e, member, "Namespace");
-                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "Feature");
+                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "Feature");
             case "findMemberFeatures":
                 c.applicable(e, member, "Namespace");
-                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "Feature");
+                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "Feature");
             case "findMemberFlow":
                 c.applicable(e, member, "Namespace");
-                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "FlowUsage");
+                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "FlowUsage");
             case "findMemberFlows":
                 c.applicable(e, member, "Namespace");
-                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "FlowUsage");
+                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "FlowUsage");
             case "findMemberInterface":
                 c.applicable(e, member, "Namespace");
-                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "InterfaceUsage");
+                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "InterfaceUsage");
             case "findMemberInterfaces":
                 c.applicable(e, member, "Namespace");
-                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "InterfaceUsage");
+                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "InterfaceUsage");
             case "findMemberItem":
                 c.applicable(e, member, "Namespace");
-                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "ItemUsage");
+                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "ItemUsage");
             case "findMemberItems":
                 c.applicable(e, member, "Namespace");
-                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "ItemUsage");
+                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "ItemUsage");
             case "findMemberMetadata":
                 c.applicable(e, member, "Namespace");
                 return c.findMemberMetadata(e);
             case "findMemberOccurrence":
                 c.applicable(e, member, "Namespace");
-                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "OccurrenceUsage");
+                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "OccurrenceUsage");
             case "findMemberOccurrences":
                 c.applicable(e, member, "Namespace");
-                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "OccurrenceUsage");
+                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "OccurrenceUsage");
             case "findMemberPart":
                 c.applicable(e, member, "Namespace");
-                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "PartUsage");
+                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "PartUsage");
             case "findMemberParts":
                 c.applicable(e, member, "Namespace");
-                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "PartUsage");
+                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "PartUsage");
             case "findMemberPort":
                 c.applicable(e, member, "Namespace");
-                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "PortUsage");
+                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "PortUsage");
             case "findMemberPorts":
                 c.applicable(e, member, "Namespace");
-                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "PortUsage");
+                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "PortUsage");
             case "findMemberReference":
                 c.applicable(e, member, "Namespace");
-                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "ReferenceUsage");
+                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "ReferenceUsage");
             case "findMemberReferences":
                 c.applicable(e, member, "Namespace");
-                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "ReferenceUsage");
+                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "ReferenceUsage");
             case "findMemberRendering":
                 c.applicable(e, member, "Namespace");
-                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "RenderingUsage");
+                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "RenderingUsage");
             case "findMemberRenderings":
                 c.applicable(e, member, "Namespace");
-                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "RenderingUsage");
+                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "RenderingUsage");
             case "findMemberRequirement":
                 c.applicable(e, member, "Namespace");
-                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "RequirementUsage");
+                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "RequirementUsage");
             case "findMemberRequirements":
                 c.applicable(e, member, "Namespace");
-                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "RequirementUsage");
+                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "RequirementUsage");
             case "findMemberState":
                 c.applicable(e, member, "Namespace");
-                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "StateUsage");
+                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "StateUsage");
             case "findMemberStates":
                 c.applicable(e, member, "Namespace");
-                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "StateUsage");
+                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "StateUsage");
             case "findMemberTransition":
                 c.applicable(e, member, "Namespace");
-                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "TransitionUsage");
+                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "TransitionUsage");
             case "findMemberTransitions":
                 c.applicable(e, member, "Namespace");
-                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "TransitionUsage");
+                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "TransitionUsage");
             case "findMemberUsage":
                 c.applicable(e, member, "Namespace");
-                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "Usage");
+                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "Usage");
             case "findMemberUsages":
                 c.applicable(e, member, "Namespace");
-                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "Usage");
+                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "Usage");
             case "findMemberUseCase":
                 c.applicable(e, member, "Namespace");
-                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "UseCaseUsage");
+                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "UseCaseUsage");
             case "findMemberUseCases":
                 c.applicable(e, member, "Namespace");
-                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "UseCaseUsage");
+                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "UseCaseUsage");
             case "findMemberVerificationCase":
                 c.applicable(e, member, "Namespace");
-                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "VerificationCaseUsage");
+                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "VerificationCaseUsage");
             case "findMemberVerificationCases":
                 c.applicable(e, member, "Namespace");
-                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "VerificationCaseUsage");
+                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "VerificationCaseUsage");
             case "findMemberView":
                 c.applicable(e, member, "Namespace");
-                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "ViewUsage");
+                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "ViewUsage");
             case "findMemberViewpoint":
                 c.applicable(e, member, "Namespace");
-                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "ViewpointUsage");
+                return c.memberByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "ViewpointUsage");
             case "findMemberViewpoints":
                 c.applicable(e, member, "Namespace");
-                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "ViewpointUsage");
+                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "ViewpointUsage");
             case "findMemberViews":
                 c.applicable(e, member, "Namespace");
-                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "ViewUsage");
+                return c.memberList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "ViewUsage");
             case "findMetadataDef":
                 c.applicable(e, member, "Namespace");
-                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), "MetadataDefinition");
+                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "MetadataDefinition");
             case "findMetadataDefs":
                 c.applicable(e, member, "Namespace");
-                return c.defList(e, Convenience.scope(a, "scope", "owned"), "MetadataDefinition");
+                return c.defList(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "MetadataDefinition");
             case "findMetadataDefsByName":
                 c.applicable(e, member, "Namespace");
-                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), "MetadataDefinition");
+                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "MetadataDefinition");
+            case "findObjective":
+                c.applicable(e, member, "CaseDefinition", "CaseUsage");
+                return c.findObjective(e);
             case "findOccurrence":
                 c.applicable(e, member, "Type");
-                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "OccurrenceUsage");
+                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "OccurrenceUsage");
             case "findOccurrenceDef":
                 c.applicable(e, member, "Namespace");
-                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), "OccurrenceDefinition");
+                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "OccurrenceDefinition");
             case "findOccurrenceDefs":
                 c.applicable(e, member, "Namespace");
-                return c.defList(e, Convenience.scope(a, "scope", "owned"), "OccurrenceDefinition");
+                return c.defList(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "OccurrenceDefinition");
             case "findOccurrenceDefsByName":
                 c.applicable(e, member, "Namespace");
-                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), "OccurrenceDefinition");
+                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "OccurrenceDefinition");
             case "findOccurrenceDefsExact":
                 c.applicable(e, member, "Namespace");
-                return c.defExact(e, Convenience.scope(a, "scope", "owned"), "OccurrenceDefinition");
+                return c.defExact(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "OccurrenceDefinition");
             case "findOccurrenceDefsSemantic":
                 c.applicable(e, member, "Namespace");
-                return c.defSemantic(e, Convenience.scope(a, "scope", "owned"), "Occurrences::Occurrence");
+                return c.defSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "Occurrences::Occurrence");
             case "findOccurrences":
                 c.applicable(e, member, "Type");
-                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "OccurrenceUsage");
+                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "OccurrenceUsage");
             case "findOccurrencesExact":
                 c.applicable(e, member, "Type");
-                return c.kindExact(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "OccurrenceUsage");
+                return c.kindExact(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "OccurrenceUsage");
             case "findOccurrencesSemantic":
                 c.applicable(e, member, "Type");
-                return c.kindSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "Occurrences::Occurrence");
+                return c.kindSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "Occurrences::Occurrence");
             case "findOutputs":
                 c.applicable(e, member, "Type");
-                return c.findOutputs(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false));
+                return c.findOutputs(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"));
             case "findPackage":
                 c.applicable(e, member, "Namespace");
                 return c.findPackage(e, Convenience.str(a, "name"));
@@ -684,61 +693,64 @@ final class ConvenienceMembers {
                 return c.findPackages(e);
             case "findParameters":
                 c.applicable(e, member, "Behavior", "Step");
-                return c.findParameters(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false));
+                return c.findParameters(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"));
             case "findPart":
                 c.applicable(e, member, "Type");
-                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "PartUsage");
+                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "PartUsage");
             case "findPartDef":
                 c.applicable(e, member, "Namespace");
-                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), "PartDefinition");
+                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "PartDefinition");
             case "findPartDefs":
                 c.applicable(e, member, "Namespace");
-                return c.defList(e, Convenience.scope(a, "scope", "owned"), "PartDefinition");
+                return c.defList(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "PartDefinition");
             case "findPartDefsByName":
                 c.applicable(e, member, "Namespace");
-                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), "PartDefinition");
+                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "PartDefinition");
             case "findPartDefsExact":
                 c.applicable(e, member, "Namespace");
-                return c.defExact(e, Convenience.scope(a, "scope", "owned"), "PartDefinition");
+                return c.defExact(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "PartDefinition");
             case "findPartDefsSemantic":
                 c.applicable(e, member, "Namespace");
-                return c.defSemantic(e, Convenience.scope(a, "scope", "owned"), "Parts::Part");
+                return c.defSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "Parts::Part");
             case "findParts":
                 c.applicable(e, member, "Type");
-                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "PartUsage");
+                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "PartUsage");
             case "findPartsExact":
                 c.applicable(e, member, "Type");
-                return c.kindExact(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "PartUsage");
+                return c.kindExact(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "PartUsage");
             case "findPartsSemantic":
                 c.applicable(e, member, "Type");
-                return c.kindSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "Parts::Part");
+                return c.kindSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "Parts::Part");
             case "findPath":
                 c.applicable(e, member, "Feature");
                 return c.findPath(e);
             case "findPort":
                 c.applicable(e, member, "Type");
-                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "PortUsage");
+                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "PortUsage");
             case "findPortDef":
                 c.applicable(e, member, "Namespace");
-                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), "PortDefinition");
+                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "PortDefinition");
             case "findPortDefs":
                 c.applicable(e, member, "Namespace");
-                return c.defList(e, Convenience.scope(a, "scope", "owned"), "PortDefinition");
+                return c.defList(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "PortDefinition");
             case "findPortDefsByName":
                 c.applicable(e, member, "Namespace");
-                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), "PortDefinition");
+                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "PortDefinition");
             case "findPortDefsExact":
                 c.applicable(e, member, "Namespace");
-                return c.defExact(e, Convenience.scope(a, "scope", "owned"), "PortDefinition");
+                return c.defExact(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "PortDefinition");
             case "findPortDefsSemantic":
                 c.applicable(e, member, "Namespace");
-                return c.defSemantic(e, Convenience.scope(a, "scope", "owned"), "Ports::Port");
+                return c.defSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "Ports::Port");
             case "findPorts":
                 c.applicable(e, member, "Type");
-                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "PortUsage");
+                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "PortUsage");
             case "findPortsSemantic":
                 c.applicable(e, member, "Type");
-                return c.kindSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "Ports::Port");
+                return c.kindSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "Ports::Port");
+            case "findQuantity":
+                c.applicable(e, member, "Expression");
+                return c.findQuantity(e);
             case "findRedefinedFeatures":
                 c.applicable(e, member, "Feature");
                 return c.findRedefinedFeatures(e);
@@ -747,100 +759,106 @@ final class ConvenienceMembers {
                 return c.findRedefinitionRoot(e);
             case "findReference":
                 c.applicable(e, member, "Type");
-                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "ReferenceUsage");
+                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "ReferenceUsage");
             case "findReferencedFeature":
                 c.applicable(e, member, "Feature");
                 return c.findReferencedFeature(e);
             case "findReferences":
                 c.applicable(e, member, "Type");
-                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "ReferenceUsage");
+                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "ReferenceUsage");
             case "findRendering":
                 c.applicable(e, member, "Type");
-                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "RenderingUsage");
+                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "RenderingUsage");
             case "findRenderingDef":
                 c.applicable(e, member, "Namespace");
-                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), "RenderingDefinition");
+                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "RenderingDefinition");
             case "findRenderingDefs":
                 c.applicable(e, member, "Namespace");
-                return c.defList(e, Convenience.scope(a, "scope", "owned"), "RenderingDefinition");
+                return c.defList(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "RenderingDefinition");
             case "findRenderingDefsByName":
                 c.applicable(e, member, "Namespace");
-                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), "RenderingDefinition");
+                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "RenderingDefinition");
             case "findRenderingDefsSemantic":
                 c.applicable(e, member, "Namespace");
-                return c.defSemantic(e, Convenience.scope(a, "scope", "owned"), "Views::Rendering");
+                return c.defSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "Views::Rendering");
             case "findRenderings":
                 c.applicable(e, member, "Type");
-                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "RenderingUsage");
+                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "RenderingUsage");
             case "findRenderingsSemantic":
                 c.applicable(e, member, "Type");
-                return c.kindSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "Views::Rendering");
+                return c.kindSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "Views::Rendering");
             case "findRequirement":
                 c.applicable(e, member, "Type");
-                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "RequirementUsage");
+                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "RequirementUsage");
             case "findRequirementDef":
                 c.applicable(e, member, "Namespace");
-                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), "RequirementDefinition");
+                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "RequirementDefinition");
             case "findRequirementDefs":
                 c.applicable(e, member, "Namespace");
-                return c.defList(e, Convenience.scope(a, "scope", "owned"), "RequirementDefinition");
+                return c.defList(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "RequirementDefinition");
             case "findRequirementDefsByName":
                 c.applicable(e, member, "Namespace");
-                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), "RequirementDefinition");
+                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "RequirementDefinition");
             case "findRequirementDefsExact":
                 c.applicable(e, member, "Namespace");
-                return c.defExact(e, Convenience.scope(a, "scope", "owned"), "RequirementDefinition");
+                return c.defExact(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "RequirementDefinition");
             case "findRequirementDefsSemantic":
                 c.applicable(e, member, "Namespace");
-                return c.defSemantic(e, Convenience.scope(a, "scope", "owned"), "Requirements::RequirementCheck");
+                return c.defSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "Requirements::RequirementCheck");
             case "findRequirements":
                 c.applicable(e, member, "Type");
-                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "RequirementUsage");
+                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "RequirementUsage");
             case "findRequirementsExact":
                 c.applicable(e, member, "Type");
-                return c.kindExact(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "RequirementUsage");
+                return c.kindExact(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "RequirementUsage");
             case "findRequirementsSemantic":
                 c.applicable(e, member, "Type");
-                return c.kindSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "Requirements::RequirementCheck");
+                return c.kindSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "Requirements::RequirementCheck");
             case "findResultExpression":
                 c.applicable(e, member, "Function", "Expression");
                 return c.findResultExpression(e);
+            case "findStakeholders":
+                c.applicable(e, member, "RequirementDefinition", "RequirementUsage");
+                return c.findStakeholders(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"));
             case "findState":
                 c.applicable(e, member, "Type");
-                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "StateUsage");
+                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "StateUsage");
             case "findStateDef":
                 c.applicable(e, member, "Namespace");
-                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), "StateDefinition");
+                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "StateDefinition");
             case "findStateDefs":
                 c.applicable(e, member, "Namespace");
-                return c.defList(e, Convenience.scope(a, "scope", "owned"), "StateDefinition");
+                return c.defList(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "StateDefinition");
             case "findStateDefsByName":
                 c.applicable(e, member, "Namespace");
-                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), "StateDefinition");
+                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "StateDefinition");
             case "findStateDefsSemantic":
                 c.applicable(e, member, "Namespace");
-                return c.defSemantic(e, Convenience.scope(a, "scope", "owned"), "States::StateAction");
+                return c.defSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "States::StateAction");
             case "findStates":
                 c.applicable(e, member, "Type");
-                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "StateUsage");
+                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "StateUsage");
             case "findStatesExact":
                 c.applicable(e, member, "Type");
-                return c.kindExact(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "StateUsage");
+                return c.kindExact(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "StateUsage");
             case "findStatesSemantic":
                 c.applicable(e, member, "Type");
-                return c.kindSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "States::StateAction");
+                return c.kindSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "States::StateAction");
+            case "findSubject":
+                c.applicable(e, member, "CaseDefinition", "CaseUsage", "RequirementDefinition", "RequirementUsage");
+                return c.findSubject(e);
             case "findSubsettedFeatures":
                 c.applicable(e, member, "Feature");
                 return c.findSubsettedFeatures(e);
             case "findSubsettingFeaturesOf":
                 c.applicable(e, member, "Type");
-                return c.findSubsettingFeaturesOf(e, c.element(a, "feature"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false));
+                return c.findSubsettingFeaturesOf(e, c.element(a, "feature"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"));
             case "findTransition":
                 c.applicable(e, member, "Type");
-                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "TransitionUsage");
+                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "TransitionUsage");
             case "findTransitions":
                 c.applicable(e, member, "Type");
-                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "TransitionUsage");
+                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "TransitionUsage");
             case "findTypeArgument":
                 c.applicable(e, member, "OperatorExpression");
                 return c.findTypeArgument(e);
@@ -855,34 +873,34 @@ final class ConvenienceMembers {
                 return c.findUpperBoundExpr(e);
             case "findUsage":
                 c.applicable(e, member, "Type");
-                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "Usage");
+                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "Usage");
             case "findUsages":
                 c.applicable(e, member, "Type");
-                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "Usage");
+                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "Usage");
             case "findUseCase":
                 c.applicable(e, member, "Type");
-                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "UseCaseUsage");
+                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "UseCaseUsage");
             case "findUseCaseDef":
                 c.applicable(e, member, "Namespace");
-                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), "UseCaseDefinition");
+                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "UseCaseDefinition");
             case "findUseCaseDefs":
                 c.applicable(e, member, "Namespace");
-                return c.defList(e, Convenience.scope(a, "scope", "owned"), "UseCaseDefinition");
+                return c.defList(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "UseCaseDefinition");
             case "findUseCaseDefsByName":
                 c.applicable(e, member, "Namespace");
-                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), "UseCaseDefinition");
+                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "UseCaseDefinition");
             case "findUseCaseDefsSemantic":
                 c.applicable(e, member, "Namespace");
-                return c.defSemantic(e, Convenience.scope(a, "scope", "owned"), "UseCases::UseCase");
+                return c.defSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "UseCases::UseCase");
             case "findUseCases":
                 c.applicable(e, member, "Type");
-                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "UseCaseUsage");
+                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "UseCaseUsage");
             case "findUseCasesExact":
                 c.applicable(e, member, "Type");
-                return c.kindExact(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "UseCaseUsage");
+                return c.kindExact(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "UseCaseUsage");
             case "findUseCasesSemantic":
                 c.applicable(e, member, "Type");
-                return c.kindSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "UseCases::UseCase");
+                return c.kindSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "UseCases::UseCase");
             case "findValue":
                 c.applicable(e, member, "Feature");
                 return c.findValue(e);
@@ -891,67 +909,67 @@ final class ConvenienceMembers {
                 return c.findVariation(e);
             case "findVerificationCase":
                 c.applicable(e, member, "Type");
-                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "VerificationCaseUsage");
+                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "VerificationCaseUsage");
             case "findVerificationCaseDef":
                 c.applicable(e, member, "Namespace");
-                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), "VerificationCaseDefinition");
+                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "VerificationCaseDefinition");
             case "findVerificationCaseDefs":
                 c.applicable(e, member, "Namespace");
-                return c.defList(e, Convenience.scope(a, "scope", "owned"), "VerificationCaseDefinition");
+                return c.defList(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "VerificationCaseDefinition");
             case "findVerificationCaseDefsByName":
                 c.applicable(e, member, "Namespace");
-                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), "VerificationCaseDefinition");
+                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "VerificationCaseDefinition");
             case "findVerificationCaseDefsSemantic":
                 c.applicable(e, member, "Namespace");
-                return c.defSemantic(e, Convenience.scope(a, "scope", "owned"), "VerificationCases::VerificationCase");
+                return c.defSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "VerificationCases::VerificationCase");
             case "findVerificationCases":
                 c.applicable(e, member, "Type");
-                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "VerificationCaseUsage");
+                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "VerificationCaseUsage");
             case "findVerificationCasesSemantic":
                 c.applicable(e, member, "Type");
-                return c.kindSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "VerificationCases::VerificationCase");
+                return c.kindSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "VerificationCases::VerificationCase");
             case "findView":
                 c.applicable(e, member, "Type");
-                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "ViewUsage");
+                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "ViewUsage");
             case "findViewDef":
                 c.applicable(e, member, "Namespace");
-                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), "ViewDefinition");
+                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "ViewDefinition");
             case "findViewDefs":
                 c.applicable(e, member, "Namespace");
-                return c.defList(e, Convenience.scope(a, "scope", "owned"), "ViewDefinition");
+                return c.defList(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "ViewDefinition");
             case "findViewDefsByName":
                 c.applicable(e, member, "Namespace");
-                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), "ViewDefinition");
+                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "ViewDefinition");
             case "findViewDefsSemantic":
                 c.applicable(e, member, "Namespace");
-                return c.defSemantic(e, Convenience.scope(a, "scope", "owned"), "Views::View");
+                return c.defSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "Views::View");
             case "findViewpoint":
                 c.applicable(e, member, "Type");
-                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "ViewpointUsage");
+                return c.kindByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "ViewpointUsage");
             case "findViewpointDef":
                 c.applicable(e, member, "Namespace");
-                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), "ViewpointDefinition");
+                return c.defByName(e, Convenience.str(a, "name"), Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "ViewpointDefinition");
             case "findViewpointDefs":
                 c.applicable(e, member, "Namespace");
-                return c.defList(e, Convenience.scope(a, "scope", "owned"), "ViewpointDefinition");
+                return c.defList(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "ViewpointDefinition");
             case "findViewpointDefsByName":
                 c.applicable(e, member, "Namespace");
-                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), "ViewpointDefinition");
+                return c.defNameMap(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "ViewpointDefinition");
             case "findViewpointDefsSemantic":
                 c.applicable(e, member, "Namespace");
-                return c.defSemantic(e, Convenience.scope(a, "scope", "owned"), "Views::ViewpointCheck");
+                return c.defSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.libraries(a, "libraries", "user"), "Views::ViewpointCheck");
             case "findViewpoints":
                 c.applicable(e, member, "Type");
-                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "ViewpointUsage");
+                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "ViewpointUsage");
             case "findViewpointsSemantic":
                 c.applicable(e, member, "Type");
-                return c.kindSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "Views::ViewpointCheck");
+                return c.kindSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "Views::ViewpointCheck");
             case "findViews":
                 c.applicable(e, member, "Type");
-                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "ViewUsage");
+                return c.kindList(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "ViewUsage");
             case "findViewsSemantic":
                 c.applicable(e, member, "Type");
-                return c.kindSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.bool(a, "library", false), "Views::View");
+                return c.kindSemantic(e, Convenience.scope(a, "scope", "owned"), Convenience.visibility(a, "visibility", "any"), Convenience.libraries(a, "libraries", "user"), "Views::View");
             default:
                 throw new PilotException("badRequest", "no convenience member " + member);
         }

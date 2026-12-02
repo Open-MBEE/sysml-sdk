@@ -29,13 +29,13 @@ value; read around them as described below, or report them.
 - JDK 21 or later. On JDK 21 compile and run with `--enable-preview` (and `--release 21` for
   `javac`): the foreign function API is a preview there; from JDK 22 on leave both out. Add
   `--enable-native-access=ALL-UNNAMED` to silence the native-access warning.
-- Put `sysml-sdk-0.2.0.jar` on the class path; no dependencies, no build tool (the class path
+- Put `sysml-sdk-0.3.0.jar` on the class path; no dependencies, no build tool (the class path
   separator is `;` on Windows, quoted in Git Bash, and `:` elsewhere):
 
   ```sh
-  javac --enable-preview --release 21 -cp sysml-sdk-0.2.0.jar Main.java
-  java --enable-preview --enable-native-access=ALL-UNNAMED -cp "sysml-sdk-0.2.0.jar;." Main   # Windows
-  java --enable-preview --enable-native-access=ALL-UNNAMED -cp sysml-sdk-0.2.0.jar:. Main     # Linux, macOS
+  javac --enable-preview --release 21 -cp sysml-sdk-0.3.0.jar Main.java
+  java --enable-preview --enable-native-access=ALL-UNNAMED -cp "sysml-sdk-0.3.0.jar;." Main   # Windows
+  java --enable-preview --enable-native-access=ALL-UNNAMED -cp sysml-sdk-0.3.0.jar:. Main     # Linux, macOS
   ```
 - The jar carries the binding library for Windows x64, Linux x64, and macOS on Apple
   silicon and on Intel, and copies the one for the running platform into the temporary directory on
@@ -55,7 +55,7 @@ Path libraryJson = StandardLibrary.json();       // the library as JSON, for a p
 `StandardLibrary.json()` downloads the JSON from the SDK's GitHub release on its first call (checked
 against the SHA-256 GitHub states, kept in the user cache; later calls read the cache) and throws
 `LibraryUnavailableException` with instructions when it cannot. Offline, `SYSML_LIBRARY_JSON` names a
-copy (the `sysml.library.full.json` of the release's `sysml_library-0.2.0.zip`). Call only the one
+copy (the `sysml.library.full.json` of the release's `sysml_library-0.3.0.zip`). Call only the one
 the chosen backend needs.
 
 Costs: opening a model with the standard library takes one to three seconds; the SysML Toolkit's
@@ -152,20 +152,24 @@ try (PilotBackend pilot = PilotBackend.open(List.of("model.sysml"))) {   // or o
   sets and as map keys. The same element read through two models (the SysML Toolkit's and its
   export's) is not `equals`: compare their `$id()`s. Runtime members start with `$`: `$id()`,
   `$handle()`, `$metaclass()`, `$model()`, `$raw(prop)`.
-- **Errors:** `NotImplementedInToolkitException`, `UnresolvedReferenceException`, `GoneException`,
-  all `SdkException`s (unchecked). An operation argument that must be an element and is null throws
+- **Errors:** `NotImplementedInToolkitException`, `UnresolvedReferenceException`,
+  `InvalidModelException` (a reference to an element of the wrong metaclass), `GoneException`, all
+  `SdkException`s (unchecked). An operation argument that must be an element and is null throws
   `IllegalArgumentException`.
-- **Operations** need the SysML Toolkit (a payload throws for every one) and take the
+- **Operations** need a backend that computes them, the SysML Toolkit or the
+  Pilot Implementation (a payload throws for every one) and take the
   specification's parameters in order, as the interfaces declare them
-  (`inheritedMemberships(excludedNamespaces, excludedTypes, excludeImplied)`). The SysML Toolkit has
-  a body for about a third of them and answers a call only where its evidence for the model is
-  complete. Answered on a typical model: `effectiveName()` (not on every unnamed feature),
-  `effectiveShortName()`, `resolveGlobal`, `supertypes(true)` (the argument is `excludeImplied`),
-  `evaluate(target)` (target: the element to evaluate in, such as the part usage, never null; it
-  returns elements, such as the literal a feature is bound to), `modelLevelEvaluable`. Refused
-  there: `resolve`, `resolveLocal`, `resolveVisible`, `visibleMemberships`, `namesOf`,
-  `inheritedMemberships`, `supertypes(false)`. No body at all: `isCompatibleWith`, `specializes`,
-  `allSupertypes`, `directionOf`, ... Catch the refusal.
+  (`inheritedMemberships(excludedNamespaces, excludedTypes, excludeImplied)`). The SysML Toolkit evaluates every
+  operation the specification declares and refuses a call where its evidence for the model is
+  incomplete (as without the standard library). On a typical model read with the standard library all of these
+  answer, on both backends: `effectiveName()` (not on
+  every unnamed feature), `effectiveShortName()`, `resolve`, `resolveGlobal`, `resolveLocal`,
+  `resolveVisible`, `visibleMemberships`, `namesOf`, `inheritedMemberships`, `supertypes(true)` (the
+  argument is `excludeImplied`), `allSupertypes()`, `specializes`, `isCompatibleWith`, `directionOf`,
+  `modelLevelEvaluable`, `evaluate(target)` (target: the element to evaluate in, such as the part
+  usage, never null; it returns elements, such as the literal a feature is bound to). The answers can
+  differ: `allSupertypes()` includes the type itself on the SysML Toolkit, as the specification
+  says, and leaves it out on the Pilot Implementation. Catch the refusal.
 - **Name clashes:** `classes.*` has `Function`, `Class`, `Package`, `Type`, `Predicate`,
   `Expression`. Import `java.util.function.Function` by its single name (it then wins), and do not
   use bare `Class` or `Package` (ambiguous with `java.lang`): import the metaclass by its single
@@ -173,7 +177,7 @@ try (PilotBackend pilot = PilotBackend.open(List.of("model.sysml"))) {   // or o
 
 ## Convenience members
 
-Besides the specification's members, the interfaces have `find` members (312), each defined by the
+Besides the specification's members, the interfaces have `find` members (318), each defined by the
 SDK over the specification's properties and operations; every one has its definition as Javadoc.
 Use one wherever it answers: one call instead of a walk.
 
@@ -196,29 +200,30 @@ t.findLowerBound(); t.findUpperBound();   // t's own multiplicity as a Literal; 
 
 - The feature kinds (27): `findAttributes`, `findPorts`, `findItems`, `findActions`, `findStates`,
   `findConnections`, `findRequirements`, `findConstraints`, ... Every list takes `scope`,
-  `visibility` (`VisibilityFilter.PUBLIC`, `PROTECTED`; `ANY` by default) and `library` (`true`
-  keeps what the standard library's types contribute, left out by default); the shorter overloads
-  leave the rest at their defaults. On a namespace: `find<Kind>Defs()`, `find<Kind>Def(name)`,
+  `visibility` (`VisibilityFilter.PUBLIC`, `PROTECTED`; `ANY` by default) and `libraries`
+  (`Libraries.USER` by default: a user's library packages are kept, the standard library's
+  contributions left out; `Libraries.NONE`: the model's own elements only; `Libraries.ALL`); the
+  shorter overloads leave the rest at their defaults. On a namespace: `find<Kind>Defs()`, `find<Kind>Def(name)`,
   `find<Kind>DefsByName()`, and the usages it has through any membership, `findMember<Kinds>()`.
 - Also: `findSubsettedFeatures()`, `findRedefinedFeatures()`, `findReferencedFeature()`,
-  `findEffectiveFeature(f)`, `findUnit()` (`1500 [kg]`: `SI::kilogram`), `findParameters()`,
+  `findEffectiveFeature(f)`, `findUnit()` (`1500 [kg]`: the reference `kg`, whose `getReferent()` is
+  `SI::kilogram`; `3 [m/s]`: the expression `m/s`), `findQuantity()` (the number and that unit), `findParameters()`,
   `findInputs()`, `findOutputs()`, `findInitialStates()`, `findAcceptedTypes()`,
   `findIsAcceptedType(t)`, `findResultExpression()`, `findPath()`, `findAppliedMetadata()`,
-  `findDocText()`.
+  `findLibraryKind()` (`"none"`, `"user"`, or `"standard"`), `findSubject()`, `findActors()`,
+  `findStakeholders()`, `findObjective()`, `findDocText()`.
 - `RefusedException` (a `NotAnsweredException`): the member's definition gives no answer for this
   element (`findLiteral()` of `2 * x`, or of a value with a unit). `NotAnsweredException`: the
   backend cannot answer something the member reads, named in the message
   (`NotImplementedInToolkitException` from the SysML Toolkit).
 - **On the Pilot Implementation** every member answers.
-- **On the SysML Toolkit**, the members answer: every list, lookup and exact list in the owned scope;
-  the definition lists and name maps of a package; the types, supertypes, subsettings and
-  redefinitions as written; values, unsigned literals and own bounds; paths, metadata and
-  documentation. They are refused, with the reason: the inherited scope and `Scope.ALL` of feature
-  and member lists and the semantic lists (`specializes()`), `findEffectiveFeature`, the implied
-  supertypes, `findParameters`, `findInputs` and `findOutputs` (`directionOf()`), the accepted types
-  (`payloadParameter`), `findInitialStates`, `findResultExpression`, and a literal with a sign or a
-  unit (`argument`). For those, use the helpers below: `featuresWithInherited`, `acceptedTypes`,
-  `initialStates`, `number`.
+- **On the SysML Toolkit** (`v0.13.0`), the members answer on the SDK's examples, every scope included,
+  except where the toolkit refuses a property they read, named in the refusal: the semantic lists and
+  tests of actions, states, calculations, cases, flows, allocations, and attributes (the `type` of
+  behavioral usages and enumeration values); `findAppliedMetadata` and `findMemberMetadata` (a metadata usage's
+  `metaclass`); the inherited scope and `Scope.ALL` of a type whose supertype imports into its body
+  (`inheritedMembership`, `membership`); and `findTypeArgument` (an operator expression's
+  `ownedFeature`).
 - `findLowerBound()`/`findUpperBound()` read the type's own multiplicity only; for SysML's default
   and the multiplicity a usage takes from what it redefines, use `multiplicityOf` below.
 - Outside the owned scope, a member or definition list is in the backend's order: the specification
@@ -666,6 +671,50 @@ above cover the simple cases.
 - A payload answers what its writer wrote: stand-ins where the writer had no value (null, `false`,
   an empty list), and `UnresolvedReferenceException` for references
   into the standard library unless it was given the library JSON.
+
+## Editing a model
+
+The SysML Toolkit and the Pilot Implementation backends edit; a payload throws `ReadOnlyException`.
+An edit collects changes and commits all or none. Values are data (`Integer`, `Long`, `BigInteger`,
+`Double`, `BigDecimal`, `Boolean`, `String`, null, `new Quantity(number, unit)`, a feature), never
+text: the backend writes its own notation.
+
+```java
+Edit edit = model.edit();                                // model.edit(Libraries.USER): a user's library packages too
+edit.createValue(ctx, feature, 1500);                    // feature's value in ctx (its own, or a redefining member's)
+edit.clearValue(ctx, feature);
+element.setDeclaredName("Truck");                        // setters go into the model's open edit; edit.set(e, "prop", v) by name
+AttributeUsage a = edit.createMember(namespace, AttributeUsage.class, Map.of("declaredName", "trim"));   // member + membership
+FeatureTyping t = edit.newOwnedRelationship(a, FeatureTyping.class, Map.of("type", someDefinition));    // what an element owns
+edit.newOwnedRelatedElement(membership, PartUsage.class, Map.of());                                      // what a relationship owns
+edit.remove(element, Cleanup::removeReferringMember);   // with what refers to it; Cleanup::removeReferrer: the relationship only
+EditReport preview = edit.check();                       // what the commit would do; nothing changes; the edit stays open
+EditReport report = edit.commit();                       // or edit.abort()
+report.textEdits(); report.created(); report.removed(); report.findings(); report.moved();
+
+EditReport r = model.edit(e -> element.setDeclaredName("Truck"));   // commits on return, aborts if it throws
+```
+
+- Each change is also a method of the element (`ctx.createValue(feature, v)`, `element.remove(cleanup)`,
+  `namespace.createMember(AttributeUsage.class)`), into the model's open edit or an `Edit` passed last;
+  with neither, `NoOpenEditException`.
+- New elements are pending until the commit (later changes may use them; reading one throws
+  `PendingException`). After a commit, an element held before it is the same element, or throws
+  `GoneException`.
+- `RefusedException`: the contract does not allow the change (a library element the edit's
+  libraries do not cover, a name another member has, an owner of the wrong type for a relationship's
+  source end, a removal of something referred to without a cleanup). `NotAnsweredException`: the
+  backend cannot make it (the SysML Toolkit writes text and does not write everything yet).
+  `RefusedException` extends `NotAnsweredException`: catch it first. Either leaves the model
+  unchanged; a refused commit leaves the edit open (abort it). `IllegalArgumentException`: an
+  argument of the wrong kind (a property the metaclass does not set, a value of the wrong type).
+  `findings()` lists the validation rules the change newly breaks: reported, not refused.
+- The SysML Toolkit writes text: `report.textEdits()` (`TextEdit`: file, UTF-8 byte offsets
+  `start`/`end` into the text before the commit, new `text`) are what to apply to the files, the last
+  offset first. The Pilot Implementation changes its model in memory only: no text edits.
+- Libraries are read-only unless the edit says otherwise: `model.edit(Libraries.USER)` edits a
+  user's library packages, `Libraries.ALL` the standard library too (`model.edit(Libraries.USER,
+  e -> ...)` in the lambda form). `element.findLibraryKind()` says which kind an element is in.
 
 ## Verify
 

@@ -255,7 +255,15 @@ static void check_shapes(Model& m) {
     check(value_of("Values::Settings::mass").find_has_unit(), "find_has_unit");
     // a sign or a unit is read through the operator expression's argument
     check(std::get<std::int64_t>(value_of("Values::Settings::offset").find_literal()) == -5, "find_literal: -5");
-    check(qn(*value_of("Values::Settings::mass").find_unit()) == "SI::kilogram", "find_unit");
+    check(qn(*value_of("Values::Settings::mass").find_unit()->as<FeatureReferenceExpression>().getReferent()) == "SI::kilogram",
+          "find_unit: the reference to SI::kilogram");
+    const Quantity drag = value_of("Values::Settings::drag").find_quantity();
+    check(std::get<std::int64_t>(drag.number()) == -5 && drag.unit()
+              && qn(*drag.unit()->as<FeatureReferenceExpression>().getReferent()) == "SI::kilogram",
+          "find_quantity: -5 [kg]");
+    const Quantity ratio = value_of("Values::Settings::ratio").find_quantity();
+    check(std::get<double>(ratio.number()) == 0.5 && !ratio.unit(), "find_quantity: 0.5, no unit");
+    check(throws_refused([&] { (void)value_of("Values::Settings::twice").find_quantity(); }), "find_quantity of 2 * count: refused");
     // () -> UnlimitedNatural, Integer, as a Literal
     check(std::holds_alternative<Unbounded>(*at("Bounds::V::atLeastOne").as<PartUsage>().find_upper_bound()), "find_upper_bound: *");
     check(std::get<std::int64_t>(*at("Bounds::V::upToThree").as<PartUsage>().find_upper_bound()) == 3, "find_upper_bound: 3");

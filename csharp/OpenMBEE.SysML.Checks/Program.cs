@@ -18,6 +18,8 @@ ToolkitChecks.RunIfAvailable();
 Console.WriteLine();
 ConvenienceChecks.RunIfAvailable(root);
 Console.WriteLine();
+EditChecks.RunIfAvailable(root);
+Console.WriteLine();
 EngineChecks.Run();
 Console.WriteLine();
 PilotChecks.RunIfAvailable();
@@ -95,7 +97,27 @@ static void RunSmoke(string payloadPath)
         Console.WriteLine("Type.specializes() -> NotImplementedInToolkit (as designed)");
     }
 
-    // (read-only guard is compile-time in C#: generated members have no setters)
+    // --- a payload model does not edit ---------------------------------------
+    // Only the properties an edit sets have setters (a compile-time guard for the others); on a
+    // payload model, opening an edit or assigning one throws ReadOnlyException.
+    Check(typeof(SpecType).GetProperty("qualifiedName")!.CanWrite == false, "a derived property has no setter");
+    try
+    {
+        _ = m.Edit();
+        throw new Exception("expected ReadOnlyException from Edit()");
+    }
+    catch (ReadOnlyException)
+    {
+    }
+    try
+    {
+        ((PartDefinition)vehicle).declaredName = "Truck";
+        throw new Exception("expected ReadOnlyException from a setter");
+    }
+    catch (ReadOnlyException)
+    {
+    }
+    Console.WriteLine("payload model: Edit() and setters -> ReadOnlyException (as designed)");
 
     // --- model-wide queries -----------------------------------------------
     var parts = m.ElementsOfType<PartUsage>().Count();
@@ -119,7 +141,7 @@ static void RunSmoke(string payloadPath)
     {
         ("findPartDefs", () => _ = demo.FindPartDefs()),
         ("findPartDef", () => _ = demo.FindPartDef("Vehicle", Scope.All)),
-        ("findParts", () => _ = vehicleDef.FindParts(Scope.All, VisibilityFilter.Public, true)),
+        ("findParts", () => _ = vehicleDef.FindParts(Scope.All, VisibilityFilter.Public, Libraries.All)),
         ("findDocText", () => _ = vehicleDef.FindDocText()),
         ("findParts", () => _ = new List<SpecType> { vehicleDef, (SpecType)baseDef }.FindParts()),
     };

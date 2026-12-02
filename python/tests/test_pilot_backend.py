@@ -68,7 +68,7 @@ def test_errors_map_to_the_sdks():
 def test_arguments_and_values_cross_as_the_protocol_says():
     t = FakeTransport({
         ("metaclass", "1"): {"ok": "PartDefinition"},
-        ("metaclass", "2"): {"ok": "PartDefinition"},
+        ("metaclass", "2"): {"ok": "PartUsage"},
         ("call", "isCompatibleWith"): {"ok": True},
         ("get", "ownedFeature"): {"ok": [{"@id": "2"}]},
         ("elementId", "1"): {"ok": None},
@@ -101,6 +101,7 @@ SOURCES = {
     "größe.sysml": "package Sizes { doc /* Größe und Wärme */ requirement def Light { doc /* Keep it light. */ } "
                    "part def Last; }",
     "bad.sysml": "package Bad { part p : Missing; }",
+    "bounds.sysml": "package Bounds { part a[2..*]; part b[3]; }",
 }
 
 
@@ -156,6 +157,18 @@ def test_operations(model):
     [connection] = [f for f in model.resolve("Demo::Link").ownedFeature if type(f).__name__ == "ConnectionUsage"]
     end = connection.connectorEnd[0]
     assert end.declaredName is None and end.effectiveName() == "source"
+
+
+@live
+def test_value_of_answers_a_bound_and_infinity_for_star(model):
+    """MultiplicityRange::valueOf answers an UnlimitedNatural: a bound's number, and `*` as
+    math.inf (the Pilot answers -1 for it, and -2 for no value)."""
+    import math
+
+    a, b = model.resolve("Bounds::a").multiplicity, model.resolve("Bounds::b").multiplicity
+    assert a.valueOf(a.lowerBound) == 2
+    assert a.valueOf(a.upperBound) == math.inf
+    assert b.valueOf(b.upperBound) == 3
 
 
 @live

@@ -224,8 +224,13 @@ public static class ConvenienceChecks
                 case "enum":
                     var literal = v.GetString()!;
                     literal = char.ToUpperInvariant(literal[0]) + literal[1..];
-                    if (t.GetProperty("type").GetString() == "Scope") { types[i] = typeof(Scope); values[i] = Enum.Parse<Scope>(literal); }
-                    else { types[i] = typeof(VisibilityFilter); values[i] = Enum.Parse<VisibilityFilter>(literal); }
+                    switch (t.GetProperty("type").GetString())
+                    {
+                        case "Scope": types[i] = typeof(Scope); values[i] = Enum.Parse<Scope>(literal); break;
+                        case "VisibilityFilter": types[i] = typeof(VisibilityFilter); values[i] = Enum.Parse<VisibilityFilter>(literal); break;
+                        case "Libraries": types[i] = typeof(Libraries); values[i] = Enum.Parse<Libraries>(literal); break;
+                        case var other: throw new Exception($"no C# enumeration for {other}");
+                    }
                     break;
                 case "element":
                     var tn = t.GetProperty("type").GetString()!;
@@ -310,6 +315,10 @@ public static class ConvenienceChecks
 
     private static bool Matches(Model model, JsonElement expected, object? actual)
     {
+        if (actual is Quantity q) // {number, unit}, no unit where it has none
+            return expected.ValueKind == JsonValueKind.Object && !expected.TryGetProperty("@type", out _)
+                && expected.TryGetProperty("number", out var number) && Matches(model, number, q.Number)
+                && (expected.TryGetProperty("unit", out var unit) ? Matches(model, unit, q.Unit) : q.Unit is null);
         if (expected.ValueKind == JsonValueKind.Object && expected.TryGetProperty("@type", out var type))
         {
             if (actual is not IElement el || el.MetaclassName != type.GetString()) return false;

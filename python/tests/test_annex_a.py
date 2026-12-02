@@ -27,7 +27,7 @@ from pathlib import Path
 
 import pytest
 from conftest import toolkit_library
-from toolkit_gaps import TOOLKIT_GAPS, REFUSED
+from toolkit_gaps import INVALID, TOOLKIT_GAPS, REFUSED
 
 ROOT = Path(__file__).resolve().parents[2]
 RELEASE = ROOT.parent / "sysml-toolkit" / "spec-refs" / "SysML-v2-Release"
@@ -59,7 +59,7 @@ def by_id(elements):
 
 
 def _answer(element, member):
-    from sysml import NotImplementedInToolkit, UnresolvedReference
+    from sysml import InvalidModel, NotImplementedInToolkit, UnresolvedReference
 
     try:
         if member.endswith("()"):
@@ -69,11 +69,13 @@ def _answer(element, member):
         return REFUSED
     except UnresolvedReference:
         return "unresolved"
+    except InvalidModel:
+        return INVALID
 
 
 def _outcome(element, prop):
     v = _answer(element, prop)
-    if v in (REFUSED, "unresolved"):
+    if v in (REFUSED, "unresolved", INVALID):
         return v
     return "empty" if v in (None, [], "") else "value"
 

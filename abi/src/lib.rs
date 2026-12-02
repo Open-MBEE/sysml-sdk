@@ -1,15 +1,18 @@
-//! C ABI over the SysML Toolkit, read-only.
+//! C ABI over the SysML Toolkit.
 //!
 //! One exported function per specification member (see `generated.rs`, produced by
 //! `tools/gen_abi.py` from the naming table), plus this hand-written core: sessions, the
 //! handle table, result buffers, diagnostics and versioning. Every member function answers
-//! `NOT_APPLICABLE` for an element whose metaclass does not have the member.
+//! `NOT_APPLICABLE` for an element whose metaclass does not have the member. Edits (`edit.rs`)
+//! change a session's model, all of an edit's changes or none.
 //!
 //! Handles. `ElementRef` has a crate-private field, so this library cannot rebuild one from an
 //! integer it receives from C. Every session therefore keeps a table of the `ElementRef`s it
 //! has handed out; a handle is an index into that table. Looking a handle up is bounds-checked,
-//! which is how `INVALID_HANDLE` is detected today. When the SysML Toolkit settles identity
-//! across edits, this table is where a generation or session tag is added.
+//! which is how `INVALID_HANDLE` is detected. A commit points every entry at the same element in
+//! the changed model, or marks it gone (`GONE`): a handle never comes to denote another element.
+//! An element the open edit creates has a handle too, pending (`PENDING` to every read) until the
+//! commit points it at the element created, or the abort marks it gone.
 
 #![allow(clippy::missing_safety_doc)]
 
@@ -22,6 +25,8 @@ use sysmlv2_model::json::{metaclass_conforms, ClosurePolicy, ElementRef, Resolve
 use sysmlv2_transform::{Library, Session as ToolkitSession};
 
 pub mod convenience;
+pub mod create;
+pub mod edit;
 pub mod generated;
 pub mod generated_convenience;
 pub mod ops;
@@ -48,6 +53,23 @@ pub enum Status {
     /// A convenience member refuses for this element: its contract gives no answer here (`invalid` in
     /// its OCL, such as the literal of an expression that is not one). The message says why.
     Refused = 8,
+    /// The handle's element is not in the model any more: a commit removed it.
+    Gone = 9,
+    /// The handle's element is one the open edit creates: it is read after the commit.
+    Pending = 10,
+    /// The model breaks the metamodel where the answer is read: a reference to an element of the wrong
+    /// metaclass, such as a specialization whose general type is a package. The message names the
+    /// property and the reason.
+    InvalidModel = 11,
+}
+
+/// What a handle denotes: an element of the model, nothing any more, or the open edit's creation record
+/// (by its index in the edit).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Slot {
+    Live(ElementRef),
+    Gone,
+    Pending(usize),
 }
 
 pub type Handle = u64;
@@ -159,16 +181,21 @@ pub fn str_opt<S: AsRef<str>>(s: Option<S>) -> Str {
 
 pub struct Session {
     inner: ToolkitSession,
-    handles: Vec<ElementRef>,
+    /// The library the session was opened with: an edit's copy of the session loads the same one.
+    library: Option<Library>,
+    /// What each handle denotes.
+    pub(crate) handles: Vec<Slot>,
     index: HashMap<ElementRef, Handle>,
     last_error: String,
-    /// The answers already read, kept for the session's life: this library never changes the model,
-    /// and the SysML Toolkit computes its certified lists and `type` again on every read (a few
-    /// milliseconds each on the specification's Annex A model), which the convenience members read
-    /// many times. Property reads by element and name; operation calls by element, operation and
-    /// arguments. Only answers are kept, never refusals. A future editing entry point clears both.
+    /// The answers already read, kept until the model changes: the SysML Toolkit computes its
+    /// certified lists and `type` again on every read (a few milliseconds each on the specification's
+    /// Annex A model), which the convenience members read many times. Property reads by element and
+    /// name; operation calls by element, operation and arguments. Only answers are kept, never
+    /// refusals. A commit clears both.
     pub(crate) reads: HashMap<ElementRef, HashMap<String, read::Answer>>,
     pub(crate) calls: HashMap<(ElementRef, String), read::Answer>,
+    /// The open edit, if any.
+    edit: Option<edit::Edit>,
 }
 
 impl Session {
@@ -182,7 +209,7 @@ impl Session {
             return *h;
         }
         let h = self.handles.len() as Handle;
-        self.handles.push(e);
+        self.handles.push(Slot::Live(e));
         self.index.insert(e, h);
         h
     }
@@ -199,10 +226,20 @@ impl Session {
         }
     }
 
-    /// Resolve a handle, or record the error and report `InvalidHandle`.
+    /// Resolve a handle, or record the error and report `InvalidHandle` (never minted), `Gone` (its
+    /// element was removed by a commit, or created by an edit that was aborted) or `Pending` (its element
+    /// is created by the open edit).
     pub fn elem(&mut self, h: Handle) -> Result<ElementRef, Status> {
         match self.handles.get(h as usize) {
-            Some(e) => Ok(*e),
+            Some(Slot::Live(e)) => Ok(*e),
+            Some(Slot::Gone) => {
+                self.last_error = format!("handle {h}: its element is not in the model any more");
+                Err(Status::Gone)
+            }
+            Some(Slot::Pending(_)) => {
+                self.last_error = format!("handle {h}: its element is created by the open edit; it is read after the commit");
+                Err(Status::Pending)
+            }
             None => {
                 self.last_error = format!("invalid handle {h}: this session minted {} handles", self.handles.len());
                 Err(Status::InvalidHandle)
@@ -360,6 +397,7 @@ unsafe fn open_session(opts: *const LoadOptions, library: Option<Library>, out: 
             return Status::LoadFailed;
         }
     };
+    let mut library = library;
     if library.is_none() && o.library_dir.ptr != std::ptr::null() && o.library_dir.len > 0 {
         let dir = match read_str(&o.library_dir) { Ok(s) => s, Err(st) => return st };
         let dir = std::path::Path::new(&dir);
@@ -372,17 +410,20 @@ unsafe fn open_session(opts: *const LoadOptions, library: Option<Library>, out: 
             return Status::LoadFailed;
         }
         retain_library(dir);
+        library = Some(Library::dir(dir));
     }
     // Answer derived properties as the specification defines them, over the inheritance and
     // import closures and the implied library heritage, rather than the owned side only.
     inner.resolved().set_closure_policy(ClosurePolicy::Closure { include_implied: true });
     let session = Box::new(Session {
         inner,
+        library,
         handles: Vec::new(),
         index: HashMap::new(),
         last_error: String::new(),
         reads: HashMap::new(),
         calls: HashMap::new(),
+        edit: None,
     });
     *out = Box::into_raw(session);
     Status::Ok
@@ -452,6 +493,11 @@ pub unsafe extern "C" fn sysmlv2_metaclass(s: *mut Session, h: Handle, out: *mut
         return Status::InvalidArg;
     }
     let s = &mut *s;
+    // A pending element is of the metaclass it is created as: the handle's type, not a read of the model.
+    if let Some(mc) = s.pending_metaclass(h) {
+        *out = str_of(mc);
+        return Status::Ok;
+    }
     let e = match s.elem(h) { Ok(e) => e, Err(st) => return st };
     *out = str_of(s.model().element_type(e));
     Status::Ok

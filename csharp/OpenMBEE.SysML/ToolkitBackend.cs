@@ -12,18 +12,24 @@
 // argument as the binding library's parameter C type says.
 //
 // Status codes follow the ABI specification: NOT_IMPLEMENTED raises
-// NotImplementedInToolkitException, NOT_APPLICABLE is an absent value, INVALID_HANDLE raises
-// GoneException, UNRESOLVED raises UnresolvedReferenceException.
+// NotImplementedInToolkitException, NOT_APPLICABLE is an absent value, INVALID_HANDLE and GONE raise
+// GoneException, UNRESOLVED raises UnresolvedReferenceException, PENDING (a read of an element the
+// open edit creates) raises PendingException.
+//
+// Edits (Edit.cs): the session's edit functions. For an edit call, NOT_APPLICABLE is a refusal
+// (RefusedException) and INVALID_ARG a bad argument (ArgumentException).
 
+using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 
 namespace OpenMBEE.SysML;
 
-public sealed unsafe class ToolkitBackend : IBackend, IDisposable
+public sealed unsafe class ToolkitBackend : IBackend, IEditBackend, IDisposable
 {
-    private const int Ok = 0, NotImplemented = 1, NotApplicable = 2, InvalidHandle = 3, Unresolved = 7, Refused = 8;
+    private const int Ok = 0, NotImplemented = 1, NotApplicable = 2, InvalidHandle = 3, InvalidArg = 4, Unresolved = 7,
+        Refused = 8, Gone = 9, Pending = 10, InvalidModel = 11;
 
     // -- struct layouts (ABI section 4), x86-64 -------------------------------------------
     [StructLayout(LayoutKind.Sequential)]
@@ -226,9 +232,11 @@ public sealed unsafe class ToolkitBackend : IBackend, IDisposable
         if (st == NotApplicable) return false;
         var msg = LastError();
         if (st == NotImplemented) throw new NotImplementedInToolkitException(msg.Length == 0 ? $"{where}: not implemented by the SysML Toolkit" : msg);
-        if (st == InvalidHandle) throw new GoneException(msg.Length == 0 ? $"{where}: invalid handle" : msg);
+        if (st is InvalidHandle or Gone) throw new GoneException(msg.Length == 0 ? $"{where}: invalid handle" : msg);
+        if (st == Pending) throw new PendingException(msg.Length == 0 ? $"{where}: the element is created by the open edit; it is read after the commit" : msg);
         if (st == Unresolved) throw new UnresolvedReferenceException(msg.Length == 0 ? $"{where}: a reference did not resolve" : msg);
         if (st == Refused) throw new RefusedException(msg.Length == 0 ? $"{where}: refused" : msg);
+        if (st == InvalidModel) throw new InvalidModelException(msg.Length == 0 ? $"{where}: the model is ill-typed" : msg);
         throw new SdkException($"{where}: status {st}: {msg}");
     }
 
@@ -287,6 +295,19 @@ public sealed unsafe class ToolkitBackend : IBackend, IDisposable
                     .Select(p => new object[] { p[0].GetString()!, new Dictionary<string, string> { ["@id"] = p[1].GetString()! } })
                     .ToList();
                 return ToJson(pairs);
+            }
+            case 'Q':
+            {
+                // A quantity: JSON {"number": a tagged literal, "unit": a handle or null}.
+                var s = TakeStr((Str*)o);
+                if (s is null) return null;
+                using var doc = JsonDocument.Parse(s);
+                var unit = doc.RootElement.GetProperty("unit");
+                return ToJson(new Dictionary<string, object?>
+                {
+                    ["number"] = doc.RootElement.GetProperty("number").Clone(),
+                    ["unit"] = unit.ValueKind == JsonValueKind.Null ? null : new Dictionary<string, string> { ["@id"] = unit.GetString()! },
+                });
             }
             case 'B': { var b = (Bool*)o; return b->Present == 0 ? null : ToJson(b->Value != 0); }
             case 'I': { var i = (Int*)o; return i->Present == 0 ? null : ToJson(i->Value); }
@@ -394,9 +415,10 @@ public sealed unsafe class ToolkitBackend : IBackend, IDisposable
         finally { foreach (var p in pins) p.Free(); }
     }
 
-    /// <summary>A convenience member, through its binding library function: a scope or visibility
-    /// filter as the literal's index, a boolean as a C bool, a string as text, an element as its
-    /// handle.</summary>
+    /// <summary>A convenience member, through its binding library function: a scope, visibility
+    /// filter, or libraries setting as the literal's index, a boolean as a C bool, a string as text, an
+    /// element as its handle. An enumeration literal it answers comes back as a literal holding its
+    /// name.</summary>
     public JsonElement? Find(string handle, Find member, IReadOnlyList<object?> args)
     {
         _lib.CheckConvenience();
@@ -404,7 +426,7 @@ public sealed unsafe class ToolkitBackend : IBackend, IDisposable
         var code = member.Result switch
         {
             "elements" => 'H', "element" => 'R', "bool" => 'B', "int" or "unlimited" => 'I', "real" => 'F',
-            "strings" => 'T', "map" => 'M', _ => 'S',
+            "strings" => 'T', "map" => 'M', "quantity" => 'Q', _ => 'S',
         };
         var pins = new List<GCHandle>();
         try
@@ -421,6 +443,7 @@ public sealed unsafe class ToolkitBackend : IBackend, IDisposable
                 {
                     case "scope": words[i] = (ulong)(int)(Scope)a!; sig.Append('E'); break;
                     case "visibility": words[i] = (ulong)(int)(VisibilityFilter)a!; sig.Append('E'); break;
+                    case "libraries": words[i] = (ulong)(int)(Libraries)a!; sig.Append('E'); break;
                     case "bool": words[i] = a is true ? 1UL : 0UL; sig.Append('B'); break;
                     case "str":
                         strs[i] = MakeStr((string)a!, pins);
@@ -442,9 +465,11 @@ public sealed unsafe class ToolkitBackend : IBackend, IDisposable
                 "P" => ((delegate* unmanaged[Cdecl]<IntPtr, ulong, IntPtr, IntPtr, int>)fp)(_session, h, (IntPtr)words[0], outp),
                 "U" => ((delegate* unmanaged[Cdecl]<IntPtr, ulong, ulong, IntPtr, int>)fp)(_session, h, words[0], outp),
                 "PE" => ((delegate* unmanaged[Cdecl]<IntPtr, ulong, IntPtr, uint, IntPtr, int>)fp)(_session, h, (IntPtr)words[0], (uint)words[1], outp),
-                "EEB" => ((delegate* unmanaged[Cdecl]<IntPtr, ulong, uint, uint, byte, IntPtr, int>)fp)(_session, h, (uint)words[0], (uint)words[1], (byte)words[2], outp),
-                "PEEB" => ((delegate* unmanaged[Cdecl]<IntPtr, ulong, IntPtr, uint, uint, byte, IntPtr, int>)fp)(_session, h, (IntPtr)words[0], (uint)words[1], (uint)words[2], (byte)words[3], outp),
-                "UEEB" => ((delegate* unmanaged[Cdecl]<IntPtr, ulong, ulong, uint, uint, byte, IntPtr, int>)fp)(_session, h, words[0], (uint)words[1], (uint)words[2], (byte)words[3], outp),
+                "EE" => ((delegate* unmanaged[Cdecl]<IntPtr, ulong, uint, uint, IntPtr, int>)fp)(_session, h, (uint)words[0], (uint)words[1], outp),
+                "PEE" => ((delegate* unmanaged[Cdecl]<IntPtr, ulong, IntPtr, uint, uint, IntPtr, int>)fp)(_session, h, (IntPtr)words[0], (uint)words[1], (uint)words[2], outp),
+                "EEE" => ((delegate* unmanaged[Cdecl]<IntPtr, ulong, uint, uint, uint, IntPtr, int>)fp)(_session, h, (uint)words[0], (uint)words[1], (uint)words[2], outp),
+                "PEEE" => ((delegate* unmanaged[Cdecl]<IntPtr, ulong, IntPtr, uint, uint, uint, IntPtr, int>)fp)(_session, h, (IntPtr)words[0], (uint)words[1], (uint)words[2], (uint)words[3], outp),
+                "UEEE" => ((delegate* unmanaged[Cdecl]<IntPtr, ulong, ulong, uint, uint, uint, IntPtr, int>)fp)(_session, h, words[0], (uint)words[1], (uint)words[2], (uint)words[3], outp),
                 var other => throw new SdkException($"{where}: no call shape for parameters '{other}'"),
             };
             return Unpack(code, o, st, where);
@@ -480,4 +505,132 @@ public sealed unsafe class ToolkitBackend : IBackend, IDisposable
     {
         Handles h; Check(_lib.UserElements(_session, (IntPtr)(&h)), "user_elements"); return TakeHandles(&h);
     }
+
+    // -- edits (Edit) ---------------------------------------------------------------------------
+
+    // One handle per element, the same across commits: elements compare and hash by it, since a commit
+    // may give an element a new elementId (a rename gives its descendants new derived ids).
+    bool IBackend.HandlesAreIdentity => true;
+
+    /// <summary>An edit call's status: NOT_APPLICABLE is a refusal, INVALID_ARG a bad argument; the
+    /// others as for a read.</summary>
+    private void EditStatus(int st, string where)
+    {
+        if (st == Ok) return;
+        if (st == NotApplicable)
+        {
+            var msg = LastError();
+            throw new RefusedException(msg.Length == 0 ? $"{where}: does not apply to this element" : msg);
+        }
+        if (st == InvalidArg)
+        {
+            var msg = LastError();
+            throw new ArgumentException(msg.Length == 0 ? $"{where}: an argument the binding library does not take" : msg);
+        }
+        Check(st, where);
+    }
+
+    private static ulong H(string handle) => ulong.Parse(handle, CultureInfo.InvariantCulture);
+    private static Bool Flag(bool? b) => b is { } v ? new Bool { Present = 1, Value = v ? (byte)1 : (byte)0 } : default;
+    private static Ref RefTo(string? handle) => handle is null ? default : new Ref { Present = 1, Value = H(handle) };
+
+    /// <summary>Open the edit; then, when it may change library elements, say which (the literal's index:
+    /// 0 none, 1 user, 2 all), so a binding library without the setting still opens the default edit.</summary>
+    void IEditBackend.EditBegin(Libraries libraries)
+    {
+        EditStatus(((delegate* unmanaged[Cdecl]<IntPtr, int>)_lib.Symbol("sysmlv2_edit_begin"))(_session), "Edit");
+        if (libraries == Libraries.None) return;
+        try
+        {
+            EditStatus(((delegate* unmanaged[Cdecl]<IntPtr, uint, int>)_lib.Symbol("sysmlv2_edit_set_libraries"))(_session, (uint)libraries), "Edit");
+        }
+        catch
+        {
+            ((IEditBackend)this).EditAbort();  // no edit is left open behind the failure
+            throw;
+        }
+    }
+
+    void IEditBackend.EditAbort() =>
+        EditStatus(((delegate* unmanaged[Cdecl]<IntPtr, int>)_lib.Symbol("sysmlv2_edit_abort"))(_session), "Abort");
+
+    void IEditBackend.EditCreateValue(string feature, string valueJson, bool? isDefault, bool? isInitial, string? place)
+    {
+        var pins = new List<GCHandle>();
+        try
+        {
+            var value = MakeStr(valueJson, pins);
+            var f = (delegate* unmanaged[Cdecl]<IntPtr, ulong, IntPtr, Bool, Bool, Ref, int>)_lib.Symbol("sysmlv2_edit_create_value");
+            EditStatus(f(_session, H(feature), (IntPtr)(&value), Flag(isDefault), Flag(isInitial), RefTo(place)), "CreateValue");
+        }
+        finally { foreach (var h in pins) h.Free(); }
+    }
+
+    void IEditBackend.EditClearValue(string feature, string? place)
+    {
+        var f = (delegate* unmanaged[Cdecl]<IntPtr, ulong, Ref, int>)_lib.Symbol("sysmlv2_edit_clear_value");
+        EditStatus(f(_session, H(feature), RefTo(place)), "ClearValue");
+    }
+
+    void IEditBackend.EditSet(string element, string property, string valueJson)
+    {
+        var pins = new List<GCHandle>();
+        try
+        {
+            var prop = MakeStr(property, pins);
+            var value = MakeStr(valueJson, pins);
+            var f = (delegate* unmanaged[Cdecl]<IntPtr, ulong, IntPtr, IntPtr, int>)_lib.Symbol("sysmlv2_edit_set");
+            EditStatus(f(_session, H(element), (IntPtr)(&prop), (IntPtr)(&value)), "Set");
+        }
+        finally { foreach (var h in pins) h.Free(); }
+    }
+
+    string IEditBackend.EditNewOwned(string owner, string containment, string metaclass, string propertiesJson)
+    {
+        var pins = new List<GCHandle>();
+        try
+        {
+            var c = MakeStr(containment, pins);
+            var m = MakeStr(metaclass, pins);
+            var p = MakeStr(propertiesJson, pins);
+            ulong created = 0;
+            var f = (delegate* unmanaged[Cdecl]<IntPtr, ulong, IntPtr, IntPtr, IntPtr, IntPtr, int>)_lib.Symbol("sysmlv2_edit_new_owned");
+            var where = containment == "ownedRelationship" ? "NewOwnedRelationship" : "NewOwnedRelatedElement";
+            EditStatus(f(_session, H(owner), (IntPtr)(&c), (IntPtr)(&m), (IntPtr)(&p), (IntPtr)(&created)), where);
+            return created.ToString(CultureInfo.InvariantCulture);
+        }
+        finally { foreach (var h in pins) h.Free(); }
+    }
+
+    void IEditBackend.EditDiscard(string element)
+    {
+        var f = (delegate* unmanaged[Cdecl]<IntPtr, ulong, int>)_lib.Symbol("sysmlv2_edit_discard");
+        EditStatus(f(_session, H(element)), "Discard");
+    }
+
+    void IEditBackend.EditRemove(string element)
+    {
+        var f = (delegate* unmanaged[Cdecl]<IntPtr, ulong, int>)_lib.Symbol("sysmlv2_edit_remove");
+        EditStatus(f(_session, H(element)), "Remove");
+    }
+
+    string IEditBackend.ReferencesTo(string element)
+    {
+        var s = default(Str);
+        var f = (delegate* unmanaged[Cdecl]<IntPtr, ulong, IntPtr, int>)_lib.Symbol("sysmlv2_references_to");
+        EditStatus(f(_session, H(element), (IntPtr)(&s)), "References");
+        return TakeStr(&s) ?? "[]";
+    }
+
+    private string EditReportJson(string symbol, string where)
+    {
+        var s = default(Str);
+        var f = (delegate* unmanaged[Cdecl]<IntPtr, IntPtr, int>)_lib.Symbol(symbol);
+        EditStatus(f(_session, (IntPtr)(&s)), where);
+        return TakeStr(&s) ?? "{}";
+    }
+
+    string IEditBackend.EditCheck() => EditReportJson("sysmlv2_edit_check", "Check");
+
+    string IEditBackend.EditCommit() => EditReportJson("sysmlv2_edit_commit", "Commit");
 }

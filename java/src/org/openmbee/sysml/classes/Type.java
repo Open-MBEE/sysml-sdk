@@ -6,51 +6,51 @@ public interface Type extends Namespace {
     default java.util.List<String> getAliasIds() { return $list($model().read(this, "aliasIds")); }
     default String getDeclaredName() { return $string($model().read(this, "declaredName")); }
     default String getDeclaredShortName() { return $string($model().read(this, "declaredShortName")); }
-    default java.util.List<Type> getDifferencingType() { return $list($model().read(this, "differencingType")); }
-    default java.util.List<Feature> getDirectedFeature() { return $list($model().read(this, "directedFeature")); }
-    default java.util.List<Documentation> getDocumentation() { return $list($model().read(this, "documentation")); }
+    default java.util.List<Type> getDifferencingType() { return $list($model().read(this, "differencingType", Type.class)); }
+    default java.util.List<Feature> getDirectedFeature() { return $list($model().read(this, "directedFeature", Feature.class)); }
+    default java.util.List<Documentation> getDocumentation() { return $list($model().read(this, "documentation", Documentation.class)); }
     default String getElementId() { return $string($model().read(this, "elementId")); }
-    default java.util.List<Feature> getEndFeature() { return $list($model().read(this, "endFeature")); }
-    default java.util.List<Feature> getFeature() { return $list($model().read(this, "feature")); }
-    default java.util.List<FeatureMembership> getFeatureMembership() { return $list($model().read(this, "featureMembership")); }
-    default java.util.List<Membership> getImportedMembership() { return $list($model().read(this, "importedMembership")); }
-    default java.util.List<Feature> getInheritedFeature() { return $list($model().read(this, "inheritedFeature")); }
-    default java.util.List<Membership> getInheritedMembership() { return $list($model().read(this, "inheritedMembership")); }
-    default java.util.List<Feature> getInput() { return $list($model().read(this, "input")); }
-    default java.util.List<Type> getIntersectingType() { return $list($model().read(this, "intersectingType")); }
+    default java.util.List<Feature> getEndFeature() { return $list($model().read(this, "endFeature", Feature.class)); }
+    default java.util.List<Feature> getFeature() { return $list($model().read(this, "feature", Feature.class)); }
+    default java.util.List<FeatureMembership> getFeatureMembership() { return $list($model().read(this, "featureMembership", FeatureMembership.class)); }
+    default java.util.List<Membership> getImportedMembership() { return $list($model().read(this, "importedMembership", Membership.class)); }
+    default java.util.List<Feature> getInheritedFeature() { return $list($model().read(this, "inheritedFeature", Feature.class)); }
+    default java.util.List<Membership> getInheritedMembership() { return $list($model().read(this, "inheritedMembership", Membership.class)); }
+    default java.util.List<Feature> getInput() { return $list($model().read(this, "input", Feature.class)); }
+    default java.util.List<Type> getIntersectingType() { return $list($model().read(this, "intersectingType", Type.class)); }
     default Boolean getIsAbstract() { return $bool($model().read(this, "isAbstract")); }
     default Boolean getIsConjugated() { return $bool($model().read(this, "isConjugated")); }
     default Boolean getIsImpliedIncluded() { return $bool($model().read(this, "isImpliedIncluded")); }
     default Boolean getIsLibraryElement() { return $bool($model().read(this, "isLibraryElement")); }
     default Boolean getIsSufficient() { return $bool($model().read(this, "isSufficient")); }
     default java.util.List<org.openmbee.sysml.Element> getMember() { return $list($model().read(this, "member")); }
-    default java.util.List<Membership> getMembership() { return $list($model().read(this, "membership")); }
-    default Multiplicity getMultiplicity() { return $ref($model().read(this, "multiplicity")); }
+    default java.util.List<Membership> getMembership() { return $list($model().read(this, "membership", Membership.class)); }
+    default Multiplicity getMultiplicity() { return $ref($model().read(this, "multiplicity", Multiplicity.class)); }
     default String getName() { return $string($model().read(this, "name")); }
-    default java.util.List<Feature> getOutput() { return $list($model().read(this, "output")); }
-    default java.util.List<Annotation> getOwnedAnnotation() { return $list($model().read(this, "ownedAnnotation")); }
-    default Conjugation getOwnedConjugator() { return $ref($model().read(this, "ownedConjugator")); }
-    default java.util.List<Differencing> getOwnedDifferencing() { return $list($model().read(this, "ownedDifferencing")); }
-    default java.util.List<Disjoining> getOwnedDisjoining() { return $list($model().read(this, "ownedDisjoining")); }
+    default java.util.List<Feature> getOutput() { return $list($model().read(this, "output", Feature.class)); }
+    default java.util.List<Annotation> getOwnedAnnotation() { return $list($model().read(this, "ownedAnnotation", Annotation.class)); }
+    default Conjugation getOwnedConjugator() { return $ref($model().read(this, "ownedConjugator", Conjugation.class)); }
+    default java.util.List<Differencing> getOwnedDifferencing() { return $list($model().read(this, "ownedDifferencing", Differencing.class)); }
+    default java.util.List<Disjoining> getOwnedDisjoining() { return $list($model().read(this, "ownedDisjoining", Disjoining.class)); }
     default java.util.List<org.openmbee.sysml.Element> getOwnedElement() { return $list($model().read(this, "ownedElement")); }
-    default java.util.List<Feature> getOwnedEndFeature() { return $list($model().read(this, "ownedEndFeature")); }
-    default java.util.List<Feature> getOwnedFeature() { return $list($model().read(this, "ownedFeature")); }
-    default java.util.List<FeatureMembership> getOwnedFeatureMembership() { return $list($model().read(this, "ownedFeatureMembership")); }
-    default java.util.List<Import> getOwnedImport() { return $list($model().read(this, "ownedImport")); }
-    default java.util.List<Intersecting> getOwnedIntersecting() { return $list($model().read(this, "ownedIntersecting")); }
+    default java.util.List<Feature> getOwnedEndFeature() { return $list($model().read(this, "ownedEndFeature", Feature.class)); }
+    default java.util.List<Feature> getOwnedFeature() { return $list($model().read(this, "ownedFeature", Feature.class)); }
+    default java.util.List<FeatureMembership> getOwnedFeatureMembership() { return $list($model().read(this, "ownedFeatureMembership", FeatureMembership.class)); }
+    default java.util.List<Import> getOwnedImport() { return $list($model().read(this, "ownedImport", Import.class)); }
+    default java.util.List<Intersecting> getOwnedIntersecting() { return $list($model().read(this, "ownedIntersecting", Intersecting.class)); }
     default java.util.List<org.openmbee.sysml.Element> getOwnedMember() { return $list($model().read(this, "ownedMember")); }
-    default java.util.List<Membership> getOwnedMembership() { return $list($model().read(this, "ownedMembership")); }
-    default java.util.List<Relationship> getOwnedRelationship() { return $list($model().read(this, "ownedRelationship")); }
-    default java.util.List<Specialization> getOwnedSpecialization() { return $list($model().read(this, "ownedSpecialization")); }
-    default java.util.List<Unioning> getOwnedUnioning() { return $list($model().read(this, "ownedUnioning")); }
+    default java.util.List<Membership> getOwnedMembership() { return $list($model().read(this, "ownedMembership", Membership.class)); }
+    default java.util.List<Relationship> getOwnedRelationship() { return $list($model().read(this, "ownedRelationship", Relationship.class)); }
+    default java.util.List<Specialization> getOwnedSpecialization() { return $list($model().read(this, "ownedSpecialization", Specialization.class)); }
+    default java.util.List<Unioning> getOwnedUnioning() { return $list($model().read(this, "ownedUnioning", Unioning.class)); }
     default org.openmbee.sysml.Element getOwner() { return $ref($model().read(this, "owner")); }
-    default OwningMembership getOwningMembership() { return $ref($model().read(this, "owningMembership")); }
-    default Namespace getOwningNamespace() { return $ref($model().read(this, "owningNamespace")); }
-    default Relationship getOwningRelationship() { return $ref($model().read(this, "owningRelationship")); }
+    default OwningMembership getOwningMembership() { return $ref($model().read(this, "owningMembership", OwningMembership.class)); }
+    default Namespace getOwningNamespace() { return $ref($model().read(this, "owningNamespace", Namespace.class)); }
+    default Relationship getOwningRelationship() { return $ref($model().read(this, "owningRelationship", Relationship.class)); }
     default String getQualifiedName() { return $string($model().read(this, "qualifiedName")); }
     default String getShortName() { return $string($model().read(this, "shortName")); }
-    default java.util.List<TextualRepresentation> getTextualRepresentation() { return $list($model().read(this, "textualRepresentation")); }
-    default java.util.List<Type> getUnioningType() { return $list($model().read(this, "unioningType")); }
+    default java.util.List<TextualRepresentation> getTextualRepresentation() { return $list($model().read(this, "textualRepresentation", TextualRepresentation.class)); }
+    default java.util.List<Type> getUnioningType() { return $list($model().read(this, "unioningType", Type.class)); }
     default java.util.List<Feature> allRedefinedFeaturesOf(Membership membership) { return $list($model().call(this, "allRedefinedFeaturesOf", new Object[] {membership})); }
     default java.util.List<Type> allSupertypes() { return $list($model().call(this, "allSupertypes", new Object[] {})); }
     default String directionOf(Feature feature) { return $string($model().call(this, "directionOf", new Object[] {feature})); }
@@ -88,15 +88,15 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findFeatures(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_FEATURES, scope, visibility, library))); }
+    default FeatureList findFeatures(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_FEATURES, scope, visibility, libraries))); }
     /**
-     * The features of this type. Leaves library at its default, false.
+     * The features of this type. Leaves libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -107,10 +107,10 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findFeatures(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findFeatures(scope, visibility, false); }
+    default FeatureList findFeatures(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findFeatures(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The features of this type. Leaves visibility and library at their defaults:
-     * VisibilityFilter.ANY and false.
+     * The features of this type. Leaves visibility and libraries at their defaults:
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -119,16 +119,16 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findFeatures(org.openmbee.sysml.Scope scope) { return findFeatures(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findFeatures(org.openmbee.sysml.Scope scope) { return findFeatures(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The features of this type. Leaves scope, visibility and library at their defaults:
-     * Scope.OWNED, VisibilityFilter.ANY and false.
+     * The features of this type. Leaves scope, visibility and libraries at their defaults:
+     * Scope.OWNED, VisibilityFilter.ANY and Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findFeatures() { return findFeatures(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findFeatures() { return findFeatures(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The feature with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
      * wheels.
@@ -139,16 +139,16 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default Feature findFeature(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_FEATURE, name, scope, visibility, library)); }
+    default Feature findFeature(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_FEATURE, name, scope, visibility, libraries)); }
     /**
      * The feature with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves library at its default, false.
+     * wheels. Leaves libraries at its default, Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -160,10 +160,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default Feature findFeature(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findFeature(name, scope, visibility, false); }
+    default Feature findFeature(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findFeature(name, scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The feature with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves visibility and library at their defaults: VisibilityFilter.ANY and false.
+     * wheels. Leaves visibility and libraries at their defaults: VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -173,18 +174,18 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default Feature findFeature(String name, org.openmbee.sysml.Scope scope) { return findFeature(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default Feature findFeature(String name, org.openmbee.sysml.Scope scope) { return findFeature(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The feature with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves scope, visibility and library at their defaults: Scope.OWNED,
-     * VisibilityFilter.ANY and false.
+     * wheels. Leaves scope, visibility and libraries at their defaults: Scope.OWNED,
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default Feature findFeature(String name) { return findFeature(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default Feature findFeature(String name) { return findFeature(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The usages of this type.
      *
@@ -193,15 +194,15 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default UsageList findUsages(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new UsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_USAGES, scope, visibility, library))); }
+    default UsageList findUsages(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new UsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_USAGES, scope, visibility, libraries))); }
     /**
-     * The usages of this type. Leaves library at its default, false.
+     * The usages of this type. Leaves libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -212,10 +213,10 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default UsageList findUsages(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findUsages(scope, visibility, false); }
+    default UsageList findUsages(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findUsages(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The usages of this type. Leaves visibility and library at their defaults:
-     * VisibilityFilter.ANY and false.
+     * The usages of this type. Leaves visibility and libraries at their defaults:
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -224,16 +225,16 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default UsageList findUsages(org.openmbee.sysml.Scope scope) { return findUsages(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default UsageList findUsages(org.openmbee.sysml.Scope scope) { return findUsages(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The usages of this type. Leaves scope, visibility and library at their defaults: Scope.OWNED,
-     * VisibilityFilter.ANY and false.
+     * The usages of this type. Leaves scope, visibility and libraries at their defaults:
+     * Scope.OWNED, VisibilityFilter.ANY and Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default UsageList findUsages() { return findUsages(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default UsageList findUsages() { return findUsages(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The usage with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
      * wheels.
@@ -244,16 +245,16 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default Usage findUsage(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_USAGE, name, scope, visibility, library)); }
+    default Usage findUsage(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_USAGE, name, scope, visibility, libraries)); }
     /**
      * The usage with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves library at its default, false.
+     * wheels. Leaves libraries at its default, Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -265,10 +266,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default Usage findUsage(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findUsage(name, scope, visibility, false); }
+    default Usage findUsage(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findUsage(name, scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The usage with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves visibility and library at their defaults: VisibilityFilter.ANY and false.
+     * wheels. Leaves visibility and libraries at their defaults: VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -278,18 +280,18 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default Usage findUsage(String name, org.openmbee.sysml.Scope scope) { return findUsage(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default Usage findUsage(String name, org.openmbee.sysml.Scope scope) { return findUsage(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The usage with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves scope, visibility and library at their defaults: Scope.OWNED,
-     * VisibilityFilter.ANY and false.
+     * wheels. Leaves scope, visibility and libraries at their defaults: Scope.OWNED,
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default Usage findUsage(String name) { return findUsage(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default Usage findUsage(String name) { return findUsage(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The actions of this type.
      *
@@ -298,15 +300,15 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ActionUsageList findActions(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new ActionUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_ACTIONS, scope, visibility, library))); }
+    default ActionUsageList findActions(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new ActionUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_ACTIONS, scope, visibility, libraries))); }
     /**
-     * The actions of this type. Leaves library at its default, false.
+     * The actions of this type. Leaves libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -317,10 +319,10 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ActionUsageList findActions(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findActions(scope, visibility, false); }
+    default ActionUsageList findActions(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findActions(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The actions of this type. Leaves visibility and library at their defaults:
-     * VisibilityFilter.ANY and false.
+     * The actions of this type. Leaves visibility and libraries at their defaults:
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -329,16 +331,16 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ActionUsageList findActions(org.openmbee.sysml.Scope scope) { return findActions(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default ActionUsageList findActions(org.openmbee.sysml.Scope scope) { return findActions(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The actions of this type. Leaves scope, visibility and library at their defaults:
-     * Scope.OWNED, VisibilityFilter.ANY and false.
+     * The actions of this type. Leaves scope, visibility and libraries at their defaults:
+     * Scope.OWNED, VisibilityFilter.ANY and Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ActionUsageList findActions() { return findActions(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default ActionUsageList findActions() { return findActions(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The actions whose metaclass is exactly ActionUsage, its subkinds left out.
      *
@@ -347,16 +349,16 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ActionUsageList findActionsExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new ActionUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_ACTIONS_EXACT, scope, visibility, library))); }
+    default ActionUsageList findActionsExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new ActionUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_ACTIONS_EXACT, scope, visibility, libraries))); }
     /**
-     * The actions whose metaclass is exactly ActionUsage, its subkinds left out. Leaves library at
-     * its default, false.
+     * The actions whose metaclass is exactly ActionUsage, its subkinds left out. Leaves libraries
+     * at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -367,10 +369,10 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ActionUsageList findActionsExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findActionsExact(scope, visibility, false); }
+    default ActionUsageList findActionsExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findActionsExact(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The actions whose metaclass is exactly ActionUsage, its subkinds left out. Leaves visibility
-     * and library at their defaults: VisibilityFilter.ANY and false.
+     * and libraries at their defaults: VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -379,16 +381,17 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ActionUsageList findActionsExact(org.openmbee.sysml.Scope scope) { return findActionsExact(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default ActionUsageList findActionsExact(org.openmbee.sysml.Scope scope) { return findActionsExact(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The actions whose metaclass is exactly ActionUsage, its subkinds left out. Leaves scope,
-     * visibility and library at their defaults: Scope.OWNED, VisibilityFilter.ANY and false.
+     * visibility and libraries at their defaults: Scope.OWNED, VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ActionUsageList findActionsExact() { return findActionsExact(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default ActionUsageList findActionsExact() { return findActionsExact(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Actions::Action, as the Pilot navigation API's
      * semanticActions; refused where the model's library has no Actions::Action.
@@ -398,19 +401,19 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
      *     element, as described above.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findActionsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_ACTIONS_SEMANTIC, scope, visibility, library))); }
+    default FeatureList findActionsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_ACTIONS_SEMANTIC, scope, visibility, libraries))); }
     /**
      * The features whose type conforms to Actions::Action, as the Pilot navigation API's
-     * semanticActions; refused where the model's library has no Actions::Action. Leaves library at
-     * its default, false.
+     * semanticActions; refused where the model's library has no Actions::Action. Leaves libraries
+     * at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -423,11 +426,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findActionsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findActionsSemantic(scope, visibility, false); }
+    default FeatureList findActionsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findActionsSemantic(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Actions::Action, as the Pilot navigation API's
      * semanticActions; refused where the model's library has no Actions::Action. Leaves visibility
-     * and library at their defaults: VisibilityFilter.ANY and false.
+     * and libraries at their defaults: VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -438,11 +441,12 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findActionsSemantic(org.openmbee.sysml.Scope scope) { return findActionsSemantic(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findActionsSemantic(org.openmbee.sysml.Scope scope) { return findActionsSemantic(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Actions::Action, as the Pilot navigation API's
      * semanticActions; refused where the model's library has no Actions::Action. Leaves scope,
-     * visibility and library at their defaults: Scope.OWNED, VisibilityFilter.ANY and false.
+     * visibility and libraries at their defaults: Scope.OWNED, VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
@@ -450,7 +454,7 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findActionsSemantic() { return findActionsSemantic(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findActionsSemantic() { return findActionsSemantic(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The action with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
      * wheels.
@@ -461,16 +465,16 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ActionUsage findAction(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_ACTION, name, scope, visibility, library)); }
+    default ActionUsage findAction(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_ACTION, name, scope, visibility, libraries)); }
     /**
      * The action with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves library at its default, false.
+     * wheels. Leaves libraries at its default, Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -482,10 +486,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ActionUsage findAction(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findAction(name, scope, visibility, false); }
+    default ActionUsage findAction(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findAction(name, scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The action with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves visibility and library at their defaults: VisibilityFilter.ANY and false.
+     * wheels. Leaves visibility and libraries at their defaults: VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -495,18 +500,18 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ActionUsage findAction(String name, org.openmbee.sysml.Scope scope) { return findAction(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default ActionUsage findAction(String name, org.openmbee.sysml.Scope scope) { return findAction(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The action with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves scope, visibility and library at their defaults: Scope.OWNED,
-     * VisibilityFilter.ANY and false.
+     * wheels. Leaves scope, visibility and libraries at their defaults: Scope.OWNED,
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ActionUsage findAction(String name) { return findAction(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default ActionUsage findAction(String name) { return findAction(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The allocations of this type.
      *
@@ -515,15 +520,15 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default AllocationUsageList findAllocations(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new AllocationUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_ALLOCATIONS, scope, visibility, library))); }
+    default AllocationUsageList findAllocations(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new AllocationUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_ALLOCATIONS, scope, visibility, libraries))); }
     /**
-     * The allocations of this type. Leaves library at its default, false.
+     * The allocations of this type. Leaves libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -534,10 +539,10 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default AllocationUsageList findAllocations(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findAllocations(scope, visibility, false); }
+    default AllocationUsageList findAllocations(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findAllocations(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The allocations of this type. Leaves visibility and library at their defaults:
-     * VisibilityFilter.ANY and false.
+     * The allocations of this type. Leaves visibility and libraries at their defaults:
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -546,16 +551,16 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default AllocationUsageList findAllocations(org.openmbee.sysml.Scope scope) { return findAllocations(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default AllocationUsageList findAllocations(org.openmbee.sysml.Scope scope) { return findAllocations(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The allocations of this type. Leaves scope, visibility and library at their defaults:
-     * Scope.OWNED, VisibilityFilter.ANY and false.
+     * The allocations of this type. Leaves scope, visibility and libraries at their defaults:
+     * Scope.OWNED, VisibilityFilter.ANY and Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default AllocationUsageList findAllocations() { return findAllocations(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default AllocationUsageList findAllocations() { return findAllocations(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Allocations::Allocation, as the Pilot navigation API's
      * semanticAllocations; refused where the model's library has no Allocations::Allocation.
@@ -565,19 +570,19 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
      *     element, as described above.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findAllocationsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_ALLOCATIONS_SEMANTIC, scope, visibility, library))); }
+    default FeatureList findAllocationsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_ALLOCATIONS_SEMANTIC, scope, visibility, libraries))); }
     /**
      * The features whose type conforms to Allocations::Allocation, as the Pilot navigation API's
      * semanticAllocations; refused where the model's library has no Allocations::Allocation. Leaves
-     * library at its default, false.
+     * libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -590,11 +595,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findAllocationsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findAllocationsSemantic(scope, visibility, false); }
+    default FeatureList findAllocationsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findAllocationsSemantic(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Allocations::Allocation, as the Pilot navigation API's
      * semanticAllocations; refused where the model's library has no Allocations::Allocation. Leaves
-     * visibility and library at their defaults: VisibilityFilter.ANY and false.
+     * visibility and libraries at their defaults: VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -605,11 +610,12 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findAllocationsSemantic(org.openmbee.sysml.Scope scope) { return findAllocationsSemantic(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findAllocationsSemantic(org.openmbee.sysml.Scope scope) { return findAllocationsSemantic(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Allocations::Allocation, as the Pilot navigation API's
      * semanticAllocations; refused where the model's library has no Allocations::Allocation. Leaves
-     * scope, visibility and library at their defaults: Scope.OWNED, VisibilityFilter.ANY and false.
+     * scope, visibility and libraries at their defaults: Scope.OWNED, VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
@@ -617,7 +623,7 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findAllocationsSemantic() { return findAllocationsSemantic(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findAllocationsSemantic() { return findAllocationsSemantic(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The allocation with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
      * wheels.
@@ -628,16 +634,16 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default AllocationUsage findAllocation(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_ALLOCATION, name, scope, visibility, library)); }
+    default AllocationUsage findAllocation(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_ALLOCATION, name, scope, visibility, libraries)); }
     /**
      * The allocation with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves library at its default, false.
+     * wheels. Leaves libraries at its default, Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -649,10 +655,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default AllocationUsage findAllocation(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findAllocation(name, scope, visibility, false); }
+    default AllocationUsage findAllocation(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findAllocation(name, scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The allocation with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves visibility and library at their defaults: VisibilityFilter.ANY and false.
+     * wheels. Leaves visibility and libraries at their defaults: VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -662,18 +669,18 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default AllocationUsage findAllocation(String name, org.openmbee.sysml.Scope scope) { return findAllocation(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default AllocationUsage findAllocation(String name, org.openmbee.sysml.Scope scope) { return findAllocation(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The allocation with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves scope, visibility and library at their defaults: Scope.OWNED,
-     * VisibilityFilter.ANY and false.
+     * wheels. Leaves scope, visibility and libraries at their defaults: Scope.OWNED,
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default AllocationUsage findAllocation(String name) { return findAllocation(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default AllocationUsage findAllocation(String name) { return findAllocation(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The analysisCases of this type.
      *
@@ -682,15 +689,15 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default AnalysisCaseUsageList findAnalysisCases(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new AnalysisCaseUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_ANALYSIS_CASES, scope, visibility, library))); }
+    default AnalysisCaseUsageList findAnalysisCases(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new AnalysisCaseUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_ANALYSIS_CASES, scope, visibility, libraries))); }
     /**
-     * The analysisCases of this type. Leaves library at its default, false.
+     * The analysisCases of this type. Leaves libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -701,10 +708,10 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default AnalysisCaseUsageList findAnalysisCases(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findAnalysisCases(scope, visibility, false); }
+    default AnalysisCaseUsageList findAnalysisCases(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findAnalysisCases(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The analysisCases of this type. Leaves visibility and library at their defaults:
-     * VisibilityFilter.ANY and false.
+     * The analysisCases of this type. Leaves visibility and libraries at their defaults:
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -713,16 +720,16 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default AnalysisCaseUsageList findAnalysisCases(org.openmbee.sysml.Scope scope) { return findAnalysisCases(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default AnalysisCaseUsageList findAnalysisCases(org.openmbee.sysml.Scope scope) { return findAnalysisCases(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The analysisCases of this type. Leaves scope, visibility and library at their defaults:
-     * Scope.OWNED, VisibilityFilter.ANY and false.
+     * The analysisCases of this type. Leaves scope, visibility and libraries at their defaults:
+     * Scope.OWNED, VisibilityFilter.ANY and Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default AnalysisCaseUsageList findAnalysisCases() { return findAnalysisCases(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default AnalysisCaseUsageList findAnalysisCases() { return findAnalysisCases(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to AnalysisCases::AnalysisCase, as the Pilot navigation
      * API's semanticAnalysisCases; refused where the model's library has no
@@ -733,19 +740,19 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
      *     element, as described above.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findAnalysisCasesSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_ANALYSIS_CASES_SEMANTIC, scope, visibility, library))); }
+    default FeatureList findAnalysisCasesSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_ANALYSIS_CASES_SEMANTIC, scope, visibility, libraries))); }
     /**
      * The features whose type conforms to AnalysisCases::AnalysisCase, as the Pilot navigation
      * API's semanticAnalysisCases; refused where the model's library has no
-     * AnalysisCases::AnalysisCase. Leaves library at its default, false.
+     * AnalysisCases::AnalysisCase. Leaves libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -758,12 +765,12 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findAnalysisCasesSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findAnalysisCasesSemantic(scope, visibility, false); }
+    default FeatureList findAnalysisCasesSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findAnalysisCasesSemantic(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to AnalysisCases::AnalysisCase, as the Pilot navigation
      * API's semanticAnalysisCases; refused where the model's library has no
-     * AnalysisCases::AnalysisCase. Leaves visibility and library at their defaults:
-     * VisibilityFilter.ANY and false.
+     * AnalysisCases::AnalysisCase. Leaves visibility and libraries at their defaults:
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -774,12 +781,12 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findAnalysisCasesSemantic(org.openmbee.sysml.Scope scope) { return findAnalysisCasesSemantic(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findAnalysisCasesSemantic(org.openmbee.sysml.Scope scope) { return findAnalysisCasesSemantic(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to AnalysisCases::AnalysisCase, as the Pilot navigation
      * API's semanticAnalysisCases; refused where the model's library has no
-     * AnalysisCases::AnalysisCase. Leaves scope, visibility and library at their defaults:
-     * Scope.OWNED, VisibilityFilter.ANY and false.
+     * AnalysisCases::AnalysisCase. Leaves scope, visibility and libraries at their defaults:
+     * Scope.OWNED, VisibilityFilter.ANY and Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
@@ -787,7 +794,7 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findAnalysisCasesSemantic() { return findAnalysisCasesSemantic(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findAnalysisCasesSemantic() { return findAnalysisCasesSemantic(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The analysisCase with this simple (effective) name, or none: part :&gt;&gt; wheels is found
      * as wheels.
@@ -798,16 +805,16 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default AnalysisCaseUsage findAnalysisCase(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_ANALYSIS_CASE, name, scope, visibility, library)); }
+    default AnalysisCaseUsage findAnalysisCase(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_ANALYSIS_CASE, name, scope, visibility, libraries)); }
     /**
      * The analysisCase with this simple (effective) name, or none: part :&gt;&gt; wheels is found
-     * as wheels. Leaves library at its default, false.
+     * as wheels. Leaves libraries at its default, Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -819,10 +826,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default AnalysisCaseUsage findAnalysisCase(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findAnalysisCase(name, scope, visibility, false); }
+    default AnalysisCaseUsage findAnalysisCase(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findAnalysisCase(name, scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The analysisCase with this simple (effective) name, or none: part :&gt;&gt; wheels is found
-     * as wheels. Leaves visibility and library at their defaults: VisibilityFilter.ANY and false.
+     * as wheels. Leaves visibility and libraries at their defaults: VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -832,18 +840,18 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default AnalysisCaseUsage findAnalysisCase(String name, org.openmbee.sysml.Scope scope) { return findAnalysisCase(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default AnalysisCaseUsage findAnalysisCase(String name, org.openmbee.sysml.Scope scope) { return findAnalysisCase(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The analysisCase with this simple (effective) name, or none: part :&gt;&gt; wheels is found
-     * as wheels. Leaves scope, visibility and library at their defaults: Scope.OWNED,
-     * VisibilityFilter.ANY and false.
+     * as wheels. Leaves scope, visibility and libraries at their defaults: Scope.OWNED,
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default AnalysisCaseUsage findAnalysisCase(String name) { return findAnalysisCase(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default AnalysisCaseUsage findAnalysisCase(String name) { return findAnalysisCase(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The attributes of this type.
      *
@@ -852,15 +860,15 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default AttributeUsageList findAttributes(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new AttributeUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_ATTRIBUTES, scope, visibility, library))); }
+    default AttributeUsageList findAttributes(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new AttributeUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_ATTRIBUTES, scope, visibility, libraries))); }
     /**
-     * The attributes of this type. Leaves library at its default, false.
+     * The attributes of this type. Leaves libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -871,10 +879,10 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default AttributeUsageList findAttributes(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findAttributes(scope, visibility, false); }
+    default AttributeUsageList findAttributes(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findAttributes(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The attributes of this type. Leaves visibility and library at their defaults:
-     * VisibilityFilter.ANY and false.
+     * The attributes of this type. Leaves visibility and libraries at their defaults:
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -883,16 +891,16 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default AttributeUsageList findAttributes(org.openmbee.sysml.Scope scope) { return findAttributes(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default AttributeUsageList findAttributes(org.openmbee.sysml.Scope scope) { return findAttributes(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The attributes of this type. Leaves scope, visibility and library at their defaults:
-     * Scope.OWNED, VisibilityFilter.ANY and false.
+     * The attributes of this type. Leaves scope, visibility and libraries at their defaults:
+     * Scope.OWNED, VisibilityFilter.ANY and Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default AttributeUsageList findAttributes() { return findAttributes(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default AttributeUsageList findAttributes() { return findAttributes(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The attributes whose metaclass is exactly AttributeUsage, its subkinds left out.
      *
@@ -901,16 +909,16 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default AttributeUsageList findAttributesExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new AttributeUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_ATTRIBUTES_EXACT, scope, visibility, library))); }
+    default AttributeUsageList findAttributesExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new AttributeUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_ATTRIBUTES_EXACT, scope, visibility, libraries))); }
     /**
      * The attributes whose metaclass is exactly AttributeUsage, its subkinds left out. Leaves
-     * library at its default, false.
+     * libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -921,10 +929,10 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default AttributeUsageList findAttributesExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findAttributesExact(scope, visibility, false); }
+    default AttributeUsageList findAttributesExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findAttributesExact(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The attributes whose metaclass is exactly AttributeUsage, its subkinds left out. Leaves
-     * visibility and library at their defaults: VisibilityFilter.ANY and false.
+     * visibility and libraries at their defaults: VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -933,16 +941,17 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default AttributeUsageList findAttributesExact(org.openmbee.sysml.Scope scope) { return findAttributesExact(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default AttributeUsageList findAttributesExact(org.openmbee.sysml.Scope scope) { return findAttributesExact(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The attributes whose metaclass is exactly AttributeUsage, its subkinds left out. Leaves
-     * scope, visibility and library at their defaults: Scope.OWNED, VisibilityFilter.ANY and false.
+     * scope, visibility and libraries at their defaults: Scope.OWNED, VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default AttributeUsageList findAttributesExact() { return findAttributesExact(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default AttributeUsageList findAttributesExact() { return findAttributesExact(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Base::DataValue, as the Pilot navigation API's
      * semanticAttributes; refused where the model's library has no Base::DataValue.
@@ -952,19 +961,19 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
      *     element, as described above.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findAttributesSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_ATTRIBUTES_SEMANTIC, scope, visibility, library))); }
+    default FeatureList findAttributesSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_ATTRIBUTES_SEMANTIC, scope, visibility, libraries))); }
     /**
      * The features whose type conforms to Base::DataValue, as the Pilot navigation API's
-     * semanticAttributes; refused where the model's library has no Base::DataValue. Leaves library
-     * at its default, false.
+     * semanticAttributes; refused where the model's library has no Base::DataValue. Leaves
+     * libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -977,11 +986,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findAttributesSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findAttributesSemantic(scope, visibility, false); }
+    default FeatureList findAttributesSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findAttributesSemantic(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Base::DataValue, as the Pilot navigation API's
      * semanticAttributes; refused where the model's library has no Base::DataValue. Leaves
-     * visibility and library at their defaults: VisibilityFilter.ANY and false.
+     * visibility and libraries at their defaults: VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -992,11 +1001,12 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findAttributesSemantic(org.openmbee.sysml.Scope scope) { return findAttributesSemantic(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findAttributesSemantic(org.openmbee.sysml.Scope scope) { return findAttributesSemantic(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Base::DataValue, as the Pilot navigation API's
      * semanticAttributes; refused where the model's library has no Base::DataValue. Leaves scope,
-     * visibility and library at their defaults: Scope.OWNED, VisibilityFilter.ANY and false.
+     * visibility and libraries at their defaults: Scope.OWNED, VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
@@ -1004,7 +1014,7 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findAttributesSemantic() { return findAttributesSemantic(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findAttributesSemantic() { return findAttributesSemantic(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The attribute with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
      * wheels.
@@ -1015,16 +1025,16 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default AttributeUsage findAttribute(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_ATTRIBUTE, name, scope, visibility, library)); }
+    default AttributeUsage findAttribute(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_ATTRIBUTE, name, scope, visibility, libraries)); }
     /**
      * The attribute with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves library at its default, false.
+     * wheels. Leaves libraries at its default, Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -1036,10 +1046,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default AttributeUsage findAttribute(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findAttribute(name, scope, visibility, false); }
+    default AttributeUsage findAttribute(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findAttribute(name, scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The attribute with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves visibility and library at their defaults: VisibilityFilter.ANY and false.
+     * wheels. Leaves visibility and libraries at their defaults: VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -1049,18 +1060,18 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default AttributeUsage findAttribute(String name, org.openmbee.sysml.Scope scope) { return findAttribute(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default AttributeUsage findAttribute(String name, org.openmbee.sysml.Scope scope) { return findAttribute(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The attribute with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves scope, visibility and library at their defaults: Scope.OWNED,
-     * VisibilityFilter.ANY and false.
+     * wheels. Leaves scope, visibility and libraries at their defaults: Scope.OWNED,
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default AttributeUsage findAttribute(String name) { return findAttribute(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default AttributeUsage findAttribute(String name) { return findAttribute(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The calculations of this type.
      *
@@ -1069,15 +1080,15 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default CalculationUsageList findCalculations(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new CalculationUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_CALCULATIONS, scope, visibility, library))); }
+    default CalculationUsageList findCalculations(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new CalculationUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_CALCULATIONS, scope, visibility, libraries))); }
     /**
-     * The calculations of this type. Leaves library at its default, false.
+     * The calculations of this type. Leaves libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -1088,10 +1099,10 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default CalculationUsageList findCalculations(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findCalculations(scope, visibility, false); }
+    default CalculationUsageList findCalculations(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findCalculations(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The calculations of this type. Leaves visibility and library at their defaults:
-     * VisibilityFilter.ANY and false.
+     * The calculations of this type. Leaves visibility and libraries at their defaults:
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -1100,16 +1111,16 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default CalculationUsageList findCalculations(org.openmbee.sysml.Scope scope) { return findCalculations(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default CalculationUsageList findCalculations(org.openmbee.sysml.Scope scope) { return findCalculations(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The calculations of this type. Leaves scope, visibility and library at their defaults:
-     * Scope.OWNED, VisibilityFilter.ANY and false.
+     * The calculations of this type. Leaves scope, visibility and libraries at their defaults:
+     * Scope.OWNED, VisibilityFilter.ANY and Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default CalculationUsageList findCalculations() { return findCalculations(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default CalculationUsageList findCalculations() { return findCalculations(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The calculations whose metaclass is exactly CalculationUsage, its subkinds left out.
      *
@@ -1118,16 +1129,16 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default CalculationUsageList findCalculationsExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new CalculationUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_CALCULATIONS_EXACT, scope, visibility, library))); }
+    default CalculationUsageList findCalculationsExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new CalculationUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_CALCULATIONS_EXACT, scope, visibility, libraries))); }
     /**
      * The calculations whose metaclass is exactly CalculationUsage, its subkinds left out. Leaves
-     * library at its default, false.
+     * libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -1138,10 +1149,10 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default CalculationUsageList findCalculationsExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findCalculationsExact(scope, visibility, false); }
+    default CalculationUsageList findCalculationsExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findCalculationsExact(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The calculations whose metaclass is exactly CalculationUsage, its subkinds left out. Leaves
-     * visibility and library at their defaults: VisibilityFilter.ANY and false.
+     * visibility and libraries at their defaults: VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -1150,16 +1161,17 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default CalculationUsageList findCalculationsExact(org.openmbee.sysml.Scope scope) { return findCalculationsExact(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default CalculationUsageList findCalculationsExact(org.openmbee.sysml.Scope scope) { return findCalculationsExact(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The calculations whose metaclass is exactly CalculationUsage, its subkinds left out. Leaves
-     * scope, visibility and library at their defaults: Scope.OWNED, VisibilityFilter.ANY and false.
+     * scope, visibility and libraries at their defaults: Scope.OWNED, VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default CalculationUsageList findCalculationsExact() { return findCalculationsExact(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default CalculationUsageList findCalculationsExact() { return findCalculationsExact(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Calculations::Calculation, as the Pilot navigation API's
      * semanticCalculations; refused where the model's library has no Calculations::Calculation.
@@ -1169,19 +1181,19 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
      *     element, as described above.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findCalculationsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_CALCULATIONS_SEMANTIC, scope, visibility, library))); }
+    default FeatureList findCalculationsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_CALCULATIONS_SEMANTIC, scope, visibility, libraries))); }
     /**
      * The features whose type conforms to Calculations::Calculation, as the Pilot navigation API's
      * semanticCalculations; refused where the model's library has no Calculations::Calculation.
-     * Leaves library at its default, false.
+     * Leaves libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -1194,11 +1206,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findCalculationsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findCalculationsSemantic(scope, visibility, false); }
+    default FeatureList findCalculationsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findCalculationsSemantic(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Calculations::Calculation, as the Pilot navigation API's
      * semanticCalculations; refused where the model's library has no Calculations::Calculation.
-     * Leaves visibility and library at their defaults: VisibilityFilter.ANY and false.
+     * Leaves visibility and libraries at their defaults: VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -1209,12 +1221,12 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findCalculationsSemantic(org.openmbee.sysml.Scope scope) { return findCalculationsSemantic(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findCalculationsSemantic(org.openmbee.sysml.Scope scope) { return findCalculationsSemantic(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Calculations::Calculation, as the Pilot navigation API's
      * semanticCalculations; refused where the model's library has no Calculations::Calculation.
-     * Leaves scope, visibility and library at their defaults: Scope.OWNED, VisibilityFilter.ANY and
-     * false.
+     * Leaves scope, visibility and libraries at their defaults: Scope.OWNED, VisibilityFilter.ANY
+     * and Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
@@ -1222,7 +1234,7 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findCalculationsSemantic() { return findCalculationsSemantic(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findCalculationsSemantic() { return findCalculationsSemantic(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The calculation with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
      * wheels.
@@ -1233,16 +1245,16 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default CalculationUsage findCalculation(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_CALCULATION, name, scope, visibility, library)); }
+    default CalculationUsage findCalculation(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_CALCULATION, name, scope, visibility, libraries)); }
     /**
      * The calculation with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves library at its default, false.
+     * wheels. Leaves libraries at its default, Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -1254,10 +1266,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default CalculationUsage findCalculation(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findCalculation(name, scope, visibility, false); }
+    default CalculationUsage findCalculation(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findCalculation(name, scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The calculation with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves visibility and library at their defaults: VisibilityFilter.ANY and false.
+     * wheels. Leaves visibility and libraries at their defaults: VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -1267,18 +1280,18 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default CalculationUsage findCalculation(String name, org.openmbee.sysml.Scope scope) { return findCalculation(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default CalculationUsage findCalculation(String name, org.openmbee.sysml.Scope scope) { return findCalculation(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The calculation with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves scope, visibility and library at their defaults: Scope.OWNED,
-     * VisibilityFilter.ANY and false.
+     * wheels. Leaves scope, visibility and libraries at their defaults: Scope.OWNED,
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default CalculationUsage findCalculation(String name) { return findCalculation(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default CalculationUsage findCalculation(String name) { return findCalculation(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The cases of this type.
      *
@@ -1287,15 +1300,15 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default CaseUsageList findCases(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new CaseUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_CASES, scope, visibility, library))); }
+    default CaseUsageList findCases(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new CaseUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_CASES, scope, visibility, libraries))); }
     /**
-     * The cases of this type. Leaves library at its default, false.
+     * The cases of this type. Leaves libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -1306,10 +1319,10 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default CaseUsageList findCases(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findCases(scope, visibility, false); }
+    default CaseUsageList findCases(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findCases(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The cases of this type. Leaves visibility and library at their defaults: VisibilityFilter.ANY
-     * and false.
+     * The cases of this type. Leaves visibility and libraries at their defaults:
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -1318,16 +1331,16 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default CaseUsageList findCases(org.openmbee.sysml.Scope scope) { return findCases(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default CaseUsageList findCases(org.openmbee.sysml.Scope scope) { return findCases(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The cases of this type. Leaves scope, visibility and library at their defaults: Scope.OWNED,
-     * VisibilityFilter.ANY and false.
+     * The cases of this type. Leaves scope, visibility and libraries at their defaults:
+     * Scope.OWNED, VisibilityFilter.ANY and Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default CaseUsageList findCases() { return findCases(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default CaseUsageList findCases() { return findCases(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The cases whose metaclass is exactly CaseUsage, its subkinds left out.
      *
@@ -1336,16 +1349,16 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default CaseUsageList findCasesExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new CaseUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_CASES_EXACT, scope, visibility, library))); }
+    default CaseUsageList findCasesExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new CaseUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_CASES_EXACT, scope, visibility, libraries))); }
     /**
-     * The cases whose metaclass is exactly CaseUsage, its subkinds left out. Leaves library at its
-     * default, false.
+     * The cases whose metaclass is exactly CaseUsage, its subkinds left out. Leaves libraries at
+     * its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -1356,10 +1369,10 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default CaseUsageList findCasesExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findCasesExact(scope, visibility, false); }
+    default CaseUsageList findCasesExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findCasesExact(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The cases whose metaclass is exactly CaseUsage, its subkinds left out. Leaves visibility and
-     * library at their defaults: VisibilityFilter.ANY and false.
+     * libraries at their defaults: VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -1368,16 +1381,17 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default CaseUsageList findCasesExact(org.openmbee.sysml.Scope scope) { return findCasesExact(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default CaseUsageList findCasesExact(org.openmbee.sysml.Scope scope) { return findCasesExact(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The cases whose metaclass is exactly CaseUsage, its subkinds left out. Leaves scope,
-     * visibility and library at their defaults: Scope.OWNED, VisibilityFilter.ANY and false.
+     * visibility and libraries at their defaults: Scope.OWNED, VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default CaseUsageList findCasesExact() { return findCasesExact(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default CaseUsageList findCasesExact() { return findCasesExact(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Cases::Case, as the Pilot navigation API's semanticCases;
      * refused where the model's library has no Cases::Case.
@@ -1387,18 +1401,19 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
      *     element, as described above.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findCasesSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_CASES_SEMANTIC, scope, visibility, library))); }
+    default FeatureList findCasesSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_CASES_SEMANTIC, scope, visibility, libraries))); }
     /**
      * The features whose type conforms to Cases::Case, as the Pilot navigation API's semanticCases;
-     * refused where the model's library has no Cases::Case. Leaves library at its default, false.
+     * refused where the model's library has no Cases::Case. Leaves libraries at its default,
+     * Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -1411,11 +1426,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findCasesSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findCasesSemantic(scope, visibility, false); }
+    default FeatureList findCasesSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findCasesSemantic(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Cases::Case, as the Pilot navigation API's semanticCases;
-     * refused where the model's library has no Cases::Case. Leaves visibility and library at their
-     * defaults: VisibilityFilter.ANY and false.
+     * refused where the model's library has no Cases::Case. Leaves visibility and libraries at
+     * their defaults: VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -1426,11 +1441,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findCasesSemantic(org.openmbee.sysml.Scope scope) { return findCasesSemantic(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findCasesSemantic(org.openmbee.sysml.Scope scope) { return findCasesSemantic(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Cases::Case, as the Pilot navigation API's semanticCases;
-     * refused where the model's library has no Cases::Case. Leaves scope, visibility and library at
-     * their defaults: Scope.OWNED, VisibilityFilter.ANY and false.
+     * refused where the model's library has no Cases::Case. Leaves scope, visibility and libraries
+     * at their defaults: Scope.OWNED, VisibilityFilter.ANY and Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
@@ -1438,7 +1453,7 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findCasesSemantic() { return findCasesSemantic(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findCasesSemantic() { return findCasesSemantic(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The case with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
      * wheels.
@@ -1449,16 +1464,16 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default CaseUsage findCase(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_CASE, name, scope, visibility, library)); }
+    default CaseUsage findCase(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_CASE, name, scope, visibility, libraries)); }
     /**
      * The case with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves library at its default, false.
+     * wheels. Leaves libraries at its default, Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -1470,10 +1485,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default CaseUsage findCase(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findCase(name, scope, visibility, false); }
+    default CaseUsage findCase(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findCase(name, scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The case with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves visibility and library at their defaults: VisibilityFilter.ANY and false.
+     * wheels. Leaves visibility and libraries at their defaults: VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -1483,18 +1499,18 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default CaseUsage findCase(String name, org.openmbee.sysml.Scope scope) { return findCase(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default CaseUsage findCase(String name, org.openmbee.sysml.Scope scope) { return findCase(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The case with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves scope, visibility and library at their defaults: Scope.OWNED,
-     * VisibilityFilter.ANY and false.
+     * wheels. Leaves scope, visibility and libraries at their defaults: Scope.OWNED,
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default CaseUsage findCase(String name) { return findCase(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default CaseUsage findCase(String name) { return findCase(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The concerns of this type.
      *
@@ -1503,15 +1519,15 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ConcernUsageList findConcerns(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new ConcernUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_CONCERNS, scope, visibility, library))); }
+    default ConcernUsageList findConcerns(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new ConcernUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_CONCERNS, scope, visibility, libraries))); }
     /**
-     * The concerns of this type. Leaves library at its default, false.
+     * The concerns of this type. Leaves libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -1522,10 +1538,10 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ConcernUsageList findConcerns(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findConcerns(scope, visibility, false); }
+    default ConcernUsageList findConcerns(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findConcerns(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The concerns of this type. Leaves visibility and library at their defaults:
-     * VisibilityFilter.ANY and false.
+     * The concerns of this type. Leaves visibility and libraries at their defaults:
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -1534,16 +1550,16 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ConcernUsageList findConcerns(org.openmbee.sysml.Scope scope) { return findConcerns(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default ConcernUsageList findConcerns(org.openmbee.sysml.Scope scope) { return findConcerns(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The concerns of this type. Leaves scope, visibility and library at their defaults:
-     * Scope.OWNED, VisibilityFilter.ANY and false.
+     * The concerns of this type. Leaves scope, visibility and libraries at their defaults:
+     * Scope.OWNED, VisibilityFilter.ANY and Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ConcernUsageList findConcerns() { return findConcerns(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default ConcernUsageList findConcerns() { return findConcerns(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Requirements::ConcernCheck, as the Pilot navigation API's
      * semanticConcerns; refused where the model's library has no Requirements::ConcernCheck.
@@ -1553,19 +1569,19 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
      *     element, as described above.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findConcernsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_CONCERNS_SEMANTIC, scope, visibility, library))); }
+    default FeatureList findConcernsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_CONCERNS_SEMANTIC, scope, visibility, libraries))); }
     /**
      * The features whose type conforms to Requirements::ConcernCheck, as the Pilot navigation API's
      * semanticConcerns; refused where the model's library has no Requirements::ConcernCheck. Leaves
-     * library at its default, false.
+     * libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -1578,11 +1594,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findConcernsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findConcernsSemantic(scope, visibility, false); }
+    default FeatureList findConcernsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findConcernsSemantic(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Requirements::ConcernCheck, as the Pilot navigation API's
      * semanticConcerns; refused where the model's library has no Requirements::ConcernCheck. Leaves
-     * visibility and library at their defaults: VisibilityFilter.ANY and false.
+     * visibility and libraries at their defaults: VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -1593,11 +1609,12 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findConcernsSemantic(org.openmbee.sysml.Scope scope) { return findConcernsSemantic(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findConcernsSemantic(org.openmbee.sysml.Scope scope) { return findConcernsSemantic(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Requirements::ConcernCheck, as the Pilot navigation API's
      * semanticConcerns; refused where the model's library has no Requirements::ConcernCheck. Leaves
-     * scope, visibility and library at their defaults: Scope.OWNED, VisibilityFilter.ANY and false.
+     * scope, visibility and libraries at their defaults: Scope.OWNED, VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
@@ -1605,7 +1622,7 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findConcernsSemantic() { return findConcernsSemantic(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findConcernsSemantic() { return findConcernsSemantic(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The concern with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
      * wheels.
@@ -1616,16 +1633,16 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ConcernUsage findConcern(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_CONCERN, name, scope, visibility, library)); }
+    default ConcernUsage findConcern(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_CONCERN, name, scope, visibility, libraries)); }
     /**
      * The concern with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves library at its default, false.
+     * wheels. Leaves libraries at its default, Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -1637,10 +1654,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ConcernUsage findConcern(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findConcern(name, scope, visibility, false); }
+    default ConcernUsage findConcern(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findConcern(name, scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The concern with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves visibility and library at their defaults: VisibilityFilter.ANY and false.
+     * wheels. Leaves visibility and libraries at their defaults: VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -1650,18 +1668,18 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ConcernUsage findConcern(String name, org.openmbee.sysml.Scope scope) { return findConcern(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default ConcernUsage findConcern(String name, org.openmbee.sysml.Scope scope) { return findConcern(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The concern with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves scope, visibility and library at their defaults: Scope.OWNED,
-     * VisibilityFilter.ANY and false.
+     * wheels. Leaves scope, visibility and libraries at their defaults: Scope.OWNED,
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ConcernUsage findConcern(String name) { return findConcern(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default ConcernUsage findConcern(String name) { return findConcern(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The connections of this type.
      *
@@ -1670,15 +1688,15 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ConnectorAsUsageList findConnections(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new ConnectorAsUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_CONNECTIONS, scope, visibility, library))); }
+    default ConnectorAsUsageList findConnections(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new ConnectorAsUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_CONNECTIONS, scope, visibility, libraries))); }
     /**
-     * The connections of this type. Leaves library at its default, false.
+     * The connections of this type. Leaves libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -1689,10 +1707,10 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ConnectorAsUsageList findConnections(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findConnections(scope, visibility, false); }
+    default ConnectorAsUsageList findConnections(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findConnections(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The connections of this type. Leaves visibility and library at their defaults:
-     * VisibilityFilter.ANY and false.
+     * The connections of this type. Leaves visibility and libraries at their defaults:
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -1701,16 +1719,16 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ConnectorAsUsageList findConnections(org.openmbee.sysml.Scope scope) { return findConnections(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default ConnectorAsUsageList findConnections(org.openmbee.sysml.Scope scope) { return findConnections(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The connections of this type. Leaves scope, visibility and library at their defaults:
-     * Scope.OWNED, VisibilityFilter.ANY and false.
+     * The connections of this type. Leaves scope, visibility and libraries at their defaults:
+     * Scope.OWNED, VisibilityFilter.ANY and Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ConnectorAsUsageList findConnections() { return findConnections(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default ConnectorAsUsageList findConnections() { return findConnections(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The connections whose metaclass is exactly ConnectionUsage, its subkinds left out.
      *
@@ -1719,16 +1737,16 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ConnectionUsageList findConnectionsExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new ConnectionUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_CONNECTIONS_EXACT, scope, visibility, library))); }
+    default ConnectionUsageList findConnectionsExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new ConnectionUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_CONNECTIONS_EXACT, scope, visibility, libraries))); }
     /**
      * The connections whose metaclass is exactly ConnectionUsage, its subkinds left out. Leaves
-     * library at its default, false.
+     * libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -1739,10 +1757,10 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ConnectionUsageList findConnectionsExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findConnectionsExact(scope, visibility, false); }
+    default ConnectionUsageList findConnectionsExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findConnectionsExact(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The connections whose metaclass is exactly ConnectionUsage, its subkinds left out. Leaves
-     * visibility and library at their defaults: VisibilityFilter.ANY and false.
+     * visibility and libraries at their defaults: VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -1751,16 +1769,17 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ConnectionUsageList findConnectionsExact(org.openmbee.sysml.Scope scope) { return findConnectionsExact(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default ConnectionUsageList findConnectionsExact(org.openmbee.sysml.Scope scope) { return findConnectionsExact(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The connections whose metaclass is exactly ConnectionUsage, its subkinds left out. Leaves
-     * scope, visibility and library at their defaults: Scope.OWNED, VisibilityFilter.ANY and false.
+     * scope, visibility and libraries at their defaults: Scope.OWNED, VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ConnectionUsageList findConnectionsExact() { return findConnectionsExact(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default ConnectionUsageList findConnectionsExact() { return findConnectionsExact(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Connections::Connection, as the Pilot navigation API's
      * semanticConnections; refused where the model's library has no Connections::Connection.
@@ -1770,19 +1789,19 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
      *     element, as described above.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findConnectionsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_CONNECTIONS_SEMANTIC, scope, visibility, library))); }
+    default FeatureList findConnectionsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_CONNECTIONS_SEMANTIC, scope, visibility, libraries))); }
     /**
      * The features whose type conforms to Connections::Connection, as the Pilot navigation API's
      * semanticConnections; refused where the model's library has no Connections::Connection. Leaves
-     * library at its default, false.
+     * libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -1795,11 +1814,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findConnectionsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findConnectionsSemantic(scope, visibility, false); }
+    default FeatureList findConnectionsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findConnectionsSemantic(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Connections::Connection, as the Pilot navigation API's
      * semanticConnections; refused where the model's library has no Connections::Connection. Leaves
-     * visibility and library at their defaults: VisibilityFilter.ANY and false.
+     * visibility and libraries at their defaults: VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -1810,11 +1829,12 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findConnectionsSemantic(org.openmbee.sysml.Scope scope) { return findConnectionsSemantic(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findConnectionsSemantic(org.openmbee.sysml.Scope scope) { return findConnectionsSemantic(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Connections::Connection, as the Pilot navigation API's
      * semanticConnections; refused where the model's library has no Connections::Connection. Leaves
-     * scope, visibility and library at their defaults: Scope.OWNED, VisibilityFilter.ANY and false.
+     * scope, visibility and libraries at their defaults: Scope.OWNED, VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
@@ -1822,7 +1842,7 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findConnectionsSemantic() { return findConnectionsSemantic(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findConnectionsSemantic() { return findConnectionsSemantic(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The connection with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
      * wheels.
@@ -1833,16 +1853,16 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ConnectorAsUsage findConnection(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_CONNECTION, name, scope, visibility, library)); }
+    default ConnectorAsUsage findConnection(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_CONNECTION, name, scope, visibility, libraries)); }
     /**
      * The connection with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves library at its default, false.
+     * wheels. Leaves libraries at its default, Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -1854,10 +1874,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ConnectorAsUsage findConnection(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findConnection(name, scope, visibility, false); }
+    default ConnectorAsUsage findConnection(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findConnection(name, scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The connection with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves visibility and library at their defaults: VisibilityFilter.ANY and false.
+     * wheels. Leaves visibility and libraries at their defaults: VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -1867,18 +1888,18 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ConnectorAsUsage findConnection(String name, org.openmbee.sysml.Scope scope) { return findConnection(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default ConnectorAsUsage findConnection(String name, org.openmbee.sysml.Scope scope) { return findConnection(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The connection with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves scope, visibility and library at their defaults: Scope.OWNED,
-     * VisibilityFilter.ANY and false.
+     * wheels. Leaves scope, visibility and libraries at their defaults: Scope.OWNED,
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ConnectorAsUsage findConnection(String name) { return findConnection(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default ConnectorAsUsage findConnection(String name) { return findConnection(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The constraints of this type.
      *
@@ -1887,15 +1908,15 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ConstraintUsageList findConstraints(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new ConstraintUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_CONSTRAINTS, scope, visibility, library))); }
+    default ConstraintUsageList findConstraints(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new ConstraintUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_CONSTRAINTS, scope, visibility, libraries))); }
     /**
-     * The constraints of this type. Leaves library at its default, false.
+     * The constraints of this type. Leaves libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -1906,10 +1927,10 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ConstraintUsageList findConstraints(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findConstraints(scope, visibility, false); }
+    default ConstraintUsageList findConstraints(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findConstraints(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The constraints of this type. Leaves visibility and library at their defaults:
-     * VisibilityFilter.ANY and false.
+     * The constraints of this type. Leaves visibility and libraries at their defaults:
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -1918,16 +1939,16 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ConstraintUsageList findConstraints(org.openmbee.sysml.Scope scope) { return findConstraints(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default ConstraintUsageList findConstraints(org.openmbee.sysml.Scope scope) { return findConstraints(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The constraints of this type. Leaves scope, visibility and library at their defaults:
-     * Scope.OWNED, VisibilityFilter.ANY and false.
+     * The constraints of this type. Leaves scope, visibility and libraries at their defaults:
+     * Scope.OWNED, VisibilityFilter.ANY and Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ConstraintUsageList findConstraints() { return findConstraints(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default ConstraintUsageList findConstraints() { return findConstraints(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The constraints whose metaclass is exactly ConstraintUsage, its subkinds left out.
      *
@@ -1936,16 +1957,16 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ConstraintUsageList findConstraintsExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new ConstraintUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_CONSTRAINTS_EXACT, scope, visibility, library))); }
+    default ConstraintUsageList findConstraintsExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new ConstraintUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_CONSTRAINTS_EXACT, scope, visibility, libraries))); }
     /**
      * The constraints whose metaclass is exactly ConstraintUsage, its subkinds left out. Leaves
-     * library at its default, false.
+     * libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -1956,10 +1977,10 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ConstraintUsageList findConstraintsExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findConstraintsExact(scope, visibility, false); }
+    default ConstraintUsageList findConstraintsExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findConstraintsExact(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The constraints whose metaclass is exactly ConstraintUsage, its subkinds left out. Leaves
-     * visibility and library at their defaults: VisibilityFilter.ANY and false.
+     * visibility and libraries at their defaults: VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -1968,16 +1989,17 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ConstraintUsageList findConstraintsExact(org.openmbee.sysml.Scope scope) { return findConstraintsExact(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default ConstraintUsageList findConstraintsExact(org.openmbee.sysml.Scope scope) { return findConstraintsExact(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The constraints whose metaclass is exactly ConstraintUsage, its subkinds left out. Leaves
-     * scope, visibility and library at their defaults: Scope.OWNED, VisibilityFilter.ANY and false.
+     * scope, visibility and libraries at their defaults: Scope.OWNED, VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ConstraintUsageList findConstraintsExact() { return findConstraintsExact(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default ConstraintUsageList findConstraintsExact() { return findConstraintsExact(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Constraints::ConstraintCheck, as the Pilot navigation
      * API's semanticConstraints; refused where the model's library has no
@@ -1988,19 +2010,19 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
      *     element, as described above.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findConstraintsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_CONSTRAINTS_SEMANTIC, scope, visibility, library))); }
+    default FeatureList findConstraintsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_CONSTRAINTS_SEMANTIC, scope, visibility, libraries))); }
     /**
      * The features whose type conforms to Constraints::ConstraintCheck, as the Pilot navigation
      * API's semanticConstraints; refused where the model's library has no
-     * Constraints::ConstraintCheck. Leaves library at its default, false.
+     * Constraints::ConstraintCheck. Leaves libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -2013,12 +2035,12 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findConstraintsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findConstraintsSemantic(scope, visibility, false); }
+    default FeatureList findConstraintsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findConstraintsSemantic(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Constraints::ConstraintCheck, as the Pilot navigation
      * API's semanticConstraints; refused where the model's library has no
-     * Constraints::ConstraintCheck. Leaves visibility and library at their defaults:
-     * VisibilityFilter.ANY and false.
+     * Constraints::ConstraintCheck. Leaves visibility and libraries at their defaults:
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -2029,12 +2051,12 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findConstraintsSemantic(org.openmbee.sysml.Scope scope) { return findConstraintsSemantic(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findConstraintsSemantic(org.openmbee.sysml.Scope scope) { return findConstraintsSemantic(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Constraints::ConstraintCheck, as the Pilot navigation
      * API's semanticConstraints; refused where the model's library has no
-     * Constraints::ConstraintCheck. Leaves scope, visibility and library at their defaults:
-     * Scope.OWNED, VisibilityFilter.ANY and false.
+     * Constraints::ConstraintCheck. Leaves scope, visibility and libraries at their defaults:
+     * Scope.OWNED, VisibilityFilter.ANY and Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
@@ -2042,7 +2064,7 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findConstraintsSemantic() { return findConstraintsSemantic(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findConstraintsSemantic() { return findConstraintsSemantic(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The constraint with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
      * wheels.
@@ -2053,16 +2075,16 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ConstraintUsage findConstraint(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_CONSTRAINT, name, scope, visibility, library)); }
+    default ConstraintUsage findConstraint(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_CONSTRAINT, name, scope, visibility, libraries)); }
     /**
      * The constraint with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves library at its default, false.
+     * wheels. Leaves libraries at its default, Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -2074,10 +2096,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ConstraintUsage findConstraint(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findConstraint(name, scope, visibility, false); }
+    default ConstraintUsage findConstraint(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findConstraint(name, scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The constraint with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves visibility and library at their defaults: VisibilityFilter.ANY and false.
+     * wheels. Leaves visibility and libraries at their defaults: VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -2087,18 +2110,18 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ConstraintUsage findConstraint(String name, org.openmbee.sysml.Scope scope) { return findConstraint(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default ConstraintUsage findConstraint(String name, org.openmbee.sysml.Scope scope) { return findConstraint(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The constraint with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves scope, visibility and library at their defaults: Scope.OWNED,
-     * VisibilityFilter.ANY and false.
+     * wheels. Leaves scope, visibility and libraries at their defaults: Scope.OWNED,
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ConstraintUsage findConstraint(String name) { return findConstraint(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default ConstraintUsage findConstraint(String name) { return findConstraint(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The enumerations of this type.
      *
@@ -2107,15 +2130,15 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default EnumerationUsageList findEnumerations(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new EnumerationUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_ENUMERATIONS, scope, visibility, library))); }
+    default EnumerationUsageList findEnumerations(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new EnumerationUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_ENUMERATIONS, scope, visibility, libraries))); }
     /**
-     * The enumerations of this type. Leaves library at its default, false.
+     * The enumerations of this type. Leaves libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -2126,10 +2149,10 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default EnumerationUsageList findEnumerations(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findEnumerations(scope, visibility, false); }
+    default EnumerationUsageList findEnumerations(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findEnumerations(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The enumerations of this type. Leaves visibility and library at their defaults:
-     * VisibilityFilter.ANY and false.
+     * The enumerations of this type. Leaves visibility and libraries at their defaults:
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -2138,16 +2161,16 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default EnumerationUsageList findEnumerations(org.openmbee.sysml.Scope scope) { return findEnumerations(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default EnumerationUsageList findEnumerations(org.openmbee.sysml.Scope scope) { return findEnumerations(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The enumerations of this type. Leaves scope, visibility and library at their defaults:
-     * Scope.OWNED, VisibilityFilter.ANY and false.
+     * The enumerations of this type. Leaves scope, visibility and libraries at their defaults:
+     * Scope.OWNED, VisibilityFilter.ANY and Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default EnumerationUsageList findEnumerations() { return findEnumerations(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default EnumerationUsageList findEnumerations() { return findEnumerations(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The enumeration with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
      * wheels.
@@ -2158,16 +2181,16 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default EnumerationUsage findEnumeration(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_ENUMERATION, name, scope, visibility, library)); }
+    default EnumerationUsage findEnumeration(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_ENUMERATION, name, scope, visibility, libraries)); }
     /**
      * The enumeration with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves library at its default, false.
+     * wheels. Leaves libraries at its default, Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -2179,10 +2202,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default EnumerationUsage findEnumeration(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findEnumeration(name, scope, visibility, false); }
+    default EnumerationUsage findEnumeration(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findEnumeration(name, scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The enumeration with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves visibility and library at their defaults: VisibilityFilter.ANY and false.
+     * wheels. Leaves visibility and libraries at their defaults: VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -2192,18 +2216,18 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default EnumerationUsage findEnumeration(String name, org.openmbee.sysml.Scope scope) { return findEnumeration(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default EnumerationUsage findEnumeration(String name, org.openmbee.sysml.Scope scope) { return findEnumeration(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The enumeration with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves scope, visibility and library at their defaults: Scope.OWNED,
-     * VisibilityFilter.ANY and false.
+     * wheels. Leaves scope, visibility and libraries at their defaults: Scope.OWNED,
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default EnumerationUsage findEnumeration(String name) { return findEnumeration(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default EnumerationUsage findEnumeration(String name) { return findEnumeration(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The flows of this type.
      *
@@ -2212,15 +2236,15 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FlowUsageList findFlows(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new FlowUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_FLOWS, scope, visibility, library))); }
+    default FlowUsageList findFlows(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new FlowUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_FLOWS, scope, visibility, libraries))); }
     /**
-     * The flows of this type. Leaves library at its default, false.
+     * The flows of this type. Leaves libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -2231,10 +2255,10 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FlowUsageList findFlows(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findFlows(scope, visibility, false); }
+    default FlowUsageList findFlows(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findFlows(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The flows of this type. Leaves visibility and library at their defaults: VisibilityFilter.ANY
-     * and false.
+     * The flows of this type. Leaves visibility and libraries at their defaults:
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -2243,16 +2267,16 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FlowUsageList findFlows(org.openmbee.sysml.Scope scope) { return findFlows(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FlowUsageList findFlows(org.openmbee.sysml.Scope scope) { return findFlows(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The flows of this type. Leaves scope, visibility and library at their defaults: Scope.OWNED,
-     * VisibilityFilter.ANY and false.
+     * The flows of this type. Leaves scope, visibility and libraries at their defaults:
+     * Scope.OWNED, VisibilityFilter.ANY and Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FlowUsageList findFlows() { return findFlows(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FlowUsageList findFlows() { return findFlows(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The flows whose metaclass is exactly FlowUsage, its subkinds left out.
      *
@@ -2261,16 +2285,16 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FlowUsageList findFlowsExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new FlowUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_FLOWS_EXACT, scope, visibility, library))); }
+    default FlowUsageList findFlowsExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new FlowUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_FLOWS_EXACT, scope, visibility, libraries))); }
     /**
-     * The flows whose metaclass is exactly FlowUsage, its subkinds left out. Leaves library at its
-     * default, false.
+     * The flows whose metaclass is exactly FlowUsage, its subkinds left out. Leaves libraries at
+     * its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -2281,10 +2305,10 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FlowUsageList findFlowsExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findFlowsExact(scope, visibility, false); }
+    default FlowUsageList findFlowsExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findFlowsExact(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The flows whose metaclass is exactly FlowUsage, its subkinds left out. Leaves visibility and
-     * library at their defaults: VisibilityFilter.ANY and false.
+     * libraries at their defaults: VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -2293,16 +2317,17 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FlowUsageList findFlowsExact(org.openmbee.sysml.Scope scope) { return findFlowsExact(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FlowUsageList findFlowsExact(org.openmbee.sysml.Scope scope) { return findFlowsExact(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The flows whose metaclass is exactly FlowUsage, its subkinds left out. Leaves scope,
-     * visibility and library at their defaults: Scope.OWNED, VisibilityFilter.ANY and false.
+     * visibility and libraries at their defaults: Scope.OWNED, VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FlowUsageList findFlowsExact() { return findFlowsExact(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FlowUsageList findFlowsExact() { return findFlowsExact(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Flows::MessageAction, as the Pilot navigation API's
      * semanticFlows; refused where the model's library has no Flows::MessageAction.
@@ -2312,19 +2337,19 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
      *     element, as described above.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findFlowsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_FLOWS_SEMANTIC, scope, visibility, library))); }
+    default FeatureList findFlowsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_FLOWS_SEMANTIC, scope, visibility, libraries))); }
     /**
      * The features whose type conforms to Flows::MessageAction, as the Pilot navigation API's
-     * semanticFlows; refused where the model's library has no Flows::MessageAction. Leaves library
-     * at its default, false.
+     * semanticFlows; refused where the model's library has no Flows::MessageAction. Leaves
+     * libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -2337,11 +2362,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findFlowsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findFlowsSemantic(scope, visibility, false); }
+    default FeatureList findFlowsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findFlowsSemantic(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Flows::MessageAction, as the Pilot navigation API's
      * semanticFlows; refused where the model's library has no Flows::MessageAction. Leaves
-     * visibility and library at their defaults: VisibilityFilter.ANY and false.
+     * visibility and libraries at their defaults: VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -2352,11 +2377,12 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findFlowsSemantic(org.openmbee.sysml.Scope scope) { return findFlowsSemantic(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findFlowsSemantic(org.openmbee.sysml.Scope scope) { return findFlowsSemantic(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Flows::MessageAction, as the Pilot navigation API's
      * semanticFlows; refused where the model's library has no Flows::MessageAction. Leaves scope,
-     * visibility and library at their defaults: Scope.OWNED, VisibilityFilter.ANY and false.
+     * visibility and libraries at their defaults: Scope.OWNED, VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
@@ -2364,7 +2390,7 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findFlowsSemantic() { return findFlowsSemantic(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findFlowsSemantic() { return findFlowsSemantic(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The flow with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
      * wheels.
@@ -2375,16 +2401,16 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FlowUsage findFlow(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_FLOW, name, scope, visibility, library)); }
+    default FlowUsage findFlow(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_FLOW, name, scope, visibility, libraries)); }
     /**
      * The flow with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves library at its default, false.
+     * wheels. Leaves libraries at its default, Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -2396,10 +2422,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FlowUsage findFlow(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findFlow(name, scope, visibility, false); }
+    default FlowUsage findFlow(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findFlow(name, scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The flow with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves visibility and library at their defaults: VisibilityFilter.ANY and false.
+     * wheels. Leaves visibility and libraries at their defaults: VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -2409,18 +2436,18 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FlowUsage findFlow(String name, org.openmbee.sysml.Scope scope) { return findFlow(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FlowUsage findFlow(String name, org.openmbee.sysml.Scope scope) { return findFlow(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The flow with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves scope, visibility and library at their defaults: Scope.OWNED,
-     * VisibilityFilter.ANY and false.
+     * wheels. Leaves scope, visibility and libraries at their defaults: Scope.OWNED,
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FlowUsage findFlow(String name) { return findFlow(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FlowUsage findFlow(String name) { return findFlow(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The interfaces of this type.
      *
@@ -2429,15 +2456,15 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default InterfaceUsageList findInterfaces(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new InterfaceUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_INTERFACES, scope, visibility, library))); }
+    default InterfaceUsageList findInterfaces(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new InterfaceUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_INTERFACES, scope, visibility, libraries))); }
     /**
-     * The interfaces of this type. Leaves library at its default, false.
+     * The interfaces of this type. Leaves libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -2448,10 +2475,10 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default InterfaceUsageList findInterfaces(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findInterfaces(scope, visibility, false); }
+    default InterfaceUsageList findInterfaces(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findInterfaces(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The interfaces of this type. Leaves visibility and library at their defaults:
-     * VisibilityFilter.ANY and false.
+     * The interfaces of this type. Leaves visibility and libraries at their defaults:
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -2460,16 +2487,16 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default InterfaceUsageList findInterfaces(org.openmbee.sysml.Scope scope) { return findInterfaces(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default InterfaceUsageList findInterfaces(org.openmbee.sysml.Scope scope) { return findInterfaces(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The interfaces of this type. Leaves scope, visibility and library at their defaults:
-     * Scope.OWNED, VisibilityFilter.ANY and false.
+     * The interfaces of this type. Leaves scope, visibility and libraries at their defaults:
+     * Scope.OWNED, VisibilityFilter.ANY and Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default InterfaceUsageList findInterfaces() { return findInterfaces(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default InterfaceUsageList findInterfaces() { return findInterfaces(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Interfaces::Interface, as the Pilot navigation API's
      * semanticInterfaces; refused where the model's library has no Interfaces::Interface.
@@ -2479,19 +2506,19 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
      *     element, as described above.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findInterfacesSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_INTERFACES_SEMANTIC, scope, visibility, library))); }
+    default FeatureList findInterfacesSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_INTERFACES_SEMANTIC, scope, visibility, libraries))); }
     /**
      * The features whose type conforms to Interfaces::Interface, as the Pilot navigation API's
      * semanticInterfaces; refused where the model's library has no Interfaces::Interface. Leaves
-     * library at its default, false.
+     * libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -2504,11 +2531,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findInterfacesSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findInterfacesSemantic(scope, visibility, false); }
+    default FeatureList findInterfacesSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findInterfacesSemantic(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Interfaces::Interface, as the Pilot navigation API's
      * semanticInterfaces; refused where the model's library has no Interfaces::Interface. Leaves
-     * visibility and library at their defaults: VisibilityFilter.ANY and false.
+     * visibility and libraries at their defaults: VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -2519,11 +2546,12 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findInterfacesSemantic(org.openmbee.sysml.Scope scope) { return findInterfacesSemantic(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findInterfacesSemantic(org.openmbee.sysml.Scope scope) { return findInterfacesSemantic(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Interfaces::Interface, as the Pilot navigation API's
      * semanticInterfaces; refused where the model's library has no Interfaces::Interface. Leaves
-     * scope, visibility and library at their defaults: Scope.OWNED, VisibilityFilter.ANY and false.
+     * scope, visibility and libraries at their defaults: Scope.OWNED, VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
@@ -2531,7 +2559,7 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findInterfacesSemantic() { return findInterfacesSemantic(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findInterfacesSemantic() { return findInterfacesSemantic(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The interface with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
      * wheels.
@@ -2542,16 +2570,16 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default InterfaceUsage findInterface(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_INTERFACE, name, scope, visibility, library)); }
+    default InterfaceUsage findInterface(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_INTERFACE, name, scope, visibility, libraries)); }
     /**
      * The interface with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves library at its default, false.
+     * wheels. Leaves libraries at its default, Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -2563,10 +2591,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default InterfaceUsage findInterface(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findInterface(name, scope, visibility, false); }
+    default InterfaceUsage findInterface(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findInterface(name, scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The interface with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves visibility and library at their defaults: VisibilityFilter.ANY and false.
+     * wheels. Leaves visibility and libraries at their defaults: VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -2576,18 +2605,18 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default InterfaceUsage findInterface(String name, org.openmbee.sysml.Scope scope) { return findInterface(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default InterfaceUsage findInterface(String name, org.openmbee.sysml.Scope scope) { return findInterface(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The interface with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves scope, visibility and library at their defaults: Scope.OWNED,
-     * VisibilityFilter.ANY and false.
+     * wheels. Leaves scope, visibility and libraries at their defaults: Scope.OWNED,
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default InterfaceUsage findInterface(String name) { return findInterface(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default InterfaceUsage findInterface(String name) { return findInterface(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The items of this type.
      *
@@ -2596,15 +2625,15 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ItemUsageList findItems(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new ItemUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_ITEMS, scope, visibility, library))); }
+    default ItemUsageList findItems(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new ItemUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_ITEMS, scope, visibility, libraries))); }
     /**
-     * The items of this type. Leaves library at its default, false.
+     * The items of this type. Leaves libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -2615,10 +2644,10 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ItemUsageList findItems(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findItems(scope, visibility, false); }
+    default ItemUsageList findItems(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findItems(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The items of this type. Leaves visibility and library at their defaults: VisibilityFilter.ANY
-     * and false.
+     * The items of this type. Leaves visibility and libraries at their defaults:
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -2627,16 +2656,16 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ItemUsageList findItems(org.openmbee.sysml.Scope scope) { return findItems(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default ItemUsageList findItems(org.openmbee.sysml.Scope scope) { return findItems(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The items of this type. Leaves scope, visibility and library at their defaults: Scope.OWNED,
-     * VisibilityFilter.ANY and false.
+     * The items of this type. Leaves scope, visibility and libraries at their defaults:
+     * Scope.OWNED, VisibilityFilter.ANY and Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ItemUsageList findItems() { return findItems(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default ItemUsageList findItems() { return findItems(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The items whose metaclass is exactly ItemUsage, its subkinds left out.
      *
@@ -2645,16 +2674,16 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ItemUsageList findItemsExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new ItemUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_ITEMS_EXACT, scope, visibility, library))); }
+    default ItemUsageList findItemsExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new ItemUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_ITEMS_EXACT, scope, visibility, libraries))); }
     /**
-     * The items whose metaclass is exactly ItemUsage, its subkinds left out. Leaves library at its
-     * default, false.
+     * The items whose metaclass is exactly ItemUsage, its subkinds left out. Leaves libraries at
+     * its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -2665,10 +2694,10 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ItemUsageList findItemsExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findItemsExact(scope, visibility, false); }
+    default ItemUsageList findItemsExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findItemsExact(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The items whose metaclass is exactly ItemUsage, its subkinds left out. Leaves visibility and
-     * library at their defaults: VisibilityFilter.ANY and false.
+     * libraries at their defaults: VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -2677,16 +2706,17 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ItemUsageList findItemsExact(org.openmbee.sysml.Scope scope) { return findItemsExact(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default ItemUsageList findItemsExact(org.openmbee.sysml.Scope scope) { return findItemsExact(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The items whose metaclass is exactly ItemUsage, its subkinds left out. Leaves scope,
-     * visibility and library at their defaults: Scope.OWNED, VisibilityFilter.ANY and false.
+     * visibility and libraries at their defaults: Scope.OWNED, VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ItemUsageList findItemsExact() { return findItemsExact(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default ItemUsageList findItemsExact() { return findItemsExact(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Items::Item, as the Pilot navigation API's semanticItems;
      * refused where the model's library has no Items::Item.
@@ -2696,18 +2726,19 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
      *     element, as described above.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findItemsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_ITEMS_SEMANTIC, scope, visibility, library))); }
+    default FeatureList findItemsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_ITEMS_SEMANTIC, scope, visibility, libraries))); }
     /**
      * The features whose type conforms to Items::Item, as the Pilot navigation API's semanticItems;
-     * refused where the model's library has no Items::Item. Leaves library at its default, false.
+     * refused where the model's library has no Items::Item. Leaves libraries at its default,
+     * Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -2720,11 +2751,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findItemsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findItemsSemantic(scope, visibility, false); }
+    default FeatureList findItemsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findItemsSemantic(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Items::Item, as the Pilot navigation API's semanticItems;
-     * refused where the model's library has no Items::Item. Leaves visibility and library at their
-     * defaults: VisibilityFilter.ANY and false.
+     * refused where the model's library has no Items::Item. Leaves visibility and libraries at
+     * their defaults: VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -2735,11 +2766,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findItemsSemantic(org.openmbee.sysml.Scope scope) { return findItemsSemantic(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findItemsSemantic(org.openmbee.sysml.Scope scope) { return findItemsSemantic(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Items::Item, as the Pilot navigation API's semanticItems;
-     * refused where the model's library has no Items::Item. Leaves scope, visibility and library at
-     * their defaults: Scope.OWNED, VisibilityFilter.ANY and false.
+     * refused where the model's library has no Items::Item. Leaves scope, visibility and libraries
+     * at their defaults: Scope.OWNED, VisibilityFilter.ANY and Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
@@ -2747,7 +2778,7 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findItemsSemantic() { return findItemsSemantic(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findItemsSemantic() { return findItemsSemantic(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The item with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
      * wheels.
@@ -2758,16 +2789,16 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ItemUsage findItem(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_ITEM, name, scope, visibility, library)); }
+    default ItemUsage findItem(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_ITEM, name, scope, visibility, libraries)); }
     /**
      * The item with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves library at its default, false.
+     * wheels. Leaves libraries at its default, Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -2779,10 +2810,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ItemUsage findItem(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findItem(name, scope, visibility, false); }
+    default ItemUsage findItem(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findItem(name, scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The item with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves visibility and library at their defaults: VisibilityFilter.ANY and false.
+     * wheels. Leaves visibility and libraries at their defaults: VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -2792,18 +2824,18 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ItemUsage findItem(String name, org.openmbee.sysml.Scope scope) { return findItem(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default ItemUsage findItem(String name, org.openmbee.sysml.Scope scope) { return findItem(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The item with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves scope, visibility and library at their defaults: Scope.OWNED,
-     * VisibilityFilter.ANY and false.
+     * wheels. Leaves scope, visibility and libraries at their defaults: Scope.OWNED,
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ItemUsage findItem(String name) { return findItem(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default ItemUsage findItem(String name) { return findItem(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The occurrences of this type.
      *
@@ -2812,15 +2844,15 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default OccurrenceUsageList findOccurrences(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new OccurrenceUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_OCCURRENCES, scope, visibility, library))); }
+    default OccurrenceUsageList findOccurrences(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new OccurrenceUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_OCCURRENCES, scope, visibility, libraries))); }
     /**
-     * The occurrences of this type. Leaves library at its default, false.
+     * The occurrences of this type. Leaves libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -2831,10 +2863,10 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default OccurrenceUsageList findOccurrences(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findOccurrences(scope, visibility, false); }
+    default OccurrenceUsageList findOccurrences(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findOccurrences(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The occurrences of this type. Leaves visibility and library at their defaults:
-     * VisibilityFilter.ANY and false.
+     * The occurrences of this type. Leaves visibility and libraries at their defaults:
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -2843,16 +2875,16 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default OccurrenceUsageList findOccurrences(org.openmbee.sysml.Scope scope) { return findOccurrences(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default OccurrenceUsageList findOccurrences(org.openmbee.sysml.Scope scope) { return findOccurrences(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The occurrences of this type. Leaves scope, visibility and library at their defaults:
-     * Scope.OWNED, VisibilityFilter.ANY and false.
+     * The occurrences of this type. Leaves scope, visibility and libraries at their defaults:
+     * Scope.OWNED, VisibilityFilter.ANY and Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default OccurrenceUsageList findOccurrences() { return findOccurrences(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default OccurrenceUsageList findOccurrences() { return findOccurrences(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The occurrences whose metaclass is exactly OccurrenceUsage, its subkinds left out.
      *
@@ -2861,16 +2893,16 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default OccurrenceUsageList findOccurrencesExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new OccurrenceUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_OCCURRENCES_EXACT, scope, visibility, library))); }
+    default OccurrenceUsageList findOccurrencesExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new OccurrenceUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_OCCURRENCES_EXACT, scope, visibility, libraries))); }
     /**
      * The occurrences whose metaclass is exactly OccurrenceUsage, its subkinds left out. Leaves
-     * library at its default, false.
+     * libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -2881,10 +2913,10 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default OccurrenceUsageList findOccurrencesExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findOccurrencesExact(scope, visibility, false); }
+    default OccurrenceUsageList findOccurrencesExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findOccurrencesExact(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The occurrences whose metaclass is exactly OccurrenceUsage, its subkinds left out. Leaves
-     * visibility and library at their defaults: VisibilityFilter.ANY and false.
+     * visibility and libraries at their defaults: VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -2893,16 +2925,17 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default OccurrenceUsageList findOccurrencesExact(org.openmbee.sysml.Scope scope) { return findOccurrencesExact(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default OccurrenceUsageList findOccurrencesExact(org.openmbee.sysml.Scope scope) { return findOccurrencesExact(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The occurrences whose metaclass is exactly OccurrenceUsage, its subkinds left out. Leaves
-     * scope, visibility and library at their defaults: Scope.OWNED, VisibilityFilter.ANY and false.
+     * scope, visibility and libraries at their defaults: Scope.OWNED, VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default OccurrenceUsageList findOccurrencesExact() { return findOccurrencesExact(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default OccurrenceUsageList findOccurrencesExact() { return findOccurrencesExact(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Occurrences::Occurrence, as the Pilot navigation API's
      * semanticOccurrences; refused where the model's library has no Occurrences::Occurrence.
@@ -2912,19 +2945,19 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
      *     element, as described above.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findOccurrencesSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_OCCURRENCES_SEMANTIC, scope, visibility, library))); }
+    default FeatureList findOccurrencesSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_OCCURRENCES_SEMANTIC, scope, visibility, libraries))); }
     /**
      * The features whose type conforms to Occurrences::Occurrence, as the Pilot navigation API's
      * semanticOccurrences; refused where the model's library has no Occurrences::Occurrence. Leaves
-     * library at its default, false.
+     * libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -2937,11 +2970,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findOccurrencesSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findOccurrencesSemantic(scope, visibility, false); }
+    default FeatureList findOccurrencesSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findOccurrencesSemantic(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Occurrences::Occurrence, as the Pilot navigation API's
      * semanticOccurrences; refused where the model's library has no Occurrences::Occurrence. Leaves
-     * visibility and library at their defaults: VisibilityFilter.ANY and false.
+     * visibility and libraries at their defaults: VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -2952,11 +2985,12 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findOccurrencesSemantic(org.openmbee.sysml.Scope scope) { return findOccurrencesSemantic(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findOccurrencesSemantic(org.openmbee.sysml.Scope scope) { return findOccurrencesSemantic(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Occurrences::Occurrence, as the Pilot navigation API's
      * semanticOccurrences; refused where the model's library has no Occurrences::Occurrence. Leaves
-     * scope, visibility and library at their defaults: Scope.OWNED, VisibilityFilter.ANY and false.
+     * scope, visibility and libraries at their defaults: Scope.OWNED, VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
@@ -2964,7 +2998,7 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findOccurrencesSemantic() { return findOccurrencesSemantic(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findOccurrencesSemantic() { return findOccurrencesSemantic(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The occurrence with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
      * wheels.
@@ -2975,16 +3009,16 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default OccurrenceUsage findOccurrence(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_OCCURRENCE, name, scope, visibility, library)); }
+    default OccurrenceUsage findOccurrence(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_OCCURRENCE, name, scope, visibility, libraries)); }
     /**
      * The occurrence with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves library at its default, false.
+     * wheels. Leaves libraries at its default, Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -2996,10 +3030,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default OccurrenceUsage findOccurrence(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findOccurrence(name, scope, visibility, false); }
+    default OccurrenceUsage findOccurrence(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findOccurrence(name, scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The occurrence with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves visibility and library at their defaults: VisibilityFilter.ANY and false.
+     * wheels. Leaves visibility and libraries at their defaults: VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -3009,18 +3044,18 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default OccurrenceUsage findOccurrence(String name, org.openmbee.sysml.Scope scope) { return findOccurrence(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default OccurrenceUsage findOccurrence(String name, org.openmbee.sysml.Scope scope) { return findOccurrence(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The occurrence with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves scope, visibility and library at their defaults: Scope.OWNED,
-     * VisibilityFilter.ANY and false.
+     * wheels. Leaves scope, visibility and libraries at their defaults: Scope.OWNED,
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default OccurrenceUsage findOccurrence(String name) { return findOccurrence(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default OccurrenceUsage findOccurrence(String name) { return findOccurrence(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The parts of this type.
      *
@@ -3029,15 +3064,15 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default PartUsageList findParts(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new PartUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_PARTS, scope, visibility, library))); }
+    default PartUsageList findParts(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new PartUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_PARTS, scope, visibility, libraries))); }
     /**
-     * The parts of this type. Leaves library at its default, false.
+     * The parts of this type. Leaves libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -3048,10 +3083,10 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default PartUsageList findParts(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findParts(scope, visibility, false); }
+    default PartUsageList findParts(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findParts(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The parts of this type. Leaves visibility and library at their defaults: VisibilityFilter.ANY
-     * and false.
+     * The parts of this type. Leaves visibility and libraries at their defaults:
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -3060,16 +3095,16 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default PartUsageList findParts(org.openmbee.sysml.Scope scope) { return findParts(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default PartUsageList findParts(org.openmbee.sysml.Scope scope) { return findParts(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The parts of this type. Leaves scope, visibility and library at their defaults: Scope.OWNED,
-     * VisibilityFilter.ANY and false.
+     * The parts of this type. Leaves scope, visibility and libraries at their defaults:
+     * Scope.OWNED, VisibilityFilter.ANY and Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default PartUsageList findParts() { return findParts(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default PartUsageList findParts() { return findParts(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The parts whose metaclass is exactly PartUsage, its subkinds left out.
      *
@@ -3078,16 +3113,16 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default PartUsageList findPartsExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new PartUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_PARTS_EXACT, scope, visibility, library))); }
+    default PartUsageList findPartsExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new PartUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_PARTS_EXACT, scope, visibility, libraries))); }
     /**
-     * The parts whose metaclass is exactly PartUsage, its subkinds left out. Leaves library at its
-     * default, false.
+     * The parts whose metaclass is exactly PartUsage, its subkinds left out. Leaves libraries at
+     * its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -3098,10 +3133,10 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default PartUsageList findPartsExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findPartsExact(scope, visibility, false); }
+    default PartUsageList findPartsExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findPartsExact(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The parts whose metaclass is exactly PartUsage, its subkinds left out. Leaves visibility and
-     * library at their defaults: VisibilityFilter.ANY and false.
+     * libraries at their defaults: VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -3110,16 +3145,17 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default PartUsageList findPartsExact(org.openmbee.sysml.Scope scope) { return findPartsExact(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default PartUsageList findPartsExact(org.openmbee.sysml.Scope scope) { return findPartsExact(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The parts whose metaclass is exactly PartUsage, its subkinds left out. Leaves scope,
-     * visibility and library at their defaults: Scope.OWNED, VisibilityFilter.ANY and false.
+     * visibility and libraries at their defaults: Scope.OWNED, VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default PartUsageList findPartsExact() { return findPartsExact(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default PartUsageList findPartsExact() { return findPartsExact(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Parts::Part, as the Pilot navigation API's semanticParts;
      * refused where the model's library has no Parts::Part.
@@ -3129,18 +3165,19 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
      *     element, as described above.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findPartsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_PARTS_SEMANTIC, scope, visibility, library))); }
+    default FeatureList findPartsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_PARTS_SEMANTIC, scope, visibility, libraries))); }
     /**
      * The features whose type conforms to Parts::Part, as the Pilot navigation API's semanticParts;
-     * refused where the model's library has no Parts::Part. Leaves library at its default, false.
+     * refused where the model's library has no Parts::Part. Leaves libraries at its default,
+     * Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -3153,11 +3190,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findPartsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findPartsSemantic(scope, visibility, false); }
+    default FeatureList findPartsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findPartsSemantic(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Parts::Part, as the Pilot navigation API's semanticParts;
-     * refused where the model's library has no Parts::Part. Leaves visibility and library at their
-     * defaults: VisibilityFilter.ANY and false.
+     * refused where the model's library has no Parts::Part. Leaves visibility and libraries at
+     * their defaults: VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -3168,11 +3205,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findPartsSemantic(org.openmbee.sysml.Scope scope) { return findPartsSemantic(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findPartsSemantic(org.openmbee.sysml.Scope scope) { return findPartsSemantic(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Parts::Part, as the Pilot navigation API's semanticParts;
-     * refused where the model's library has no Parts::Part. Leaves scope, visibility and library at
-     * their defaults: Scope.OWNED, VisibilityFilter.ANY and false.
+     * refused where the model's library has no Parts::Part. Leaves scope, visibility and libraries
+     * at their defaults: Scope.OWNED, VisibilityFilter.ANY and Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
@@ -3180,7 +3217,7 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findPartsSemantic() { return findPartsSemantic(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findPartsSemantic() { return findPartsSemantic(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The part with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
      * wheels.
@@ -3191,16 +3228,16 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default PartUsage findPart(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_PART, name, scope, visibility, library)); }
+    default PartUsage findPart(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_PART, name, scope, visibility, libraries)); }
     /**
      * The part with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves library at its default, false.
+     * wheels. Leaves libraries at its default, Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -3212,10 +3249,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default PartUsage findPart(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findPart(name, scope, visibility, false); }
+    default PartUsage findPart(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findPart(name, scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The part with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves visibility and library at their defaults: VisibilityFilter.ANY and false.
+     * wheels. Leaves visibility and libraries at their defaults: VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -3225,18 +3263,18 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default PartUsage findPart(String name, org.openmbee.sysml.Scope scope) { return findPart(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default PartUsage findPart(String name, org.openmbee.sysml.Scope scope) { return findPart(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The part with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves scope, visibility and library at their defaults: Scope.OWNED,
-     * VisibilityFilter.ANY and false.
+     * wheels. Leaves scope, visibility and libraries at their defaults: Scope.OWNED,
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default PartUsage findPart(String name) { return findPart(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default PartUsage findPart(String name) { return findPart(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The ports of this type.
      *
@@ -3245,15 +3283,15 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default PortUsageList findPorts(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new PortUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_PORTS, scope, visibility, library))); }
+    default PortUsageList findPorts(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new PortUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_PORTS, scope, visibility, libraries))); }
     /**
-     * The ports of this type. Leaves library at its default, false.
+     * The ports of this type. Leaves libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -3264,10 +3302,10 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default PortUsageList findPorts(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findPorts(scope, visibility, false); }
+    default PortUsageList findPorts(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findPorts(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The ports of this type. Leaves visibility and library at their defaults: VisibilityFilter.ANY
-     * and false.
+     * The ports of this type. Leaves visibility and libraries at their defaults:
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -3276,16 +3314,16 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default PortUsageList findPorts(org.openmbee.sysml.Scope scope) { return findPorts(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default PortUsageList findPorts(org.openmbee.sysml.Scope scope) { return findPorts(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The ports of this type. Leaves scope, visibility and library at their defaults: Scope.OWNED,
-     * VisibilityFilter.ANY and false.
+     * The ports of this type. Leaves scope, visibility and libraries at their defaults:
+     * Scope.OWNED, VisibilityFilter.ANY and Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default PortUsageList findPorts() { return findPorts(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default PortUsageList findPorts() { return findPorts(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Ports::Port, as the Pilot navigation API's semanticPorts;
      * refused where the model's library has no Ports::Port.
@@ -3295,18 +3333,19 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
      *     element, as described above.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findPortsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_PORTS_SEMANTIC, scope, visibility, library))); }
+    default FeatureList findPortsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_PORTS_SEMANTIC, scope, visibility, libraries))); }
     /**
      * The features whose type conforms to Ports::Port, as the Pilot navigation API's semanticPorts;
-     * refused where the model's library has no Ports::Port. Leaves library at its default, false.
+     * refused where the model's library has no Ports::Port. Leaves libraries at its default,
+     * Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -3319,11 +3358,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findPortsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findPortsSemantic(scope, visibility, false); }
+    default FeatureList findPortsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findPortsSemantic(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Ports::Port, as the Pilot navigation API's semanticPorts;
-     * refused where the model's library has no Ports::Port. Leaves visibility and library at their
-     * defaults: VisibilityFilter.ANY and false.
+     * refused where the model's library has no Ports::Port. Leaves visibility and libraries at
+     * their defaults: VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -3334,11 +3373,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findPortsSemantic(org.openmbee.sysml.Scope scope) { return findPortsSemantic(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findPortsSemantic(org.openmbee.sysml.Scope scope) { return findPortsSemantic(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Ports::Port, as the Pilot navigation API's semanticPorts;
-     * refused where the model's library has no Ports::Port. Leaves scope, visibility and library at
-     * their defaults: Scope.OWNED, VisibilityFilter.ANY and false.
+     * refused where the model's library has no Ports::Port. Leaves scope, visibility and libraries
+     * at their defaults: Scope.OWNED, VisibilityFilter.ANY and Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
@@ -3346,7 +3385,7 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findPortsSemantic() { return findPortsSemantic(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findPortsSemantic() { return findPortsSemantic(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The port with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
      * wheels.
@@ -3357,16 +3396,16 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default PortUsage findPort(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_PORT, name, scope, visibility, library)); }
+    default PortUsage findPort(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_PORT, name, scope, visibility, libraries)); }
     /**
      * The port with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves library at its default, false.
+     * wheels. Leaves libraries at its default, Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -3378,10 +3417,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default PortUsage findPort(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findPort(name, scope, visibility, false); }
+    default PortUsage findPort(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findPort(name, scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The port with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves visibility and library at their defaults: VisibilityFilter.ANY and false.
+     * wheels. Leaves visibility and libraries at their defaults: VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -3391,18 +3431,18 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default PortUsage findPort(String name, org.openmbee.sysml.Scope scope) { return findPort(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default PortUsage findPort(String name, org.openmbee.sysml.Scope scope) { return findPort(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The port with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves scope, visibility and library at their defaults: Scope.OWNED,
-     * VisibilityFilter.ANY and false.
+     * wheels. Leaves scope, visibility and libraries at their defaults: Scope.OWNED,
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default PortUsage findPort(String name) { return findPort(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default PortUsage findPort(String name) { return findPort(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The references of this type.
      *
@@ -3411,15 +3451,15 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ReferenceUsageList findReferences(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new ReferenceUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_REFERENCES, scope, visibility, library))); }
+    default ReferenceUsageList findReferences(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new ReferenceUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_REFERENCES, scope, visibility, libraries))); }
     /**
-     * The references of this type. Leaves library at its default, false.
+     * The references of this type. Leaves libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -3430,10 +3470,10 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ReferenceUsageList findReferences(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findReferences(scope, visibility, false); }
+    default ReferenceUsageList findReferences(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findReferences(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The references of this type. Leaves visibility and library at their defaults:
-     * VisibilityFilter.ANY and false.
+     * The references of this type. Leaves visibility and libraries at their defaults:
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -3442,16 +3482,16 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ReferenceUsageList findReferences(org.openmbee.sysml.Scope scope) { return findReferences(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default ReferenceUsageList findReferences(org.openmbee.sysml.Scope scope) { return findReferences(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The references of this type. Leaves scope, visibility and library at their defaults:
-     * Scope.OWNED, VisibilityFilter.ANY and false.
+     * The references of this type. Leaves scope, visibility and libraries at their defaults:
+     * Scope.OWNED, VisibilityFilter.ANY and Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ReferenceUsageList findReferences() { return findReferences(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default ReferenceUsageList findReferences() { return findReferences(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The reference with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
      * wheels.
@@ -3462,16 +3502,16 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ReferenceUsage findReference(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_REFERENCE, name, scope, visibility, library)); }
+    default ReferenceUsage findReference(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_REFERENCE, name, scope, visibility, libraries)); }
     /**
      * The reference with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves library at its default, false.
+     * wheels. Leaves libraries at its default, Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -3483,10 +3523,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ReferenceUsage findReference(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findReference(name, scope, visibility, false); }
+    default ReferenceUsage findReference(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findReference(name, scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The reference with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves visibility and library at their defaults: VisibilityFilter.ANY and false.
+     * wheels. Leaves visibility and libraries at their defaults: VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -3496,18 +3537,18 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ReferenceUsage findReference(String name, org.openmbee.sysml.Scope scope) { return findReference(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default ReferenceUsage findReference(String name, org.openmbee.sysml.Scope scope) { return findReference(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The reference with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves scope, visibility and library at their defaults: Scope.OWNED,
-     * VisibilityFilter.ANY and false.
+     * wheels. Leaves scope, visibility and libraries at their defaults: Scope.OWNED,
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ReferenceUsage findReference(String name) { return findReference(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default ReferenceUsage findReference(String name) { return findReference(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The renderings of this type.
      *
@@ -3516,15 +3557,15 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default RenderingUsageList findRenderings(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new RenderingUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_RENDERINGS, scope, visibility, library))); }
+    default RenderingUsageList findRenderings(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new RenderingUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_RENDERINGS, scope, visibility, libraries))); }
     /**
-     * The renderings of this type. Leaves library at its default, false.
+     * The renderings of this type. Leaves libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -3535,10 +3576,10 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default RenderingUsageList findRenderings(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findRenderings(scope, visibility, false); }
+    default RenderingUsageList findRenderings(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findRenderings(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The renderings of this type. Leaves visibility and library at their defaults:
-     * VisibilityFilter.ANY and false.
+     * The renderings of this type. Leaves visibility and libraries at their defaults:
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -3547,16 +3588,16 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default RenderingUsageList findRenderings(org.openmbee.sysml.Scope scope) { return findRenderings(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default RenderingUsageList findRenderings(org.openmbee.sysml.Scope scope) { return findRenderings(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The renderings of this type. Leaves scope, visibility and library at their defaults:
-     * Scope.OWNED, VisibilityFilter.ANY and false.
+     * The renderings of this type. Leaves scope, visibility and libraries at their defaults:
+     * Scope.OWNED, VisibilityFilter.ANY and Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default RenderingUsageList findRenderings() { return findRenderings(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default RenderingUsageList findRenderings() { return findRenderings(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Views::Rendering, as the Pilot navigation API's
      * semanticRenderings; refused where the model's library has no Views::Rendering.
@@ -3566,19 +3607,19 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
      *     element, as described above.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findRenderingsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_RENDERINGS_SEMANTIC, scope, visibility, library))); }
+    default FeatureList findRenderingsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_RENDERINGS_SEMANTIC, scope, visibility, libraries))); }
     /**
      * The features whose type conforms to Views::Rendering, as the Pilot navigation API's
-     * semanticRenderings; refused where the model's library has no Views::Rendering. Leaves library
-     * at its default, false.
+     * semanticRenderings; refused where the model's library has no Views::Rendering. Leaves
+     * libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -3591,11 +3632,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findRenderingsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findRenderingsSemantic(scope, visibility, false); }
+    default FeatureList findRenderingsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findRenderingsSemantic(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Views::Rendering, as the Pilot navigation API's
      * semanticRenderings; refused where the model's library has no Views::Rendering. Leaves
-     * visibility and library at their defaults: VisibilityFilter.ANY and false.
+     * visibility and libraries at their defaults: VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -3606,11 +3647,12 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findRenderingsSemantic(org.openmbee.sysml.Scope scope) { return findRenderingsSemantic(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findRenderingsSemantic(org.openmbee.sysml.Scope scope) { return findRenderingsSemantic(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Views::Rendering, as the Pilot navigation API's
      * semanticRenderings; refused where the model's library has no Views::Rendering. Leaves scope,
-     * visibility and library at their defaults: Scope.OWNED, VisibilityFilter.ANY and false.
+     * visibility and libraries at their defaults: Scope.OWNED, VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
@@ -3618,7 +3660,7 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findRenderingsSemantic() { return findRenderingsSemantic(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findRenderingsSemantic() { return findRenderingsSemantic(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The rendering with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
      * wheels.
@@ -3629,16 +3671,16 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default RenderingUsage findRendering(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_RENDERING, name, scope, visibility, library)); }
+    default RenderingUsage findRendering(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_RENDERING, name, scope, visibility, libraries)); }
     /**
      * The rendering with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves library at its default, false.
+     * wheels. Leaves libraries at its default, Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -3650,10 +3692,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default RenderingUsage findRendering(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findRendering(name, scope, visibility, false); }
+    default RenderingUsage findRendering(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findRendering(name, scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The rendering with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves visibility and library at their defaults: VisibilityFilter.ANY and false.
+     * wheels. Leaves visibility and libraries at their defaults: VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -3663,18 +3706,18 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default RenderingUsage findRendering(String name, org.openmbee.sysml.Scope scope) { return findRendering(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default RenderingUsage findRendering(String name, org.openmbee.sysml.Scope scope) { return findRendering(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The rendering with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves scope, visibility and library at their defaults: Scope.OWNED,
-     * VisibilityFilter.ANY and false.
+     * wheels. Leaves scope, visibility and libraries at their defaults: Scope.OWNED,
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default RenderingUsage findRendering(String name) { return findRendering(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default RenderingUsage findRendering(String name) { return findRendering(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The requirements of this type.
      *
@@ -3683,15 +3726,15 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default RequirementUsageList findRequirements(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new RequirementUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_REQUIREMENTS, scope, visibility, library))); }
+    default RequirementUsageList findRequirements(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new RequirementUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_REQUIREMENTS, scope, visibility, libraries))); }
     /**
-     * The requirements of this type. Leaves library at its default, false.
+     * The requirements of this type. Leaves libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -3702,10 +3745,10 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default RequirementUsageList findRequirements(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findRequirements(scope, visibility, false); }
+    default RequirementUsageList findRequirements(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findRequirements(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The requirements of this type. Leaves visibility and library at their defaults:
-     * VisibilityFilter.ANY and false.
+     * The requirements of this type. Leaves visibility and libraries at their defaults:
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -3714,16 +3757,16 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default RequirementUsageList findRequirements(org.openmbee.sysml.Scope scope) { return findRequirements(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default RequirementUsageList findRequirements(org.openmbee.sysml.Scope scope) { return findRequirements(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The requirements of this type. Leaves scope, visibility and library at their defaults:
-     * Scope.OWNED, VisibilityFilter.ANY and false.
+     * The requirements of this type. Leaves scope, visibility and libraries at their defaults:
+     * Scope.OWNED, VisibilityFilter.ANY and Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default RequirementUsageList findRequirements() { return findRequirements(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default RequirementUsageList findRequirements() { return findRequirements(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The requirements whose metaclass is exactly RequirementUsage, its subkinds left out.
      *
@@ -3732,16 +3775,16 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default RequirementUsageList findRequirementsExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new RequirementUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_REQUIREMENTS_EXACT, scope, visibility, library))); }
+    default RequirementUsageList findRequirementsExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new RequirementUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_REQUIREMENTS_EXACT, scope, visibility, libraries))); }
     /**
      * The requirements whose metaclass is exactly RequirementUsage, its subkinds left out. Leaves
-     * library at its default, false.
+     * libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -3752,10 +3795,10 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default RequirementUsageList findRequirementsExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findRequirementsExact(scope, visibility, false); }
+    default RequirementUsageList findRequirementsExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findRequirementsExact(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The requirements whose metaclass is exactly RequirementUsage, its subkinds left out. Leaves
-     * visibility and library at their defaults: VisibilityFilter.ANY and false.
+     * visibility and libraries at their defaults: VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -3764,16 +3807,17 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default RequirementUsageList findRequirementsExact(org.openmbee.sysml.Scope scope) { return findRequirementsExact(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default RequirementUsageList findRequirementsExact(org.openmbee.sysml.Scope scope) { return findRequirementsExact(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The requirements whose metaclass is exactly RequirementUsage, its subkinds left out. Leaves
-     * scope, visibility and library at their defaults: Scope.OWNED, VisibilityFilter.ANY and false.
+     * scope, visibility and libraries at their defaults: Scope.OWNED, VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default RequirementUsageList findRequirementsExact() { return findRequirementsExact(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default RequirementUsageList findRequirementsExact() { return findRequirementsExact(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Requirements::RequirementCheck, as the Pilot navigation
      * API's semanticRequirements; refused where the model's library has no
@@ -3784,19 +3828,19 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
      *     element, as described above.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findRequirementsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_REQUIREMENTS_SEMANTIC, scope, visibility, library))); }
+    default FeatureList findRequirementsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_REQUIREMENTS_SEMANTIC, scope, visibility, libraries))); }
     /**
      * The features whose type conforms to Requirements::RequirementCheck, as the Pilot navigation
      * API's semanticRequirements; refused where the model's library has no
-     * Requirements::RequirementCheck. Leaves library at its default, false.
+     * Requirements::RequirementCheck. Leaves libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -3809,12 +3853,12 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findRequirementsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findRequirementsSemantic(scope, visibility, false); }
+    default FeatureList findRequirementsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findRequirementsSemantic(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Requirements::RequirementCheck, as the Pilot navigation
      * API's semanticRequirements; refused where the model's library has no
-     * Requirements::RequirementCheck. Leaves visibility and library at their defaults:
-     * VisibilityFilter.ANY and false.
+     * Requirements::RequirementCheck. Leaves visibility and libraries at their defaults:
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -3825,12 +3869,12 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findRequirementsSemantic(org.openmbee.sysml.Scope scope) { return findRequirementsSemantic(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findRequirementsSemantic(org.openmbee.sysml.Scope scope) { return findRequirementsSemantic(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Requirements::RequirementCheck, as the Pilot navigation
      * API's semanticRequirements; refused where the model's library has no
-     * Requirements::RequirementCheck. Leaves scope, visibility and library at their defaults:
-     * Scope.OWNED, VisibilityFilter.ANY and false.
+     * Requirements::RequirementCheck. Leaves scope, visibility and libraries at their defaults:
+     * Scope.OWNED, VisibilityFilter.ANY and Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
@@ -3838,7 +3882,7 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findRequirementsSemantic() { return findRequirementsSemantic(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findRequirementsSemantic() { return findRequirementsSemantic(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The requirement with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
      * wheels.
@@ -3849,16 +3893,16 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default RequirementUsage findRequirement(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_REQUIREMENT, name, scope, visibility, library)); }
+    default RequirementUsage findRequirement(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_REQUIREMENT, name, scope, visibility, libraries)); }
     /**
      * The requirement with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves library at its default, false.
+     * wheels. Leaves libraries at its default, Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -3870,10 +3914,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default RequirementUsage findRequirement(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findRequirement(name, scope, visibility, false); }
+    default RequirementUsage findRequirement(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findRequirement(name, scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The requirement with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves visibility and library at their defaults: VisibilityFilter.ANY and false.
+     * wheels. Leaves visibility and libraries at their defaults: VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -3883,18 +3928,18 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default RequirementUsage findRequirement(String name, org.openmbee.sysml.Scope scope) { return findRequirement(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default RequirementUsage findRequirement(String name, org.openmbee.sysml.Scope scope) { return findRequirement(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The requirement with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves scope, visibility and library at their defaults: Scope.OWNED,
-     * VisibilityFilter.ANY and false.
+     * wheels. Leaves scope, visibility and libraries at their defaults: Scope.OWNED,
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default RequirementUsage findRequirement(String name) { return findRequirement(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default RequirementUsage findRequirement(String name) { return findRequirement(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The states of this type.
      *
@@ -3903,15 +3948,15 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default StateUsageList findStates(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new StateUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_STATES, scope, visibility, library))); }
+    default StateUsageList findStates(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new StateUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_STATES, scope, visibility, libraries))); }
     /**
-     * The states of this type. Leaves library at its default, false.
+     * The states of this type. Leaves libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -3922,10 +3967,10 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default StateUsageList findStates(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findStates(scope, visibility, false); }
+    default StateUsageList findStates(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findStates(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The states of this type. Leaves visibility and library at their defaults:
-     * VisibilityFilter.ANY and false.
+     * The states of this type. Leaves visibility and libraries at their defaults:
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -3934,16 +3979,16 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default StateUsageList findStates(org.openmbee.sysml.Scope scope) { return findStates(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default StateUsageList findStates(org.openmbee.sysml.Scope scope) { return findStates(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The states of this type. Leaves scope, visibility and library at their defaults: Scope.OWNED,
-     * VisibilityFilter.ANY and false.
+     * The states of this type. Leaves scope, visibility and libraries at their defaults:
+     * Scope.OWNED, VisibilityFilter.ANY and Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default StateUsageList findStates() { return findStates(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default StateUsageList findStates() { return findStates(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The states whose metaclass is exactly StateUsage, its subkinds left out.
      *
@@ -3952,16 +3997,16 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default StateUsageList findStatesExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new StateUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_STATES_EXACT, scope, visibility, library))); }
+    default StateUsageList findStatesExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new StateUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_STATES_EXACT, scope, visibility, libraries))); }
     /**
-     * The states whose metaclass is exactly StateUsage, its subkinds left out. Leaves library at
-     * its default, false.
+     * The states whose metaclass is exactly StateUsage, its subkinds left out. Leaves libraries at
+     * its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -3972,10 +4017,10 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default StateUsageList findStatesExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findStatesExact(scope, visibility, false); }
+    default StateUsageList findStatesExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findStatesExact(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The states whose metaclass is exactly StateUsage, its subkinds left out. Leaves visibility
-     * and library at their defaults: VisibilityFilter.ANY and false.
+     * and libraries at their defaults: VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -3984,16 +4029,17 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default StateUsageList findStatesExact(org.openmbee.sysml.Scope scope) { return findStatesExact(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default StateUsageList findStatesExact(org.openmbee.sysml.Scope scope) { return findStatesExact(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The states whose metaclass is exactly StateUsage, its subkinds left out. Leaves scope,
-     * visibility and library at their defaults: Scope.OWNED, VisibilityFilter.ANY and false.
+     * visibility and libraries at their defaults: Scope.OWNED, VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default StateUsageList findStatesExact() { return findStatesExact(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default StateUsageList findStatesExact() { return findStatesExact(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to States::StateAction, as the Pilot navigation API's
      * semanticStates; refused where the model's library has no States::StateAction.
@@ -4003,19 +4049,19 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
      *     element, as described above.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findStatesSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_STATES_SEMANTIC, scope, visibility, library))); }
+    default FeatureList findStatesSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_STATES_SEMANTIC, scope, visibility, libraries))); }
     /**
      * The features whose type conforms to States::StateAction, as the Pilot navigation API's
-     * semanticStates; refused where the model's library has no States::StateAction. Leaves library
-     * at its default, false.
+     * semanticStates; refused where the model's library has no States::StateAction. Leaves
+     * libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -4028,11 +4074,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findStatesSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findStatesSemantic(scope, visibility, false); }
+    default FeatureList findStatesSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findStatesSemantic(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to States::StateAction, as the Pilot navigation API's
      * semanticStates; refused where the model's library has no States::StateAction. Leaves
-     * visibility and library at their defaults: VisibilityFilter.ANY and false.
+     * visibility and libraries at their defaults: VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -4043,11 +4089,12 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findStatesSemantic(org.openmbee.sysml.Scope scope) { return findStatesSemantic(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findStatesSemantic(org.openmbee.sysml.Scope scope) { return findStatesSemantic(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to States::StateAction, as the Pilot navigation API's
      * semanticStates; refused where the model's library has no States::StateAction. Leaves scope,
-     * visibility and library at their defaults: Scope.OWNED, VisibilityFilter.ANY and false.
+     * visibility and libraries at their defaults: Scope.OWNED, VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
@@ -4055,7 +4102,7 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findStatesSemantic() { return findStatesSemantic(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findStatesSemantic() { return findStatesSemantic(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The state with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
      * wheels.
@@ -4066,16 +4113,16 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default StateUsage findState(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_STATE, name, scope, visibility, library)); }
+    default StateUsage findState(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_STATE, name, scope, visibility, libraries)); }
     /**
      * The state with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves library at its default, false.
+     * wheels. Leaves libraries at its default, Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -4087,10 +4134,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default StateUsage findState(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findState(name, scope, visibility, false); }
+    default StateUsage findState(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findState(name, scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The state with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves visibility and library at their defaults: VisibilityFilter.ANY and false.
+     * wheels. Leaves visibility and libraries at their defaults: VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -4100,18 +4148,18 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default StateUsage findState(String name, org.openmbee.sysml.Scope scope) { return findState(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default StateUsage findState(String name, org.openmbee.sysml.Scope scope) { return findState(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The state with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves scope, visibility and library at their defaults: Scope.OWNED,
-     * VisibilityFilter.ANY and false.
+     * wheels. Leaves scope, visibility and libraries at their defaults: Scope.OWNED,
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default StateUsage findState(String name) { return findState(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default StateUsage findState(String name) { return findState(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The transitions of this type.
      *
@@ -4120,15 +4168,15 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default TransitionUsageList findTransitions(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new TransitionUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_TRANSITIONS, scope, visibility, library))); }
+    default TransitionUsageList findTransitions(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new TransitionUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_TRANSITIONS, scope, visibility, libraries))); }
     /**
-     * The transitions of this type. Leaves library at its default, false.
+     * The transitions of this type. Leaves libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -4139,10 +4187,10 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default TransitionUsageList findTransitions(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findTransitions(scope, visibility, false); }
+    default TransitionUsageList findTransitions(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findTransitions(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The transitions of this type. Leaves visibility and library at their defaults:
-     * VisibilityFilter.ANY and false.
+     * The transitions of this type. Leaves visibility and libraries at their defaults:
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -4151,16 +4199,16 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default TransitionUsageList findTransitions(org.openmbee.sysml.Scope scope) { return findTransitions(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default TransitionUsageList findTransitions(org.openmbee.sysml.Scope scope) { return findTransitions(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The transitions of this type. Leaves scope, visibility and library at their defaults:
-     * Scope.OWNED, VisibilityFilter.ANY and false.
+     * The transitions of this type. Leaves scope, visibility and libraries at their defaults:
+     * Scope.OWNED, VisibilityFilter.ANY and Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default TransitionUsageList findTransitions() { return findTransitions(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default TransitionUsageList findTransitions() { return findTransitions(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The transition with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
      * wheels.
@@ -4171,16 +4219,16 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default TransitionUsage findTransition(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_TRANSITION, name, scope, visibility, library)); }
+    default TransitionUsage findTransition(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_TRANSITION, name, scope, visibility, libraries)); }
     /**
      * The transition with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves library at its default, false.
+     * wheels. Leaves libraries at its default, Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -4192,10 +4240,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default TransitionUsage findTransition(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findTransition(name, scope, visibility, false); }
+    default TransitionUsage findTransition(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findTransition(name, scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The transition with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves visibility and library at their defaults: VisibilityFilter.ANY and false.
+     * wheels. Leaves visibility and libraries at their defaults: VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -4205,18 +4254,18 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default TransitionUsage findTransition(String name, org.openmbee.sysml.Scope scope) { return findTransition(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default TransitionUsage findTransition(String name, org.openmbee.sysml.Scope scope) { return findTransition(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The transition with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves scope, visibility and library at their defaults: Scope.OWNED,
-     * VisibilityFilter.ANY and false.
+     * wheels. Leaves scope, visibility and libraries at their defaults: Scope.OWNED,
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default TransitionUsage findTransition(String name) { return findTransition(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default TransitionUsage findTransition(String name) { return findTransition(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The useCases of this type.
      *
@@ -4225,15 +4274,15 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default UseCaseUsageList findUseCases(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new UseCaseUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_USE_CASES, scope, visibility, library))); }
+    default UseCaseUsageList findUseCases(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new UseCaseUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_USE_CASES, scope, visibility, libraries))); }
     /**
-     * The useCases of this type. Leaves library at its default, false.
+     * The useCases of this type. Leaves libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -4244,10 +4293,10 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default UseCaseUsageList findUseCases(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findUseCases(scope, visibility, false); }
+    default UseCaseUsageList findUseCases(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findUseCases(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The useCases of this type. Leaves visibility and library at their defaults:
-     * VisibilityFilter.ANY and false.
+     * The useCases of this type. Leaves visibility and libraries at their defaults:
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -4256,16 +4305,16 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default UseCaseUsageList findUseCases(org.openmbee.sysml.Scope scope) { return findUseCases(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default UseCaseUsageList findUseCases(org.openmbee.sysml.Scope scope) { return findUseCases(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The useCases of this type. Leaves scope, visibility and library at their defaults:
-     * Scope.OWNED, VisibilityFilter.ANY and false.
+     * The useCases of this type. Leaves scope, visibility and libraries at their defaults:
+     * Scope.OWNED, VisibilityFilter.ANY and Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default UseCaseUsageList findUseCases() { return findUseCases(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default UseCaseUsageList findUseCases() { return findUseCases(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The useCases whose metaclass is exactly UseCaseUsage, its subkinds left out.
      *
@@ -4274,16 +4323,16 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default UseCaseUsageList findUseCasesExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new UseCaseUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_USE_CASES_EXACT, scope, visibility, library))); }
+    default UseCaseUsageList findUseCasesExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new UseCaseUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_USE_CASES_EXACT, scope, visibility, libraries))); }
     /**
-     * The useCases whose metaclass is exactly UseCaseUsage, its subkinds left out. Leaves library
-     * at its default, false.
+     * The useCases whose metaclass is exactly UseCaseUsage, its subkinds left out. Leaves libraries
+     * at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -4294,10 +4343,10 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default UseCaseUsageList findUseCasesExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findUseCasesExact(scope, visibility, false); }
+    default UseCaseUsageList findUseCasesExact(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findUseCasesExact(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The useCases whose metaclass is exactly UseCaseUsage, its subkinds left out. Leaves
-     * visibility and library at their defaults: VisibilityFilter.ANY and false.
+     * visibility and libraries at their defaults: VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -4306,16 +4355,17 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default UseCaseUsageList findUseCasesExact(org.openmbee.sysml.Scope scope) { return findUseCasesExact(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default UseCaseUsageList findUseCasesExact(org.openmbee.sysml.Scope scope) { return findUseCasesExact(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The useCases whose metaclass is exactly UseCaseUsage, its subkinds left out. Leaves scope,
-     * visibility and library at their defaults: Scope.OWNED, VisibilityFilter.ANY and false.
+     * visibility and libraries at their defaults: Scope.OWNED, VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default UseCaseUsageList findUseCasesExact() { return findUseCasesExact(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default UseCaseUsageList findUseCasesExact() { return findUseCasesExact(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to UseCases::UseCase, as the Pilot navigation API's
      * semanticUseCases; refused where the model's library has no UseCases::UseCase.
@@ -4325,19 +4375,19 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
      *     element, as described above.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findUseCasesSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_USE_CASES_SEMANTIC, scope, visibility, library))); }
+    default FeatureList findUseCasesSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_USE_CASES_SEMANTIC, scope, visibility, libraries))); }
     /**
      * The features whose type conforms to UseCases::UseCase, as the Pilot navigation API's
-     * semanticUseCases; refused where the model's library has no UseCases::UseCase. Leaves library
-     * at its default, false.
+     * semanticUseCases; refused where the model's library has no UseCases::UseCase. Leaves
+     * libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -4350,11 +4400,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findUseCasesSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findUseCasesSemantic(scope, visibility, false); }
+    default FeatureList findUseCasesSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findUseCasesSemantic(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to UseCases::UseCase, as the Pilot navigation API's
      * semanticUseCases; refused where the model's library has no UseCases::UseCase. Leaves
-     * visibility and library at their defaults: VisibilityFilter.ANY and false.
+     * visibility and libraries at their defaults: VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -4365,11 +4415,12 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findUseCasesSemantic(org.openmbee.sysml.Scope scope) { return findUseCasesSemantic(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findUseCasesSemantic(org.openmbee.sysml.Scope scope) { return findUseCasesSemantic(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to UseCases::UseCase, as the Pilot navigation API's
      * semanticUseCases; refused where the model's library has no UseCases::UseCase. Leaves scope,
-     * visibility and library at their defaults: Scope.OWNED, VisibilityFilter.ANY and false.
+     * visibility and libraries at their defaults: Scope.OWNED, VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
@@ -4377,7 +4428,7 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findUseCasesSemantic() { return findUseCasesSemantic(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findUseCasesSemantic() { return findUseCasesSemantic(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The useCase with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
      * wheels.
@@ -4388,16 +4439,16 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default UseCaseUsage findUseCase(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_USE_CASE, name, scope, visibility, library)); }
+    default UseCaseUsage findUseCase(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_USE_CASE, name, scope, visibility, libraries)); }
     /**
      * The useCase with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves library at its default, false.
+     * wheels. Leaves libraries at its default, Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -4409,10 +4460,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default UseCaseUsage findUseCase(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findUseCase(name, scope, visibility, false); }
+    default UseCaseUsage findUseCase(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findUseCase(name, scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The useCase with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves visibility and library at their defaults: VisibilityFilter.ANY and false.
+     * wheels. Leaves visibility and libraries at their defaults: VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -4422,18 +4474,18 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default UseCaseUsage findUseCase(String name, org.openmbee.sysml.Scope scope) { return findUseCase(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default UseCaseUsage findUseCase(String name, org.openmbee.sysml.Scope scope) { return findUseCase(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The useCase with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves scope, visibility and library at their defaults: Scope.OWNED,
-     * VisibilityFilter.ANY and false.
+     * wheels. Leaves scope, visibility and libraries at their defaults: Scope.OWNED,
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default UseCaseUsage findUseCase(String name) { return findUseCase(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default UseCaseUsage findUseCase(String name) { return findUseCase(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The verificationCases of this type.
      *
@@ -4442,15 +4494,15 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default VerificationCaseUsageList findVerificationCases(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new VerificationCaseUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_VERIFICATION_CASES, scope, visibility, library))); }
+    default VerificationCaseUsageList findVerificationCases(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new VerificationCaseUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_VERIFICATION_CASES, scope, visibility, libraries))); }
     /**
-     * The verificationCases of this type. Leaves library at its default, false.
+     * The verificationCases of this type. Leaves libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -4461,10 +4513,10 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default VerificationCaseUsageList findVerificationCases(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findVerificationCases(scope, visibility, false); }
+    default VerificationCaseUsageList findVerificationCases(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findVerificationCases(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The verificationCases of this type. Leaves visibility and library at their defaults:
-     * VisibilityFilter.ANY and false.
+     * The verificationCases of this type. Leaves visibility and libraries at their defaults:
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -4473,16 +4525,16 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default VerificationCaseUsageList findVerificationCases(org.openmbee.sysml.Scope scope) { return findVerificationCases(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default VerificationCaseUsageList findVerificationCases(org.openmbee.sysml.Scope scope) { return findVerificationCases(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The verificationCases of this type. Leaves scope, visibility and library at their defaults:
-     * Scope.OWNED, VisibilityFilter.ANY and false.
+     * The verificationCases of this type. Leaves scope, visibility and libraries at their defaults:
+     * Scope.OWNED, VisibilityFilter.ANY and Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default VerificationCaseUsageList findVerificationCases() { return findVerificationCases(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default VerificationCaseUsageList findVerificationCases() { return findVerificationCases(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to VerificationCases::VerificationCase, as the Pilot
      * navigation API's semanticVerificationCases; refused where the model's library has no
@@ -4493,19 +4545,19 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
      *     element, as described above.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findVerificationCasesSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_VERIFICATION_CASES_SEMANTIC, scope, visibility, library))); }
+    default FeatureList findVerificationCasesSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_VERIFICATION_CASES_SEMANTIC, scope, visibility, libraries))); }
     /**
      * The features whose type conforms to VerificationCases::VerificationCase, as the Pilot
      * navigation API's semanticVerificationCases; refused where the model's library has no
-     * VerificationCases::VerificationCase. Leaves library at its default, false.
+     * VerificationCases::VerificationCase. Leaves libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -4518,12 +4570,12 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findVerificationCasesSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findVerificationCasesSemantic(scope, visibility, false); }
+    default FeatureList findVerificationCasesSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findVerificationCasesSemantic(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to VerificationCases::VerificationCase, as the Pilot
      * navigation API's semanticVerificationCases; refused where the model's library has no
-     * VerificationCases::VerificationCase. Leaves visibility and library at their defaults:
-     * VisibilityFilter.ANY and false.
+     * VerificationCases::VerificationCase. Leaves visibility and libraries at their defaults:
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -4534,12 +4586,12 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findVerificationCasesSemantic(org.openmbee.sysml.Scope scope) { return findVerificationCasesSemantic(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findVerificationCasesSemantic(org.openmbee.sysml.Scope scope) { return findVerificationCasesSemantic(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to VerificationCases::VerificationCase, as the Pilot
      * navigation API's semanticVerificationCases; refused where the model's library has no
-     * VerificationCases::VerificationCase. Leaves scope, visibility and library at their defaults:
-     * Scope.OWNED, VisibilityFilter.ANY and false.
+     * VerificationCases::VerificationCase. Leaves scope, visibility and libraries at their
+     * defaults: Scope.OWNED, VisibilityFilter.ANY and Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
@@ -4547,7 +4599,7 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findVerificationCasesSemantic() { return findVerificationCasesSemantic(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findVerificationCasesSemantic() { return findVerificationCasesSemantic(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The verificationCase with this simple (effective) name, or none: part :&gt;&gt; wheels is
      * found as wheels.
@@ -4558,16 +4610,16 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default VerificationCaseUsage findVerificationCase(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_VERIFICATION_CASE, name, scope, visibility, library)); }
+    default VerificationCaseUsage findVerificationCase(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_VERIFICATION_CASE, name, scope, visibility, libraries)); }
     /**
      * The verificationCase with this simple (effective) name, or none: part :&gt;&gt; wheels is
-     * found as wheels. Leaves library at its default, false.
+     * found as wheels. Leaves libraries at its default, Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -4579,11 +4631,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default VerificationCaseUsage findVerificationCase(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findVerificationCase(name, scope, visibility, false); }
+    default VerificationCaseUsage findVerificationCase(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findVerificationCase(name, scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The verificationCase with this simple (effective) name, or none: part :&gt;&gt; wheels is
-     * found as wheels. Leaves visibility and library at their defaults: VisibilityFilter.ANY and
-     * false.
+     * found as wheels. Leaves visibility and libraries at their defaults: VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -4593,18 +4645,18 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default VerificationCaseUsage findVerificationCase(String name, org.openmbee.sysml.Scope scope) { return findVerificationCase(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default VerificationCaseUsage findVerificationCase(String name, org.openmbee.sysml.Scope scope) { return findVerificationCase(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The verificationCase with this simple (effective) name, or none: part :&gt;&gt; wheels is
-     * found as wheels. Leaves scope, visibility and library at their defaults: Scope.OWNED,
-     * VisibilityFilter.ANY and false.
+     * found as wheels. Leaves scope, visibility and libraries at their defaults: Scope.OWNED,
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default VerificationCaseUsage findVerificationCase(String name) { return findVerificationCase(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default VerificationCaseUsage findVerificationCase(String name) { return findVerificationCase(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The views of this type.
      *
@@ -4613,15 +4665,15 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ViewUsageList findViews(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new ViewUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_VIEWS, scope, visibility, library))); }
+    default ViewUsageList findViews(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new ViewUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_VIEWS, scope, visibility, libraries))); }
     /**
-     * The views of this type. Leaves library at its default, false.
+     * The views of this type. Leaves libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -4632,10 +4684,10 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ViewUsageList findViews(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findViews(scope, visibility, false); }
+    default ViewUsageList findViews(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findViews(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The views of this type. Leaves visibility and library at their defaults: VisibilityFilter.ANY
-     * and false.
+     * The views of this type. Leaves visibility and libraries at their defaults:
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -4644,16 +4696,16 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ViewUsageList findViews(org.openmbee.sysml.Scope scope) { return findViews(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default ViewUsageList findViews(org.openmbee.sysml.Scope scope) { return findViews(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The views of this type. Leaves scope, visibility and library at their defaults: Scope.OWNED,
-     * VisibilityFilter.ANY and false.
+     * The views of this type. Leaves scope, visibility and libraries at their defaults:
+     * Scope.OWNED, VisibilityFilter.ANY and Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ViewUsageList findViews() { return findViews(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default ViewUsageList findViews() { return findViews(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Views::View, as the Pilot navigation API's semanticViews;
      * refused where the model's library has no Views::View.
@@ -4663,18 +4715,19 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
      *     element, as described above.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findViewsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_VIEWS_SEMANTIC, scope, visibility, library))); }
+    default FeatureList findViewsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_VIEWS_SEMANTIC, scope, visibility, libraries))); }
     /**
      * The features whose type conforms to Views::View, as the Pilot navigation API's semanticViews;
-     * refused where the model's library has no Views::View. Leaves library at its default, false.
+     * refused where the model's library has no Views::View. Leaves libraries at its default,
+     * Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -4687,11 +4740,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findViewsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findViewsSemantic(scope, visibility, false); }
+    default FeatureList findViewsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findViewsSemantic(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Views::View, as the Pilot navigation API's semanticViews;
-     * refused where the model's library has no Views::View. Leaves visibility and library at their
-     * defaults: VisibilityFilter.ANY and false.
+     * refused where the model's library has no Views::View. Leaves visibility and libraries at
+     * their defaults: VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -4702,11 +4755,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findViewsSemantic(org.openmbee.sysml.Scope scope) { return findViewsSemantic(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findViewsSemantic(org.openmbee.sysml.Scope scope) { return findViewsSemantic(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Views::View, as the Pilot navigation API's semanticViews;
-     * refused where the model's library has no Views::View. Leaves scope, visibility and library at
-     * their defaults: Scope.OWNED, VisibilityFilter.ANY and false.
+     * refused where the model's library has no Views::View. Leaves scope, visibility and libraries
+     * at their defaults: Scope.OWNED, VisibilityFilter.ANY and Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
@@ -4714,7 +4767,7 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findViewsSemantic() { return findViewsSemantic(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findViewsSemantic() { return findViewsSemantic(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The view with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
      * wheels.
@@ -4725,16 +4778,16 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ViewUsage findView(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_VIEW, name, scope, visibility, library)); }
+    default ViewUsage findView(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_VIEW, name, scope, visibility, libraries)); }
     /**
      * The view with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves library at its default, false.
+     * wheels. Leaves libraries at its default, Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -4746,10 +4799,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ViewUsage findView(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findView(name, scope, visibility, false); }
+    default ViewUsage findView(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findView(name, scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The view with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves visibility and library at their defaults: VisibilityFilter.ANY and false.
+     * wheels. Leaves visibility and libraries at their defaults: VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -4759,18 +4813,18 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ViewUsage findView(String name, org.openmbee.sysml.Scope scope) { return findView(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default ViewUsage findView(String name, org.openmbee.sysml.Scope scope) { return findView(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The view with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves scope, visibility and library at their defaults: Scope.OWNED,
-     * VisibilityFilter.ANY and false.
+     * wheels. Leaves scope, visibility and libraries at their defaults: Scope.OWNED,
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ViewUsage findView(String name) { return findView(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default ViewUsage findView(String name) { return findView(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The viewpoints of this type.
      *
@@ -4779,15 +4833,15 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ViewpointUsageList findViewpoints(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new ViewpointUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_VIEWPOINTS, scope, visibility, library))); }
+    default ViewpointUsageList findViewpoints(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new ViewpointUsageList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_VIEWPOINTS, scope, visibility, libraries))); }
     /**
-     * The viewpoints of this type. Leaves library at its default, false.
+     * The viewpoints of this type. Leaves libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -4798,10 +4852,10 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ViewpointUsageList findViewpoints(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findViewpoints(scope, visibility, false); }
+    default ViewpointUsageList findViewpoints(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findViewpoints(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The viewpoints of this type. Leaves visibility and library at their defaults:
-     * VisibilityFilter.ANY and false.
+     * The viewpoints of this type. Leaves visibility and libraries at their defaults:
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -4810,16 +4864,16 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ViewpointUsageList findViewpoints(org.openmbee.sysml.Scope scope) { return findViewpoints(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default ViewpointUsageList findViewpoints(org.openmbee.sysml.Scope scope) { return findViewpoints(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
-     * The viewpoints of this type. Leaves scope, visibility and library at their defaults:
-     * Scope.OWNED, VisibilityFilter.ANY and false.
+     * The viewpoints of this type. Leaves scope, visibility and libraries at their defaults:
+     * Scope.OWNED, VisibilityFilter.ANY and Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ViewpointUsageList findViewpoints() { return findViewpoints(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default ViewpointUsageList findViewpoints() { return findViewpoints(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Views::ViewpointCheck, as the Pilot navigation API's
      * semanticViewpoints; refused where the model's library has no Views::ViewpointCheck.
@@ -4829,19 +4883,19 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
      *     element, as described above.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findViewpointsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_VIEWPOINTS_SEMANTIC, scope, visibility, library))); }
+    default FeatureList findViewpointsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_VIEWPOINTS_SEMANTIC, scope, visibility, libraries))); }
     /**
      * The features whose type conforms to Views::ViewpointCheck, as the Pilot navigation API's
      * semanticViewpoints; refused where the model's library has no Views::ViewpointCheck. Leaves
-     * library at its default, false.
+     * libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -4854,11 +4908,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findViewpointsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findViewpointsSemantic(scope, visibility, false); }
+    default FeatureList findViewpointsSemantic(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findViewpointsSemantic(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Views::ViewpointCheck, as the Pilot navigation API's
      * semanticViewpoints; refused where the model's library has no Views::ViewpointCheck. Leaves
-     * visibility and library at their defaults: VisibilityFilter.ANY and false.
+     * visibility and libraries at their defaults: VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -4869,11 +4923,12 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findViewpointsSemantic(org.openmbee.sysml.Scope scope) { return findViewpointsSemantic(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findViewpointsSemantic(org.openmbee.sysml.Scope scope) { return findViewpointsSemantic(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features whose type conforms to Views::ViewpointCheck, as the Pilot navigation API's
      * semanticViewpoints; refused where the model's library has no Views::ViewpointCheck. Leaves
-     * scope, visibility and library at their defaults: Scope.OWNED, VisibilityFilter.ANY and false.
+     * scope, visibility and libraries at their defaults: Scope.OWNED, VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.RefusedException Where the definition gives no answer for this
@@ -4881,7 +4936,7 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findViewpointsSemantic() { return findViewpointsSemantic(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findViewpointsSemantic() { return findViewpointsSemantic(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The viewpoint with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
      * wheels.
@@ -4892,16 +4947,16 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ViewpointUsage findViewpoint(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_VIEWPOINT, name, scope, visibility, library)); }
+    default ViewpointUsage findViewpoint(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return $ref($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_VIEWPOINT, name, scope, visibility, libraries)); }
     /**
      * The viewpoint with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves library at its default, false.
+     * wheels. Leaves libraries at its default, Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -4913,10 +4968,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ViewpointUsage findViewpoint(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findViewpoint(name, scope, visibility, false); }
+    default ViewpointUsage findViewpoint(String name, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findViewpoint(name, scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The viewpoint with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves visibility and library at their defaults: VisibilityFilter.ANY and false.
+     * wheels. Leaves visibility and libraries at their defaults: VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -4926,18 +4982,18 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ViewpointUsage findViewpoint(String name, org.openmbee.sysml.Scope scope) { return findViewpoint(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default ViewpointUsage findViewpoint(String name, org.openmbee.sysml.Scope scope) { return findViewpoint(name, scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The viewpoint with this simple (effective) name, or none: part :&gt;&gt; wheels is found as
-     * wheels. Leaves scope, visibility and library at their defaults: Scope.OWNED,
-     * VisibilityFilter.ANY and false.
+     * wheels. Leaves scope, visibility and libraries at their defaults: Scope.OWNED,
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param name The simple name to look for, a feature's effective name.
      * @return The element, or null where there is none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default ViewpointUsage findViewpoint(String name) { return findViewpoint(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default ViewpointUsage findViewpoint(String name) { return findViewpoint(name, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * Direct supertypes as written: supertypes(true). A conjugated type's only supertype is its
      * original type; a feature chain's last feature is a supertype of the chain.
@@ -5033,24 +5089,25 @@ public interface Type extends Namespace {
     /**
      * The features directed in or inout relative to this type, directionOf taking conjugation into
      * account (a conjugated port's out items are its inputs), scoped like the kind lists. With
-     * scope all and library true, the specification's input.
+     * scope all and libraries all, the specification's input.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findInputs(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_INPUTS, scope, visibility, library))); }
+    default FeatureList findInputs(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_INPUTS, scope, visibility, libraries))); }
     /**
      * The features directed in or inout relative to this type, directionOf taking conjugation into
      * account (a conjugated port's out items are its inputs), scoped like the kind lists. With
-     * scope all and library true, the specification's input. Leaves library at its default, false.
+     * scope all and libraries all, the specification's input. Leaves libraries at its default,
+     * Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -5061,12 +5118,12 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findInputs(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findInputs(scope, visibility, false); }
+    default FeatureList findInputs(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findInputs(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features directed in or inout relative to this type, directionOf taking conjugation into
      * account (a conjugated port's out items are its inputs), scoped like the kind lists. With
-     * scope all and library true, the specification's input. Leaves visibility and library at their
-     * defaults: VisibilityFilter.ANY and false.
+     * scope all and libraries all, the specification's input. Leaves visibility and libraries at
+     * their defaults: VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -5075,39 +5132,40 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findInputs(org.openmbee.sysml.Scope scope) { return findInputs(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findInputs(org.openmbee.sysml.Scope scope) { return findInputs(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features directed in or inout relative to this type, directionOf taking conjugation into
      * account (a conjugated port's out items are its inputs), scoped like the kind lists. With
-     * scope all and library true, the specification's input. Leaves scope, visibility and library
-     * at their defaults: Scope.OWNED, VisibilityFilter.ANY and false.
+     * scope all and libraries all, the specification's input. Leaves scope, visibility and
+     * libraries at their defaults: Scope.OWNED, VisibilityFilter.ANY and Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findInputs() { return findInputs(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findInputs() { return findInputs(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features directed out or inout relative to this type, directionOf taking conjugation into
      * account (a conjugated port's in items are its outputs), scoped like the kind lists. With
-     * scope all and library true, the specification's output.
+     * scope all and libraries all, the specification's output.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findOutputs(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_OUTPUTS, scope, visibility, library))); }
+    default FeatureList findOutputs(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_OUTPUTS, scope, visibility, libraries))); }
     /**
      * The features directed out or inout relative to this type, directionOf taking conjugation into
      * account (a conjugated port's in items are its outputs), scoped like the kind lists. With
-     * scope all and library true, the specification's output. Leaves library at its default, false.
+     * scope all and libraries all, the specification's output. Leaves libraries at its default,
+     * Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -5118,12 +5176,12 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findOutputs(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findOutputs(scope, visibility, false); }
+    default FeatureList findOutputs(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findOutputs(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features directed out or inout relative to this type, directionOf taking conjugation into
      * account (a conjugated port's in items are its outputs), scoped like the kind lists. With
-     * scope all and library true, the specification's output. Leaves visibility and library at
-     * their defaults: VisibilityFilter.ANY and false.
+     * scope all and libraries all, the specification's output. Leaves visibility and libraries at
+     * their defaults: VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -5132,18 +5190,18 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findOutputs(org.openmbee.sysml.Scope scope) { return findOutputs(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findOutputs(org.openmbee.sysml.Scope scope) { return findOutputs(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features directed out or inout relative to this type, directionOf taking conjugation into
      * account (a conjugated port's in items are its outputs), scoped like the kind lists. With
-     * scope all and library true, the specification's output. Leaves scope, visibility and library
-     * at their defaults: Scope.OWNED, VisibilityFilter.ANY and false.
+     * scope all and libraries all, the specification's output. Leaves scope, visibility and
+     * libraries at their defaults: Scope.OWNED, VisibilityFilter.ANY and Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findOutputs() { return findOutputs(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findOutputs() { return findOutputs(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features of this type that are, or specialize, feature (the wheels among a vehicle's
      * parts), scoped.
@@ -5154,16 +5212,16 @@ public interface Type extends Namespace {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findSubsettingFeaturesOf(Feature feature, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_SUBSETTING_FEATURES_OF, feature, scope, visibility, library))); }
+    default FeatureList findSubsettingFeaturesOf(Feature feature, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_SUBSETTING_FEATURES_OF, feature, scope, visibility, libraries))); }
     /**
      * The features of this type that are, or specialize, feature (the wheels among a vehicle's
-     * parts), scoped. Leaves library at its default, false.
+     * parts), scoped. Leaves libraries at its default, Libraries.USER.
      *
      * @param feature The feature the answers are or specialize.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -5175,11 +5233,11 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findSubsettingFeaturesOf(Feature feature, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findSubsettingFeaturesOf(feature, scope, visibility, false); }
+    default FeatureList findSubsettingFeaturesOf(Feature feature, org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findSubsettingFeaturesOf(feature, scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features of this type that are, or specialize, feature (the wheels among a vehicle's
-     * parts), scoped. Leaves visibility and library at their defaults: VisibilityFilter.ANY and
-     * false.
+     * parts), scoped. Leaves visibility and libraries at their defaults: VisibilityFilter.ANY and
+     * Libraries.USER.
      *
      * @param feature The feature the answers are or specialize.
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -5189,16 +5247,28 @@ public interface Type extends Namespace {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findSubsettingFeaturesOf(Feature feature, org.openmbee.sysml.Scope scope) { return findSubsettingFeaturesOf(feature, scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findSubsettingFeaturesOf(Feature feature, org.openmbee.sysml.Scope scope) { return findSubsettingFeaturesOf(feature, scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The features of this type that are, or specialize, feature (the wheels among a vehicle's
-     * parts), scoped. Leaves scope, visibility and library at their defaults: Scope.OWNED,
-     * VisibilityFilter.ANY and false.
+     * parts), scoped. Leaves scope, visibility and libraries at their defaults: Scope.OWNED,
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param feature The feature the answers are or specialize.
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findSubsettingFeaturesOf(Feature feature) { return findSubsettingFeaturesOf(feature, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findSubsettingFeaturesOf(Feature feature) { return findSubsettingFeaturesOf(feature, org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
+    /** Sets {@code aliasIds} in the model's open edit (NoOpenEditException without one). */
+    default void setAliasIds(java.util.List<String> value) { $set("aliasIds", value); }
+    /** Sets {@code declaredName} in the model's open edit (NoOpenEditException without one). */
+    default void setDeclaredName(String value) { $set("declaredName", value); }
+    /**
+     * Sets {@code declaredShortName} in the model's open edit (NoOpenEditException without one).
+     */
+    default void setDeclaredShortName(String value) { $set("declaredShortName", value); }
+    /** Sets {@code isAbstract} in the model's open edit (NoOpenEditException without one). */
+    default void setIsAbstract(boolean value) { $set("isAbstract", value); }
+    /** Sets {@code isSufficient} in the model's open edit (NoOpenEditException without one). */
+    default void setIsSufficient(boolean value) { $set("isSufficient", value); }
 }

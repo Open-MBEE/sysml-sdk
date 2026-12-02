@@ -2,7 +2,7 @@
 
 from typing import TypeVar, overload
 
-from .base import Element as _RuntimeElement, Scope, VisibilityFilter
+from .base import Element as _RuntimeElement, FeatureEdits, NamespaceEdits, Quantity, RelationshipEdits, Scope, VisibilityFilter
 
 class Element(_RuntimeElement):
     aliasIds: list[str]
@@ -28,6 +28,18 @@ class Element(_RuntimeElement):
     def effectiveName(self) -> str | None: ...
     def libraryNamespace(self) -> Namespace | None: ...
     def path(self) -> str | None: ...
+    def find_library_kind(self) -> str:
+        """Which kind of library package this element is in: none (the model's own), a user's
+        library package, or the standard library. The kind the lists' and the edit's `libraries`
+        setting tell apart.
+
+        Returns:
+            The enumeration literal's name, a string.
+
+        Raises:
+            NotAnswered: Where the backend cannot answer a property or operation this member reads;
+                the message names it.
+        """
     def find_applied_metadata(self) -> ElementList[MetadataFeature]:
         """Metadata applied to an element by an owned annotation, or as an owned member annotating
         it (#M part p;, part p { @M; }). Metadata placed elsewhere (metadata M about p;) is not
@@ -51,7 +63,7 @@ class Element(_RuntimeElement):
                 the message names it.
         """
 
-class Namespace(Element):
+class Namespace(Element, NamespaceEdits):
     aliasIds: list[str]
     declaredName: str | None
     declaredShortName: str | None
@@ -87,7 +99,7 @@ class Namespace(Element):
     def resolveVisible(self, name: str | None) -> Membership | None: ...
     def qualificationOf(self, qualifiedName: str | None) -> str | None: ...
     def unqualifiedNameOf(self, qualifiedName: str | None) -> str | None: ...
-    def find_member_features(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_member_features(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features that are members of this namespace through any membership (owned, aliased,
         imported, inherited), each once.
 
@@ -98,8 +110,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -108,7 +120,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_feature(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> Feature | None:
+    def find_member_feature(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> Feature | None:
         """The feature that is a member under this simple name (an alias's name included), or none.
 
         Args:
@@ -119,8 +131,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -129,7 +141,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_usages(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Usage]:
+    def find_member_usages(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Usage]:
         """The usages that are members of this namespace through any membership (owned, aliased,
         imported, inherited), each once.
 
@@ -140,8 +152,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -150,7 +162,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_usage(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> Usage | None:
+    def find_member_usage(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> Usage | None:
         """The usage that is a member under this simple name (an alias's name included), or none.
 
         Args:
@@ -161,8 +173,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -171,7 +183,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_actions(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ActionUsage]:
+    def find_member_actions(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ActionUsage]:
         """The actions that are members of this namespace through any membership (owned, aliased,
         imported, inherited), each once.
 
@@ -182,8 +194,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -192,7 +204,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_action(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ActionUsage | None:
+    def find_member_action(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ActionUsage | None:
         """The action that is a member under this simple name (an alias's name included), or none.
 
         Args:
@@ -203,8 +215,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -213,7 +225,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_allocations(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[AllocationUsage]:
+    def find_member_allocations(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[AllocationUsage]:
         """The allocations that are members of this namespace through any membership (owned,
         aliased, imported, inherited), each once.
 
@@ -224,8 +236,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -234,7 +246,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_allocation(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> AllocationUsage | None:
+    def find_member_allocation(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> AllocationUsage | None:
         """The allocation that is a member under this simple name (an alias's name included), or
         none.
 
@@ -246,8 +258,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -256,7 +268,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_analysis_cases(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[AnalysisCaseUsage]:
+    def find_member_analysis_cases(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[AnalysisCaseUsage]:
         """The analysisCases that are members of this namespace through any membership (owned,
         aliased, imported, inherited), each once.
 
@@ -267,8 +279,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -277,7 +289,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_analysis_case(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> AnalysisCaseUsage | None:
+    def find_member_analysis_case(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> AnalysisCaseUsage | None:
         """The analysisCase that is a member under this simple name (an alias's name included), or
         none.
 
@@ -289,8 +301,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -299,7 +311,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_attributes(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[AttributeUsage]:
+    def find_member_attributes(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[AttributeUsage]:
         """The attributes that are members of this namespace through any membership (owned, aliased,
         imported, inherited), each once.
 
@@ -310,8 +322,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -320,7 +332,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_attribute(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> AttributeUsage | None:
+    def find_member_attribute(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> AttributeUsage | None:
         """The attribute that is a member under this simple name (an alias's name included), or
         none.
 
@@ -332,8 +344,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -342,7 +354,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_calculations(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[CalculationUsage]:
+    def find_member_calculations(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[CalculationUsage]:
         """The calculations that are members of this namespace through any membership (owned,
         aliased, imported, inherited), each once.
 
@@ -353,8 +365,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -363,7 +375,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_calculation(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> CalculationUsage | None:
+    def find_member_calculation(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> CalculationUsage | None:
         """The calculation that is a member under this simple name (an alias's name included), or
         none.
 
@@ -375,8 +387,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -385,7 +397,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_cases(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[CaseUsage]:
+    def find_member_cases(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[CaseUsage]:
         """The cases that are members of this namespace through any membership (owned, aliased,
         imported, inherited), each once.
 
@@ -396,8 +408,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -406,7 +418,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_case(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> CaseUsage | None:
+    def find_member_case(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> CaseUsage | None:
         """The case that is a member under this simple name (an alias's name included), or none.
 
         Args:
@@ -417,8 +429,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -427,7 +439,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_concerns(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ConcernUsage]:
+    def find_member_concerns(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ConcernUsage]:
         """The concerns that are members of this namespace through any membership (owned, aliased,
         imported, inherited), each once.
 
@@ -438,8 +450,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -448,7 +460,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_concern(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ConcernUsage | None:
+    def find_member_concern(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ConcernUsage | None:
         """The concern that is a member under this simple name (an alias's name included), or none.
 
         Args:
@@ -459,8 +471,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -469,7 +481,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_connections(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ConnectorAsUsage]:
+    def find_member_connections(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ConnectorAsUsage]:
         """The connections that are members of this namespace through any membership (owned,
         aliased, imported, inherited), each once.
 
@@ -480,8 +492,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -490,7 +502,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_connection(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ConnectorAsUsage | None:
+    def find_member_connection(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ConnectorAsUsage | None:
         """The connection that is a member under this simple name (an alias's name included), or
         none.
 
@@ -502,8 +514,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -512,7 +524,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_constraints(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ConstraintUsage]:
+    def find_member_constraints(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ConstraintUsage]:
         """The constraints that are members of this namespace through any membership (owned,
         aliased, imported, inherited), each once.
 
@@ -523,8 +535,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -533,7 +545,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_constraint(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ConstraintUsage | None:
+    def find_member_constraint(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ConstraintUsage | None:
         """The constraint that is a member under this simple name (an alias's name included), or
         none.
 
@@ -545,8 +557,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -555,7 +567,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_enumerations(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[EnumerationUsage]:
+    def find_member_enumerations(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[EnumerationUsage]:
         """The enumerations that are members of this namespace through any membership (owned,
         aliased, imported, inherited), each once.
 
@@ -566,8 +578,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -576,7 +588,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_enumeration(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> EnumerationUsage | None:
+    def find_member_enumeration(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> EnumerationUsage | None:
         """The enumeration that is a member under this simple name (an alias's name included), or
         none.
 
@@ -588,8 +600,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -598,7 +610,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_flows(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[FlowUsage]:
+    def find_member_flows(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[FlowUsage]:
         """The flows that are members of this namespace through any membership (owned, aliased,
         imported, inherited), each once.
 
@@ -609,8 +621,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -619,7 +631,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_flow(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> FlowUsage | None:
+    def find_member_flow(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> FlowUsage | None:
         """The flow that is a member under this simple name (an alias's name included), or none.
 
         Args:
@@ -630,8 +642,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -640,7 +652,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_interfaces(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[InterfaceUsage]:
+    def find_member_interfaces(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[InterfaceUsage]:
         """The interfaces that are members of this namespace through any membership (owned, aliased,
         imported, inherited), each once.
 
@@ -651,8 +663,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -661,7 +673,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_interface(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> InterfaceUsage | None:
+    def find_member_interface(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> InterfaceUsage | None:
         """The interface that is a member under this simple name (an alias's name included), or
         none.
 
@@ -673,8 +685,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -683,7 +695,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_items(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ItemUsage]:
+    def find_member_items(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ItemUsage]:
         """The items that are members of this namespace through any membership (owned, aliased,
         imported, inherited), each once.
 
@@ -694,8 +706,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -704,7 +716,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_item(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ItemUsage | None:
+    def find_member_item(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ItemUsage | None:
         """The item that is a member under this simple name (an alias's name included), or none.
 
         Args:
@@ -715,8 +727,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -725,7 +737,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_occurrences(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[OccurrenceUsage]:
+    def find_member_occurrences(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[OccurrenceUsage]:
         """The occurrences that are members of this namespace through any membership (owned,
         aliased, imported, inherited), each once.
 
@@ -736,8 +748,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -746,7 +758,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_occurrence(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> OccurrenceUsage | None:
+    def find_member_occurrence(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> OccurrenceUsage | None:
         """The occurrence that is a member under this simple name (an alias's name included), or
         none.
 
@@ -758,8 +770,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -768,7 +780,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_parts(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[PartUsage]:
+    def find_member_parts(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[PartUsage]:
         """The parts that are members of this namespace through any membership (owned, aliased,
         imported, inherited), each once.
 
@@ -779,8 +791,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -789,7 +801,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_part(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> PartUsage | None:
+    def find_member_part(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> PartUsage | None:
         """The part that is a member under this simple name (an alias's name included), or none.
 
         Args:
@@ -800,8 +812,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -810,7 +822,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_ports(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[PortUsage]:
+    def find_member_ports(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[PortUsage]:
         """The ports that are members of this namespace through any membership (owned, aliased,
         imported, inherited), each once.
 
@@ -821,8 +833,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -831,7 +843,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_port(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> PortUsage | None:
+    def find_member_port(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> PortUsage | None:
         """The port that is a member under this simple name (an alias's name included), or none.
 
         Args:
@@ -842,8 +854,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -852,7 +864,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_references(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ReferenceUsage]:
+    def find_member_references(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ReferenceUsage]:
         """The references that are members of this namespace through any membership (owned, aliased,
         imported, inherited), each once.
 
@@ -863,8 +875,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -873,7 +885,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_reference(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ReferenceUsage | None:
+    def find_member_reference(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ReferenceUsage | None:
         """The reference that is a member under this simple name (an alias's name included), or
         none.
 
@@ -885,8 +897,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -895,7 +907,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_renderings(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[RenderingUsage]:
+    def find_member_renderings(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[RenderingUsage]:
         """The renderings that are members of this namespace through any membership (owned, aliased,
         imported, inherited), each once.
 
@@ -906,8 +918,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -916,7 +928,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_rendering(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> RenderingUsage | None:
+    def find_member_rendering(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> RenderingUsage | None:
         """The rendering that is a member under this simple name (an alias's name included), or
         none.
 
@@ -928,8 +940,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -938,7 +950,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_requirements(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[RequirementUsage]:
+    def find_member_requirements(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[RequirementUsage]:
         """The requirements that are members of this namespace through any membership (owned,
         aliased, imported, inherited), each once.
 
@@ -949,8 +961,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -959,7 +971,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_requirement(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> RequirementUsage | None:
+    def find_member_requirement(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> RequirementUsage | None:
         """The requirement that is a member under this simple name (an alias's name included), or
         none.
 
@@ -971,8 +983,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -981,7 +993,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_states(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[StateUsage]:
+    def find_member_states(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[StateUsage]:
         """The states that are members of this namespace through any membership (owned, aliased,
         imported, inherited), each once.
 
@@ -992,8 +1004,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -1002,7 +1014,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_state(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> StateUsage | None:
+    def find_member_state(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> StateUsage | None:
         """The state that is a member under this simple name (an alias's name included), or none.
 
         Args:
@@ -1013,8 +1025,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -1023,7 +1035,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_transitions(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[TransitionUsage]:
+    def find_member_transitions(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[TransitionUsage]:
         """The transitions that are members of this namespace through any membership (owned,
         aliased, imported, inherited), each once.
 
@@ -1034,8 +1046,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -1044,7 +1056,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_transition(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> TransitionUsage | None:
+    def find_member_transition(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> TransitionUsage | None:
         """The transition that is a member under this simple name (an alias's name included), or
         none.
 
@@ -1056,8 +1068,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -1066,7 +1078,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_use_cases(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[UseCaseUsage]:
+    def find_member_use_cases(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[UseCaseUsage]:
         """The useCases that are members of this namespace through any membership (owned, aliased,
         imported, inherited), each once.
 
@@ -1077,8 +1089,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -1087,7 +1099,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_use_case(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> UseCaseUsage | None:
+    def find_member_use_case(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> UseCaseUsage | None:
         """The useCase that is a member under this simple name (an alias's name included), or none.
 
         Args:
@@ -1098,8 +1110,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -1108,7 +1120,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_verification_cases(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[VerificationCaseUsage]:
+    def find_member_verification_cases(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[VerificationCaseUsage]:
         """The verificationCases that are members of this namespace through any membership (owned,
         aliased, imported, inherited), each once.
 
@@ -1119,8 +1131,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -1129,7 +1141,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_verification_case(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> VerificationCaseUsage | None:
+    def find_member_verification_case(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> VerificationCaseUsage | None:
         """The verificationCase that is a member under this simple name (an alias's name included),
         or none.
 
@@ -1141,8 +1153,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -1151,7 +1163,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_views(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ViewUsage]:
+    def find_member_views(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ViewUsage]:
         """The views that are members of this namespace through any membership (owned, aliased,
         imported, inherited), each once.
 
@@ -1162,8 +1174,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -1172,7 +1184,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_view(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ViewUsage | None:
+    def find_member_view(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ViewUsage | None:
         """The view that is a member under this simple name (an alias's name included), or none.
 
         Args:
@@ -1183,8 +1195,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -1193,7 +1205,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_viewpoints(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ViewpointUsage]:
+    def find_member_viewpoints(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ViewpointUsage]:
         """The viewpoints that are members of this namespace through any membership (owned, aliased,
         imported, inherited), each once.
 
@@ -1204,8 +1216,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -1214,7 +1226,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_member_viewpoint(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ViewpointUsage | None:
+    def find_member_viewpoint(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ViewpointUsage | None:
         """The viewpoint that is a member under this simple name (an alias's name included), or
         none.
 
@@ -1226,8 +1238,8 @@ class Namespace(Element):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -1236,7 +1248,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_definitions(self, scope: Scope = ...) -> ElementList[Definition]:
+    def find_definitions(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Definition]:
         """The definitions of this namespace: owned, imported (and inherited) only, or both.
 
         Args:
@@ -1244,6 +1256,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -1252,7 +1266,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_definition(self, name: str, scope: Scope = ...) -> Definition | None:
+    def find_definition(self, name: str, scope: Scope = ..., libraries: Libraries = ...) -> Definition | None:
         """The definition with this simple (effective) name, or none.
 
         Args:
@@ -1261,6 +1275,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -1269,7 +1285,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_definitions_by_name(self, scope: Scope = ...) -> dict[str, Definition]:
+    def find_definitions_by_name(self, scope: Scope = ..., libraries: Libraries = ...) -> dict[str, Definition]:
         """The definitions of this namespace by name: each under every name and short name it is a
         member by (an alias's included). The order is the backend's: the specification does not
         define the order of membership. Refused where one name names two different definitions,
@@ -1280,6 +1296,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The names and the element each names, in membership order; an empty map where there are
@@ -1290,7 +1308,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_action_defs(self, scope: Scope = ...) -> ElementList[ActionDefinition]:
+    def find_action_defs(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[ActionDefinition]:
         """The actionDefs of this namespace: owned, imported (and inherited) only, or both.
 
         Args:
@@ -1298,6 +1316,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -1306,7 +1326,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_action_defs_exact(self, scope: Scope = ...) -> ElementList[ActionDefinition]:
+    def find_action_defs_exact(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[ActionDefinition]:
         """The actionDefs whose metaclass is exactly ActionDefinition, its subkinds left out.
 
         Args:
@@ -1314,6 +1334,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -1322,7 +1344,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_action_defs_semantic(self, scope: Scope = ...) -> ElementList[Type]:
+    def find_action_defs_semantic(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Type]:
         """The types that specialize Actions::Action; refused where the model's library has no
         Actions::Action.
 
@@ -1331,6 +1353,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -1340,7 +1364,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_action_def(self, name: str, scope: Scope = ...) -> ActionDefinition | None:
+    def find_action_def(self, name: str, scope: Scope = ..., libraries: Libraries = ...) -> ActionDefinition | None:
         """The actionDef with this simple (effective) name, or none.
 
         Args:
@@ -1349,6 +1373,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -1357,7 +1383,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_action_defs_by_name(self, scope: Scope = ...) -> dict[str, ActionDefinition]:
+    def find_action_defs_by_name(self, scope: Scope = ..., libraries: Libraries = ...) -> dict[str, ActionDefinition]:
         """The actionDefs of this namespace by name: each under every name and short name it is a
         member by (an alias's included). The order is the backend's: the specification does not
         define the order of membership. Refused where one name names two different actionDefs,
@@ -1368,6 +1394,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The names and the element each names, in membership order; an empty map where there are
@@ -1378,7 +1406,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_allocation_defs(self, scope: Scope = ...) -> ElementList[AllocationDefinition]:
+    def find_allocation_defs(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[AllocationDefinition]:
         """The allocationDefs of this namespace: owned, imported (and inherited) only, or both.
 
         Args:
@@ -1386,6 +1414,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -1394,7 +1424,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_allocation_defs_semantic(self, scope: Scope = ...) -> ElementList[Type]:
+    def find_allocation_defs_semantic(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Type]:
         """The types that specialize Allocations::Allocation; refused where the model's library has
         no Allocations::Allocation.
 
@@ -1403,6 +1433,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -1412,7 +1444,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_allocation_def(self, name: str, scope: Scope = ...) -> AllocationDefinition | None:
+    def find_allocation_def(self, name: str, scope: Scope = ..., libraries: Libraries = ...) -> AllocationDefinition | None:
         """The allocationDef with this simple (effective) name, or none.
 
         Args:
@@ -1421,6 +1453,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -1429,7 +1463,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_allocation_defs_by_name(self, scope: Scope = ...) -> dict[str, AllocationDefinition]:
+    def find_allocation_defs_by_name(self, scope: Scope = ..., libraries: Libraries = ...) -> dict[str, AllocationDefinition]:
         """The allocationDefs of this namespace by name: each under every name and short name it is
         a member by (an alias's included). The order is the backend's: the specification does not
         define the order of membership. Refused where one name names two different allocationDefs,
@@ -1440,6 +1474,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The names and the element each names, in membership order; an empty map where there are
@@ -1450,7 +1486,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_analysis_case_defs(self, scope: Scope = ...) -> ElementList[AnalysisCaseDefinition]:
+    def find_analysis_case_defs(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[AnalysisCaseDefinition]:
         """The analysisCaseDefs of this namespace: owned, imported (and inherited) only, or both.
 
         Args:
@@ -1458,6 +1494,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -1466,7 +1504,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_analysis_case_defs_semantic(self, scope: Scope = ...) -> ElementList[Type]:
+    def find_analysis_case_defs_semantic(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Type]:
         """The types that specialize AnalysisCases::AnalysisCase; refused where the model's library
         has no AnalysisCases::AnalysisCase.
 
@@ -1475,6 +1513,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -1484,7 +1524,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_analysis_case_def(self, name: str, scope: Scope = ...) -> AnalysisCaseDefinition | None:
+    def find_analysis_case_def(self, name: str, scope: Scope = ..., libraries: Libraries = ...) -> AnalysisCaseDefinition | None:
         """The analysisCaseDef with this simple (effective) name, or none.
 
         Args:
@@ -1493,6 +1533,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -1501,7 +1543,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_analysis_case_defs_by_name(self, scope: Scope = ...) -> dict[str, AnalysisCaseDefinition]:
+    def find_analysis_case_defs_by_name(self, scope: Scope = ..., libraries: Libraries = ...) -> dict[str, AnalysisCaseDefinition]:
         """The analysisCaseDefs of this namespace by name: each under every name and short name it
         is a member by (an alias's included). The order is the backend's: the specification does not
         define the order of membership. Refused where one name names two different analysisCaseDefs,
@@ -1512,6 +1554,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The names and the element each names, in membership order; an empty map where there are
@@ -1522,7 +1566,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_attribute_defs(self, scope: Scope = ...) -> ElementList[AttributeDefinition]:
+    def find_attribute_defs(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[AttributeDefinition]:
         """The attributeDefs of this namespace: owned, imported (and inherited) only, or both.
 
         Args:
@@ -1530,6 +1574,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -1538,7 +1584,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_attribute_defs_exact(self, scope: Scope = ...) -> ElementList[AttributeDefinition]:
+    def find_attribute_defs_exact(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[AttributeDefinition]:
         """The attributeDefs whose metaclass is exactly AttributeDefinition, its subkinds left out.
 
         Args:
@@ -1546,6 +1592,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -1554,7 +1602,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_attribute_defs_semantic(self, scope: Scope = ...) -> ElementList[Type]:
+    def find_attribute_defs_semantic(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Type]:
         """The types that specialize Base::DataValue; refused where the model's library has no
         Base::DataValue.
 
@@ -1563,6 +1611,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -1572,7 +1622,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_attribute_def(self, name: str, scope: Scope = ...) -> AttributeDefinition | None:
+    def find_attribute_def(self, name: str, scope: Scope = ..., libraries: Libraries = ...) -> AttributeDefinition | None:
         """The attributeDef with this simple (effective) name, or none.
 
         Args:
@@ -1581,6 +1631,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -1589,7 +1641,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_attribute_defs_by_name(self, scope: Scope = ...) -> dict[str, AttributeDefinition]:
+    def find_attribute_defs_by_name(self, scope: Scope = ..., libraries: Libraries = ...) -> dict[str, AttributeDefinition]:
         """The attributeDefs of this namespace by name: each under every name and short name it is a
         member by (an alias's included). The order is the backend's: the specification does not
         define the order of membership. Refused where one name names two different attributeDefs,
@@ -1600,6 +1652,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The names and the element each names, in membership order; an empty map where there are
@@ -1610,7 +1664,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_calculation_defs(self, scope: Scope = ...) -> ElementList[CalculationDefinition]:
+    def find_calculation_defs(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[CalculationDefinition]:
         """The calculationDefs of this namespace: owned, imported (and inherited) only, or both.
 
         Args:
@@ -1618,6 +1672,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -1626,7 +1682,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_calculation_defs_exact(self, scope: Scope = ...) -> ElementList[CalculationDefinition]:
+    def find_calculation_defs_exact(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[CalculationDefinition]:
         """The calculationDefs whose metaclass is exactly CalculationDefinition, its subkinds left
         out.
 
@@ -1635,6 +1691,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -1643,7 +1701,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_calculation_defs_semantic(self, scope: Scope = ...) -> ElementList[Type]:
+    def find_calculation_defs_semantic(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Type]:
         """The types that specialize Calculations::Calculation; refused where the model's library
         has no Calculations::Calculation.
 
@@ -1652,6 +1710,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -1661,7 +1721,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_calculation_def(self, name: str, scope: Scope = ...) -> CalculationDefinition | None:
+    def find_calculation_def(self, name: str, scope: Scope = ..., libraries: Libraries = ...) -> CalculationDefinition | None:
         """The calculationDef with this simple (effective) name, or none.
 
         Args:
@@ -1670,6 +1730,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -1678,7 +1740,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_calculation_defs_by_name(self, scope: Scope = ...) -> dict[str, CalculationDefinition]:
+    def find_calculation_defs_by_name(self, scope: Scope = ..., libraries: Libraries = ...) -> dict[str, CalculationDefinition]:
         """The calculationDefs of this namespace by name: each under every name and short name it is
         a member by (an alias's included). The order is the backend's: the specification does not
         define the order of membership. Refused where one name names two different calculationDefs,
@@ -1689,6 +1751,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The names and the element each names, in membership order; an empty map where there are
@@ -1699,7 +1763,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_case_defs(self, scope: Scope = ...) -> ElementList[CaseDefinition]:
+    def find_case_defs(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[CaseDefinition]:
         """The caseDefs of this namespace: owned, imported (and inherited) only, or both.
 
         Args:
@@ -1707,6 +1771,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -1715,7 +1781,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_case_defs_exact(self, scope: Scope = ...) -> ElementList[CaseDefinition]:
+    def find_case_defs_exact(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[CaseDefinition]:
         """The caseDefs whose metaclass is exactly CaseDefinition, its subkinds left out.
 
         Args:
@@ -1723,6 +1789,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -1731,7 +1799,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_case_defs_semantic(self, scope: Scope = ...) -> ElementList[Type]:
+    def find_case_defs_semantic(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Type]:
         """The types that specialize Cases::Case; refused where the model's library has no
         Cases::Case.
 
@@ -1740,6 +1808,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -1749,7 +1819,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_case_def(self, name: str, scope: Scope = ...) -> CaseDefinition | None:
+    def find_case_def(self, name: str, scope: Scope = ..., libraries: Libraries = ...) -> CaseDefinition | None:
         """The caseDef with this simple (effective) name, or none.
 
         Args:
@@ -1758,6 +1828,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -1766,7 +1838,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_case_defs_by_name(self, scope: Scope = ...) -> dict[str, CaseDefinition]:
+    def find_case_defs_by_name(self, scope: Scope = ..., libraries: Libraries = ...) -> dict[str, CaseDefinition]:
         """The caseDefs of this namespace by name: each under every name and short name it is a
         member by (an alias's included). The order is the backend's: the specification does not
         define the order of membership. Refused where one name names two different caseDefs, naming
@@ -1777,6 +1849,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The names and the element each names, in membership order; an empty map where there are
@@ -1787,7 +1861,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_concern_defs(self, scope: Scope = ...) -> ElementList[ConcernDefinition]:
+    def find_concern_defs(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[ConcernDefinition]:
         """The concernDefs of this namespace: owned, imported (and inherited) only, or both.
 
         Args:
@@ -1795,6 +1869,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -1803,7 +1879,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_concern_defs_semantic(self, scope: Scope = ...) -> ElementList[Type]:
+    def find_concern_defs_semantic(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Type]:
         """The types that specialize Requirements::ConcernCheck; refused where the model's library
         has no Requirements::ConcernCheck.
 
@@ -1812,6 +1888,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -1821,7 +1899,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_concern_def(self, name: str, scope: Scope = ...) -> ConcernDefinition | None:
+    def find_concern_def(self, name: str, scope: Scope = ..., libraries: Libraries = ...) -> ConcernDefinition | None:
         """The concernDef with this simple (effective) name, or none.
 
         Args:
@@ -1830,6 +1908,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -1838,7 +1918,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_concern_defs_by_name(self, scope: Scope = ...) -> dict[str, ConcernDefinition]:
+    def find_concern_defs_by_name(self, scope: Scope = ..., libraries: Libraries = ...) -> dict[str, ConcernDefinition]:
         """The concernDefs of this namespace by name: each under every name and short name it is a
         member by (an alias's included). The order is the backend's: the specification does not
         define the order of membership. Refused where one name names two different concernDefs,
@@ -1849,6 +1929,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The names and the element each names, in membership order; an empty map where there are
@@ -1859,7 +1941,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_connection_defs(self, scope: Scope = ...) -> ElementList[ConnectionDefinition]:
+    def find_connection_defs(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[ConnectionDefinition]:
         """The connectionDefs of this namespace: owned, imported (and inherited) only, or both.
 
         Args:
@@ -1867,6 +1949,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -1875,7 +1959,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_connection_defs_exact(self, scope: Scope = ...) -> ElementList[ConnectionDefinition]:
+    def find_connection_defs_exact(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[ConnectionDefinition]:
         """The connectionDefs whose metaclass is exactly ConnectionDefinition, its subkinds left
         out.
 
@@ -1884,6 +1968,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -1892,7 +1978,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_connection_defs_semantic(self, scope: Scope = ...) -> ElementList[Type]:
+    def find_connection_defs_semantic(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Type]:
         """The types that specialize Connections::Connection; refused where the model's library has
         no Connections::Connection.
 
@@ -1901,6 +1987,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -1910,7 +1998,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_connection_def(self, name: str, scope: Scope = ...) -> ConnectionDefinition | None:
+    def find_connection_def(self, name: str, scope: Scope = ..., libraries: Libraries = ...) -> ConnectionDefinition | None:
         """The connectionDef with this simple (effective) name, or none.
 
         Args:
@@ -1919,6 +2007,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -1927,7 +2017,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_connection_defs_by_name(self, scope: Scope = ...) -> dict[str, ConnectionDefinition]:
+    def find_connection_defs_by_name(self, scope: Scope = ..., libraries: Libraries = ...) -> dict[str, ConnectionDefinition]:
         """The connectionDefs of this namespace by name: each under every name and short name it is
         a member by (an alias's included). The order is the backend's: the specification does not
         define the order of membership. Refused where one name names two different connectionDefs,
@@ -1938,6 +2028,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The names and the element each names, in membership order; an empty map where there are
@@ -1948,7 +2040,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_constraint_defs(self, scope: Scope = ...) -> ElementList[ConstraintDefinition]:
+    def find_constraint_defs(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[ConstraintDefinition]:
         """The constraintDefs of this namespace: owned, imported (and inherited) only, or both.
 
         Args:
@@ -1956,6 +2048,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -1964,7 +2058,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_constraint_defs_exact(self, scope: Scope = ...) -> ElementList[ConstraintDefinition]:
+    def find_constraint_defs_exact(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[ConstraintDefinition]:
         """The constraintDefs whose metaclass is exactly ConstraintDefinition, its subkinds left
         out.
 
@@ -1973,6 +2067,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -1981,7 +2077,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_constraint_defs_semantic(self, scope: Scope = ...) -> ElementList[Type]:
+    def find_constraint_defs_semantic(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Type]:
         """The types that specialize Constraints::ConstraintCheck; refused where the model's library
         has no Constraints::ConstraintCheck.
 
@@ -1990,6 +2086,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -1999,7 +2097,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_constraint_def(self, name: str, scope: Scope = ...) -> ConstraintDefinition | None:
+    def find_constraint_def(self, name: str, scope: Scope = ..., libraries: Libraries = ...) -> ConstraintDefinition | None:
         """The constraintDef with this simple (effective) name, or none.
 
         Args:
@@ -2008,6 +2106,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -2016,7 +2116,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_constraint_defs_by_name(self, scope: Scope = ...) -> dict[str, ConstraintDefinition]:
+    def find_constraint_defs_by_name(self, scope: Scope = ..., libraries: Libraries = ...) -> dict[str, ConstraintDefinition]:
         """The constraintDefs of this namespace by name: each under every name and short name it is
         a member by (an alias's included). The order is the backend's: the specification does not
         define the order of membership. Refused where one name names two different constraintDefs,
@@ -2027,6 +2127,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The names and the element each names, in membership order; an empty map where there are
@@ -2037,7 +2139,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_enumeration_defs(self, scope: Scope = ...) -> ElementList[EnumerationDefinition]:
+    def find_enumeration_defs(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[EnumerationDefinition]:
         """The enumerationDefs of this namespace: owned, imported (and inherited) only, or both.
 
         Args:
@@ -2045,6 +2147,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -2053,7 +2157,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_enumeration_def(self, name: str, scope: Scope = ...) -> EnumerationDefinition | None:
+    def find_enumeration_def(self, name: str, scope: Scope = ..., libraries: Libraries = ...) -> EnumerationDefinition | None:
         """The enumerationDef with this simple (effective) name, or none.
 
         Args:
@@ -2062,6 +2166,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -2070,7 +2176,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_enumeration_defs_by_name(self, scope: Scope = ...) -> dict[str, EnumerationDefinition]:
+    def find_enumeration_defs_by_name(self, scope: Scope = ..., libraries: Libraries = ...) -> dict[str, EnumerationDefinition]:
         """The enumerationDefs of this namespace by name: each under every name and short name it is
         a member by (an alias's included). The order is the backend's: the specification does not
         define the order of membership. Refused where one name names two different enumerationDefs,
@@ -2081,6 +2187,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The names and the element each names, in membership order; an empty map where there are
@@ -2091,7 +2199,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_flow_defs(self, scope: Scope = ...) -> ElementList[FlowDefinition]:
+    def find_flow_defs(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[FlowDefinition]:
         """The flowDefs of this namespace: owned, imported (and inherited) only, or both.
 
         Args:
@@ -2099,6 +2207,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -2107,7 +2217,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_flow_defs_semantic(self, scope: Scope = ...) -> ElementList[Type]:
+    def find_flow_defs_semantic(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Type]:
         """The types that specialize Flows::MessageAction; refused where the model's library has no
         Flows::MessageAction.
 
@@ -2116,6 +2226,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -2125,7 +2237,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_flow_def(self, name: str, scope: Scope = ...) -> FlowDefinition | None:
+    def find_flow_def(self, name: str, scope: Scope = ..., libraries: Libraries = ...) -> FlowDefinition | None:
         """The flowDef with this simple (effective) name, or none.
 
         Args:
@@ -2134,6 +2246,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -2142,7 +2256,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_flow_defs_by_name(self, scope: Scope = ...) -> dict[str, FlowDefinition]:
+    def find_flow_defs_by_name(self, scope: Scope = ..., libraries: Libraries = ...) -> dict[str, FlowDefinition]:
         """The flowDefs of this namespace by name: each under every name and short name it is a
         member by (an alias's included). The order is the backend's: the specification does not
         define the order of membership. Refused where one name names two different flowDefs, naming
@@ -2153,6 +2267,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The names and the element each names, in membership order; an empty map where there are
@@ -2163,7 +2279,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_interface_defs(self, scope: Scope = ...) -> ElementList[InterfaceDefinition]:
+    def find_interface_defs(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[InterfaceDefinition]:
         """The interfaceDefs of this namespace: owned, imported (and inherited) only, or both.
 
         Args:
@@ -2171,6 +2287,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -2179,7 +2297,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_interface_defs_semantic(self, scope: Scope = ...) -> ElementList[Type]:
+    def find_interface_defs_semantic(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Type]:
         """The types that specialize Interfaces::Interface; refused where the model's library has no
         Interfaces::Interface.
 
@@ -2188,6 +2306,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -2197,7 +2317,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_interface_def(self, name: str, scope: Scope = ...) -> InterfaceDefinition | None:
+    def find_interface_def(self, name: str, scope: Scope = ..., libraries: Libraries = ...) -> InterfaceDefinition | None:
         """The interfaceDef with this simple (effective) name, or none.
 
         Args:
@@ -2206,6 +2326,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -2214,7 +2336,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_interface_defs_by_name(self, scope: Scope = ...) -> dict[str, InterfaceDefinition]:
+    def find_interface_defs_by_name(self, scope: Scope = ..., libraries: Libraries = ...) -> dict[str, InterfaceDefinition]:
         """The interfaceDefs of this namespace by name: each under every name and short name it is a
         member by (an alias's included). The order is the backend's: the specification does not
         define the order of membership. Refused where one name names two different interfaceDefs,
@@ -2225,6 +2347,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The names and the element each names, in membership order; an empty map where there are
@@ -2235,7 +2359,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_item_defs(self, scope: Scope = ...) -> ElementList[ItemDefinition]:
+    def find_item_defs(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[ItemDefinition]:
         """The itemDefs of this namespace: owned, imported (and inherited) only, or both.
 
         Args:
@@ -2243,6 +2367,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -2251,7 +2377,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_item_defs_exact(self, scope: Scope = ...) -> ElementList[ItemDefinition]:
+    def find_item_defs_exact(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[ItemDefinition]:
         """The itemDefs whose metaclass is exactly ItemDefinition, its subkinds left out.
 
         Args:
@@ -2259,6 +2385,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -2267,7 +2395,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_item_defs_semantic(self, scope: Scope = ...) -> ElementList[Type]:
+    def find_item_defs_semantic(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Type]:
         """The types that specialize Items::Item; refused where the model's library has no
         Items::Item.
 
@@ -2276,6 +2404,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -2285,7 +2415,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_item_def(self, name: str, scope: Scope = ...) -> ItemDefinition | None:
+    def find_item_def(self, name: str, scope: Scope = ..., libraries: Libraries = ...) -> ItemDefinition | None:
         """The itemDef with this simple (effective) name, or none.
 
         Args:
@@ -2294,6 +2424,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -2302,7 +2434,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_item_defs_by_name(self, scope: Scope = ...) -> dict[str, ItemDefinition]:
+    def find_item_defs_by_name(self, scope: Scope = ..., libraries: Libraries = ...) -> dict[str, ItemDefinition]:
         """The itemDefs of this namespace by name: each under every name and short name it is a
         member by (an alias's included). The order is the backend's: the specification does not
         define the order of membership. Refused where one name names two different itemDefs, naming
@@ -2313,6 +2445,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The names and the element each names, in membership order; an empty map where there are
@@ -2323,7 +2457,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_metadata_defs(self, scope: Scope = ...) -> ElementList[MetadataDefinition]:
+    def find_metadata_defs(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[MetadataDefinition]:
         """The metadataDefs of this namespace: owned, imported (and inherited) only, or both.
 
         Args:
@@ -2331,6 +2465,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -2339,7 +2475,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_metadata_def(self, name: str, scope: Scope = ...) -> MetadataDefinition | None:
+    def find_metadata_def(self, name: str, scope: Scope = ..., libraries: Libraries = ...) -> MetadataDefinition | None:
         """The metadataDef with this simple (effective) name, or none.
 
         Args:
@@ -2348,6 +2484,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -2356,7 +2494,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_metadata_defs_by_name(self, scope: Scope = ...) -> dict[str, MetadataDefinition]:
+    def find_metadata_defs_by_name(self, scope: Scope = ..., libraries: Libraries = ...) -> dict[str, MetadataDefinition]:
         """The metadataDefs of this namespace by name: each under every name and short name it is a
         member by (an alias's included). The order is the backend's: the specification does not
         define the order of membership. Refused where one name names two different metadataDefs,
@@ -2367,6 +2505,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The names and the element each names, in membership order; an empty map where there are
@@ -2377,7 +2517,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_occurrence_defs(self, scope: Scope = ...) -> ElementList[OccurrenceDefinition]:
+    def find_occurrence_defs(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[OccurrenceDefinition]:
         """The occurrenceDefs of this namespace: owned, imported (and inherited) only, or both.
 
         Args:
@@ -2385,6 +2525,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -2393,7 +2535,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_occurrence_defs_exact(self, scope: Scope = ...) -> ElementList[OccurrenceDefinition]:
+    def find_occurrence_defs_exact(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[OccurrenceDefinition]:
         """The occurrenceDefs whose metaclass is exactly OccurrenceDefinition, its subkinds left
         out.
 
@@ -2402,6 +2544,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -2410,7 +2554,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_occurrence_defs_semantic(self, scope: Scope = ...) -> ElementList[Type]:
+    def find_occurrence_defs_semantic(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Type]:
         """The types that specialize Occurrences::Occurrence; refused where the model's library has
         no Occurrences::Occurrence.
 
@@ -2419,6 +2563,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -2428,7 +2574,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_occurrence_def(self, name: str, scope: Scope = ...) -> OccurrenceDefinition | None:
+    def find_occurrence_def(self, name: str, scope: Scope = ..., libraries: Libraries = ...) -> OccurrenceDefinition | None:
         """The occurrenceDef with this simple (effective) name, or none.
 
         Args:
@@ -2437,6 +2583,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -2445,7 +2593,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_occurrence_defs_by_name(self, scope: Scope = ...) -> dict[str, OccurrenceDefinition]:
+    def find_occurrence_defs_by_name(self, scope: Scope = ..., libraries: Libraries = ...) -> dict[str, OccurrenceDefinition]:
         """The occurrenceDefs of this namespace by name: each under every name and short name it is
         a member by (an alias's included). The order is the backend's: the specification does not
         define the order of membership. Refused where one name names two different occurrenceDefs,
@@ -2456,6 +2604,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The names and the element each names, in membership order; an empty map where there are
@@ -2466,7 +2616,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_part_defs(self, scope: Scope = ...) -> ElementList[PartDefinition]:
+    def find_part_defs(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[PartDefinition]:
         """The partDefs of this namespace: owned, imported (and inherited) only, or both.
 
         Args:
@@ -2474,6 +2624,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -2482,7 +2634,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_part_defs_exact(self, scope: Scope = ...) -> ElementList[PartDefinition]:
+    def find_part_defs_exact(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[PartDefinition]:
         """The partDefs whose metaclass is exactly PartDefinition, its subkinds left out.
 
         Args:
@@ -2490,6 +2642,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -2498,7 +2652,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_part_defs_semantic(self, scope: Scope = ...) -> ElementList[Type]:
+    def find_part_defs_semantic(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Type]:
         """The types that specialize Parts::Part; refused where the model's library has no
         Parts::Part.
 
@@ -2507,6 +2661,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -2516,7 +2672,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_part_def(self, name: str, scope: Scope = ...) -> PartDefinition | None:
+    def find_part_def(self, name: str, scope: Scope = ..., libraries: Libraries = ...) -> PartDefinition | None:
         """The partDef with this simple (effective) name, or none.
 
         Args:
@@ -2525,6 +2681,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -2533,7 +2691,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_part_defs_by_name(self, scope: Scope = ...) -> dict[str, PartDefinition]:
+    def find_part_defs_by_name(self, scope: Scope = ..., libraries: Libraries = ...) -> dict[str, PartDefinition]:
         """The partDefs of this namespace by name: each under every name and short name it is a
         member by (an alias's included). The order is the backend's: the specification does not
         define the order of membership. Refused where one name names two different partDefs, naming
@@ -2544,6 +2702,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The names and the element each names, in membership order; an empty map where there are
@@ -2554,7 +2714,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_port_defs(self, scope: Scope = ...) -> ElementList[PortDefinition]:
+    def find_port_defs(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[PortDefinition]:
         """The portDefs of this namespace: owned, imported (and inherited) only, or both.
 
         Args:
@@ -2562,6 +2722,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -2570,7 +2732,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_port_defs_exact(self, scope: Scope = ...) -> ElementList[PortDefinition]:
+    def find_port_defs_exact(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[PortDefinition]:
         """The portDefs whose metaclass is exactly PortDefinition, its subkinds left out.
 
         Args:
@@ -2578,6 +2740,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -2586,7 +2750,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_port_defs_semantic(self, scope: Scope = ...) -> ElementList[Type]:
+    def find_port_defs_semantic(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Type]:
         """The types that specialize Ports::Port; refused where the model's library has no
         Ports::Port.
 
@@ -2595,6 +2759,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -2604,7 +2770,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_port_def(self, name: str, scope: Scope = ...) -> PortDefinition | None:
+    def find_port_def(self, name: str, scope: Scope = ..., libraries: Libraries = ...) -> PortDefinition | None:
         """The portDef with this simple (effective) name, or none.
 
         Args:
@@ -2613,6 +2779,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -2621,7 +2789,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_port_defs_by_name(self, scope: Scope = ...) -> dict[str, PortDefinition]:
+    def find_port_defs_by_name(self, scope: Scope = ..., libraries: Libraries = ...) -> dict[str, PortDefinition]:
         """The portDefs of this namespace by name: each under every name and short name it is a
         member by (an alias's included). The order is the backend's: the specification does not
         define the order of membership. Refused where one name names two different portDefs, naming
@@ -2632,6 +2800,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The names and the element each names, in membership order; an empty map where there are
@@ -2642,7 +2812,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_rendering_defs(self, scope: Scope = ...) -> ElementList[RenderingDefinition]:
+    def find_rendering_defs(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[RenderingDefinition]:
         """The renderingDefs of this namespace: owned, imported (and inherited) only, or both.
 
         Args:
@@ -2650,6 +2820,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -2658,7 +2830,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_rendering_defs_semantic(self, scope: Scope = ...) -> ElementList[Type]:
+    def find_rendering_defs_semantic(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Type]:
         """The types that specialize Views::Rendering; refused where the model's library has no
         Views::Rendering.
 
@@ -2667,6 +2839,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -2676,7 +2850,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_rendering_def(self, name: str, scope: Scope = ...) -> RenderingDefinition | None:
+    def find_rendering_def(self, name: str, scope: Scope = ..., libraries: Libraries = ...) -> RenderingDefinition | None:
         """The renderingDef with this simple (effective) name, or none.
 
         Args:
@@ -2685,6 +2859,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -2693,7 +2869,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_rendering_defs_by_name(self, scope: Scope = ...) -> dict[str, RenderingDefinition]:
+    def find_rendering_defs_by_name(self, scope: Scope = ..., libraries: Libraries = ...) -> dict[str, RenderingDefinition]:
         """The renderingDefs of this namespace by name: each under every name and short name it is a
         member by (an alias's included). The order is the backend's: the specification does not
         define the order of membership. Refused where one name names two different renderingDefs,
@@ -2704,6 +2880,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The names and the element each names, in membership order; an empty map where there are
@@ -2714,7 +2892,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_requirement_defs(self, scope: Scope = ...) -> ElementList[RequirementDefinition]:
+    def find_requirement_defs(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[RequirementDefinition]:
         """The requirementDefs of this namespace: owned, imported (and inherited) only, or both.
 
         Args:
@@ -2722,6 +2900,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -2730,7 +2910,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_requirement_defs_exact(self, scope: Scope = ...) -> ElementList[RequirementDefinition]:
+    def find_requirement_defs_exact(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[RequirementDefinition]:
         """The requirementDefs whose metaclass is exactly RequirementDefinition, its subkinds left
         out.
 
@@ -2739,6 +2919,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -2747,7 +2929,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_requirement_defs_semantic(self, scope: Scope = ...) -> ElementList[Type]:
+    def find_requirement_defs_semantic(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Type]:
         """The types that specialize Requirements::RequirementCheck; refused where the model's
         library has no Requirements::RequirementCheck.
 
@@ -2756,6 +2938,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -2765,7 +2949,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_requirement_def(self, name: str, scope: Scope = ...) -> RequirementDefinition | None:
+    def find_requirement_def(self, name: str, scope: Scope = ..., libraries: Libraries = ...) -> RequirementDefinition | None:
         """The requirementDef with this simple (effective) name, or none.
 
         Args:
@@ -2774,6 +2958,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -2782,7 +2968,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_requirement_defs_by_name(self, scope: Scope = ...) -> dict[str, RequirementDefinition]:
+    def find_requirement_defs_by_name(self, scope: Scope = ..., libraries: Libraries = ...) -> dict[str, RequirementDefinition]:
         """The requirementDefs of this namespace by name: each under every name and short name it is
         a member by (an alias's included). The order is the backend's: the specification does not
         define the order of membership. Refused where one name names two different requirementDefs,
@@ -2793,6 +2979,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The names and the element each names, in membership order; an empty map where there are
@@ -2803,7 +2991,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_state_defs(self, scope: Scope = ...) -> ElementList[StateDefinition]:
+    def find_state_defs(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[StateDefinition]:
         """The stateDefs of this namespace: owned, imported (and inherited) only, or both.
 
         Args:
@@ -2811,6 +2999,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -2819,7 +3009,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_state_defs_semantic(self, scope: Scope = ...) -> ElementList[Type]:
+    def find_state_defs_semantic(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Type]:
         """The types that specialize States::StateAction; refused where the model's library has no
         States::StateAction.
 
@@ -2828,6 +3018,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -2837,7 +3029,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_state_def(self, name: str, scope: Scope = ...) -> StateDefinition | None:
+    def find_state_def(self, name: str, scope: Scope = ..., libraries: Libraries = ...) -> StateDefinition | None:
         """The stateDef with this simple (effective) name, or none.
 
         Args:
@@ -2846,6 +3038,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -2854,7 +3048,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_state_defs_by_name(self, scope: Scope = ...) -> dict[str, StateDefinition]:
+    def find_state_defs_by_name(self, scope: Scope = ..., libraries: Libraries = ...) -> dict[str, StateDefinition]:
         """The stateDefs of this namespace by name: each under every name and short name it is a
         member by (an alias's included). The order is the backend's: the specification does not
         define the order of membership. Refused where one name names two different stateDefs, naming
@@ -2865,6 +3059,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The names and the element each names, in membership order; an empty map where there are
@@ -2875,7 +3071,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_use_case_defs(self, scope: Scope = ...) -> ElementList[UseCaseDefinition]:
+    def find_use_case_defs(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[UseCaseDefinition]:
         """The useCaseDefs of this namespace: owned, imported (and inherited) only, or both.
 
         Args:
@@ -2883,6 +3079,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -2891,7 +3089,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_use_case_defs_semantic(self, scope: Scope = ...) -> ElementList[Type]:
+    def find_use_case_defs_semantic(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Type]:
         """The types that specialize UseCases::UseCase; refused where the model's library has no
         UseCases::UseCase.
 
@@ -2900,6 +3098,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -2909,7 +3109,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_use_case_def(self, name: str, scope: Scope = ...) -> UseCaseDefinition | None:
+    def find_use_case_def(self, name: str, scope: Scope = ..., libraries: Libraries = ...) -> UseCaseDefinition | None:
         """The useCaseDef with this simple (effective) name, or none.
 
         Args:
@@ -2918,6 +3118,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -2926,7 +3128,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_use_case_defs_by_name(self, scope: Scope = ...) -> dict[str, UseCaseDefinition]:
+    def find_use_case_defs_by_name(self, scope: Scope = ..., libraries: Libraries = ...) -> dict[str, UseCaseDefinition]:
         """The useCaseDefs of this namespace by name: each under every name and short name it is a
         member by (an alias's included). The order is the backend's: the specification does not
         define the order of membership. Refused where one name names two different useCaseDefs,
@@ -2937,6 +3139,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The names and the element each names, in membership order; an empty map where there are
@@ -2947,7 +3151,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_verification_case_defs(self, scope: Scope = ...) -> ElementList[VerificationCaseDefinition]:
+    def find_verification_case_defs(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[VerificationCaseDefinition]:
         """The verificationCaseDefs of this namespace: owned, imported (and inherited) only, or
         both.
 
@@ -2956,6 +3160,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -2964,7 +3170,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_verification_case_defs_semantic(self, scope: Scope = ...) -> ElementList[Type]:
+    def find_verification_case_defs_semantic(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Type]:
         """The types that specialize VerificationCases::VerificationCase; refused where the model's
         library has no VerificationCases::VerificationCase.
 
@@ -2973,6 +3179,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -2982,7 +3190,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_verification_case_def(self, name: str, scope: Scope = ...) -> VerificationCaseDefinition | None:
+    def find_verification_case_def(self, name: str, scope: Scope = ..., libraries: Libraries = ...) -> VerificationCaseDefinition | None:
         """The verificationCaseDef with this simple (effective) name, or none.
 
         Args:
@@ -2991,6 +3199,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -2999,7 +3209,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_verification_case_defs_by_name(self, scope: Scope = ...) -> dict[str, VerificationCaseDefinition]:
+    def find_verification_case_defs_by_name(self, scope: Scope = ..., libraries: Libraries = ...) -> dict[str, VerificationCaseDefinition]:
         """The verificationCaseDefs of this namespace by name: each under every name and short name
         it is a member by (an alias's included). The order is the backend's: the specification does
         not define the order of membership. Refused where one name names two different
@@ -3010,6 +3220,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The names and the element each names, in membership order; an empty map where there are
@@ -3020,7 +3232,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_view_defs(self, scope: Scope = ...) -> ElementList[ViewDefinition]:
+    def find_view_defs(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[ViewDefinition]:
         """The viewDefs of this namespace: owned, imported (and inherited) only, or both.
 
         Args:
@@ -3028,6 +3240,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -3036,7 +3250,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_view_defs_semantic(self, scope: Scope = ...) -> ElementList[Type]:
+    def find_view_defs_semantic(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Type]:
         """The types that specialize Views::View; refused where the model's library has no
         Views::View.
 
@@ -3045,6 +3259,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -3054,7 +3270,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_view_def(self, name: str, scope: Scope = ...) -> ViewDefinition | None:
+    def find_view_def(self, name: str, scope: Scope = ..., libraries: Libraries = ...) -> ViewDefinition | None:
         """The viewDef with this simple (effective) name, or none.
 
         Args:
@@ -3063,6 +3279,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -3071,7 +3289,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_view_defs_by_name(self, scope: Scope = ...) -> dict[str, ViewDefinition]:
+    def find_view_defs_by_name(self, scope: Scope = ..., libraries: Libraries = ...) -> dict[str, ViewDefinition]:
         """The viewDefs of this namespace by name: each under every name and short name it is a
         member by (an alias's included). The order is the backend's: the specification does not
         define the order of membership. Refused where one name names two different viewDefs, naming
@@ -3082,6 +3300,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The names and the element each names, in membership order; an empty map where there are
@@ -3092,7 +3312,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_viewpoint_defs(self, scope: Scope = ...) -> ElementList[ViewpointDefinition]:
+    def find_viewpoint_defs(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[ViewpointDefinition]:
         """The viewpointDefs of this namespace: owned, imported (and inherited) only, or both.
 
         Args:
@@ -3100,6 +3320,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -3108,7 +3330,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_viewpoint_defs_semantic(self, scope: Scope = ...) -> ElementList[Type]:
+    def find_viewpoint_defs_semantic(self, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Type]:
         """The types that specialize Views::ViewpointCheck; refused where the model's library has no
         Views::ViewpointCheck.
 
@@ -3117,6 +3339,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -3126,7 +3350,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_viewpoint_def(self, name: str, scope: Scope = ...) -> ViewpointDefinition | None:
+    def find_viewpoint_def(self, name: str, scope: Scope = ..., libraries: Libraries = ...) -> ViewpointDefinition | None:
         """The viewpointDef with this simple (effective) name, or none.
 
         Args:
@@ -3135,6 +3359,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -3143,7 +3369,7 @@ class Namespace(Element):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_viewpoint_defs_by_name(self, scope: Scope = ...) -> dict[str, ViewpointDefinition]:
+    def find_viewpoint_defs_by_name(self, scope: Scope = ..., libraries: Libraries = ...) -> dict[str, ViewpointDefinition]:
         """The viewpointDefs of this namespace by name: each under every name and short name it is a
         member by (an alias's included). The order is the backend's: the specification does not
         define the order of membership. Refused where one name names two different viewpointDefs,
@@ -3154,6 +3380,8 @@ class Namespace(Element):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The names and the element each names, in membership order; an empty map where there are
@@ -3263,7 +3491,7 @@ class Type(Namespace):
     def specializesFromLibrary(self, libraryTypeName: str | None) -> bool | None: ...
     def isCompatibleWith(self, otherType: Type | None) -> bool | None: ...
     def multiplicities(self) -> list[Multiplicity]: ...
-    def find_features(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_features(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features of this type.
 
         Args:
@@ -3273,8 +3501,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -3283,7 +3511,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_feature(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> Feature | None:
+    def find_feature(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> Feature | None:
         """The feature with this simple (effective) name, or none: part :>> wheels is found as
         wheels.
 
@@ -3295,8 +3523,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -3305,7 +3533,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_usages(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Usage]:
+    def find_usages(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Usage]:
         """The usages of this type.
 
         Args:
@@ -3315,8 +3543,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -3325,7 +3553,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_usage(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> Usage | None:
+    def find_usage(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> Usage | None:
         """The usage with this simple (effective) name, or none: part :>> wheels is found as wheels.
 
         Args:
@@ -3336,8 +3564,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -3346,7 +3574,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_actions(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ActionUsage]:
+    def find_actions(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ActionUsage]:
         """The actions of this type.
 
         Args:
@@ -3356,8 +3584,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -3366,7 +3594,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_actions_exact(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ActionUsage]:
+    def find_actions_exact(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ActionUsage]:
         """The actions whose metaclass is exactly ActionUsage, its subkinds left out.
 
         Args:
@@ -3376,8 +3604,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -3386,7 +3614,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_actions_semantic(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_actions_semantic(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features whose type conforms to Actions::Action, as the Pilot navigation API's
         semanticActions; refused where the model's library has no Actions::Action.
 
@@ -3397,8 +3625,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -3408,7 +3636,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_action(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ActionUsage | None:
+    def find_action(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ActionUsage | None:
         """The action with this simple (effective) name, or none: part :>> wheels is found as
         wheels.
 
@@ -3420,8 +3648,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -3430,7 +3658,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_allocations(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[AllocationUsage]:
+    def find_allocations(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[AllocationUsage]:
         """The allocations of this type.
 
         Args:
@@ -3440,8 +3668,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -3450,7 +3678,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_allocations_semantic(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_allocations_semantic(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features whose type conforms to Allocations::Allocation, as the Pilot navigation
         API's semanticAllocations; refused where the model's library has no Allocations::Allocation.
 
@@ -3461,8 +3689,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -3472,7 +3700,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_allocation(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> AllocationUsage | None:
+    def find_allocation(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> AllocationUsage | None:
         """The allocation with this simple (effective) name, or none: part :>> wheels is found as
         wheels.
 
@@ -3484,8 +3712,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -3494,7 +3722,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_analysis_cases(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[AnalysisCaseUsage]:
+    def find_analysis_cases(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[AnalysisCaseUsage]:
         """The analysisCases of this type.
 
         Args:
@@ -3504,8 +3732,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -3514,7 +3742,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_analysis_cases_semantic(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_analysis_cases_semantic(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features whose type conforms to AnalysisCases::AnalysisCase, as the Pilot navigation
         API's semanticAnalysisCases; refused where the model's library has no
         AnalysisCases::AnalysisCase.
@@ -3526,8 +3754,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -3537,7 +3765,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_analysis_case(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> AnalysisCaseUsage | None:
+    def find_analysis_case(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> AnalysisCaseUsage | None:
         """The analysisCase with this simple (effective) name, or none: part :>> wheels is found as
         wheels.
 
@@ -3549,8 +3777,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -3559,7 +3787,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_attributes(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[AttributeUsage]:
+    def find_attributes(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[AttributeUsage]:
         """The attributes of this type.
 
         Args:
@@ -3569,8 +3797,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -3579,7 +3807,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_attributes_exact(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[AttributeUsage]:
+    def find_attributes_exact(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[AttributeUsage]:
         """The attributes whose metaclass is exactly AttributeUsage, its subkinds left out.
 
         Args:
@@ -3589,8 +3817,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -3599,7 +3827,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_attributes_semantic(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_attributes_semantic(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features whose type conforms to Base::DataValue, as the Pilot navigation API's
         semanticAttributes; refused where the model's library has no Base::DataValue.
 
@@ -3610,8 +3838,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -3621,7 +3849,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_attribute(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> AttributeUsage | None:
+    def find_attribute(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> AttributeUsage | None:
         """The attribute with this simple (effective) name, or none: part :>> wheels is found as
         wheels.
 
@@ -3633,8 +3861,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -3643,7 +3871,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_calculations(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[CalculationUsage]:
+    def find_calculations(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[CalculationUsage]:
         """The calculations of this type.
 
         Args:
@@ -3653,8 +3881,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -3663,7 +3891,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_calculations_exact(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[CalculationUsage]:
+    def find_calculations_exact(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[CalculationUsage]:
         """The calculations whose metaclass is exactly CalculationUsage, its subkinds left out.
 
         Args:
@@ -3673,8 +3901,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -3683,7 +3911,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_calculations_semantic(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_calculations_semantic(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features whose type conforms to Calculations::Calculation, as the Pilot navigation
         API's semanticCalculations; refused where the model's library has no
         Calculations::Calculation.
@@ -3695,8 +3923,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -3706,7 +3934,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_calculation(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> CalculationUsage | None:
+    def find_calculation(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> CalculationUsage | None:
         """The calculation with this simple (effective) name, or none: part :>> wheels is found as
         wheels.
 
@@ -3718,8 +3946,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -3728,7 +3956,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_cases(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[CaseUsage]:
+    def find_cases(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[CaseUsage]:
         """The cases of this type.
 
         Args:
@@ -3738,8 +3966,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -3748,7 +3976,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_cases_exact(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[CaseUsage]:
+    def find_cases_exact(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[CaseUsage]:
         """The cases whose metaclass is exactly CaseUsage, its subkinds left out.
 
         Args:
@@ -3758,8 +3986,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -3768,7 +3996,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_cases_semantic(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_cases_semantic(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features whose type conforms to Cases::Case, as the Pilot navigation API's
         semanticCases; refused where the model's library has no Cases::Case.
 
@@ -3779,8 +4007,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -3790,7 +4018,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_case(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> CaseUsage | None:
+    def find_case(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> CaseUsage | None:
         """The case with this simple (effective) name, or none: part :>> wheels is found as wheels.
 
         Args:
@@ -3801,8 +4029,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -3811,7 +4039,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_concerns(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ConcernUsage]:
+    def find_concerns(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ConcernUsage]:
         """The concerns of this type.
 
         Args:
@@ -3821,8 +4049,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -3831,7 +4059,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_concerns_semantic(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_concerns_semantic(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features whose type conforms to Requirements::ConcernCheck, as the Pilot navigation
         API's semanticConcerns; refused where the model's library has no Requirements::ConcernCheck.
 
@@ -3842,8 +4070,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -3853,7 +4081,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_concern(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ConcernUsage | None:
+    def find_concern(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ConcernUsage | None:
         """The concern with this simple (effective) name, or none: part :>> wheels is found as
         wheels.
 
@@ -3865,8 +4093,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -3875,7 +4103,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_connections(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ConnectorAsUsage]:
+    def find_connections(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ConnectorAsUsage]:
         """The connections of this type.
 
         Args:
@@ -3885,8 +4113,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -3895,7 +4123,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_connections_exact(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ConnectionUsage]:
+    def find_connections_exact(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ConnectionUsage]:
         """The connections whose metaclass is exactly ConnectionUsage, its subkinds left out.
 
         Args:
@@ -3905,8 +4133,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -3915,7 +4143,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_connections_semantic(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_connections_semantic(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features whose type conforms to Connections::Connection, as the Pilot navigation
         API's semanticConnections; refused where the model's library has no Connections::Connection.
 
@@ -3926,8 +4154,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -3937,7 +4165,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_connection(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ConnectorAsUsage | None:
+    def find_connection(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ConnectorAsUsage | None:
         """The connection with this simple (effective) name, or none: part :>> wheels is found as
         wheels.
 
@@ -3949,8 +4177,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -3959,7 +4187,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_constraints(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ConstraintUsage]:
+    def find_constraints(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ConstraintUsage]:
         """The constraints of this type.
 
         Args:
@@ -3969,8 +4197,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -3979,7 +4207,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_constraints_exact(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ConstraintUsage]:
+    def find_constraints_exact(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ConstraintUsage]:
         """The constraints whose metaclass is exactly ConstraintUsage, its subkinds left out.
 
         Args:
@@ -3989,8 +4217,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -3999,7 +4227,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_constraints_semantic(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_constraints_semantic(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features whose type conforms to Constraints::ConstraintCheck, as the Pilot navigation
         API's semanticConstraints; refused where the model's library has no
         Constraints::ConstraintCheck.
@@ -4011,8 +4239,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -4022,7 +4250,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_constraint(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ConstraintUsage | None:
+    def find_constraint(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ConstraintUsage | None:
         """The constraint with this simple (effective) name, or none: part :>> wheels is found as
         wheels.
 
@@ -4034,8 +4262,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -4044,7 +4272,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_enumerations(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[EnumerationUsage]:
+    def find_enumerations(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[EnumerationUsage]:
         """The enumerations of this type.
 
         Args:
@@ -4054,8 +4282,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -4064,7 +4292,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_enumeration(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> EnumerationUsage | None:
+    def find_enumeration(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> EnumerationUsage | None:
         """The enumeration with this simple (effective) name, or none: part :>> wheels is found as
         wheels.
 
@@ -4076,8 +4304,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -4086,7 +4314,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_flows(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[FlowUsage]:
+    def find_flows(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[FlowUsage]:
         """The flows of this type.
 
         Args:
@@ -4096,8 +4324,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -4106,7 +4334,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_flows_exact(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[FlowUsage]:
+    def find_flows_exact(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[FlowUsage]:
         """The flows whose metaclass is exactly FlowUsage, its subkinds left out.
 
         Args:
@@ -4116,8 +4344,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -4126,7 +4354,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_flows_semantic(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_flows_semantic(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features whose type conforms to Flows::MessageAction, as the Pilot navigation API's
         semanticFlows; refused where the model's library has no Flows::MessageAction.
 
@@ -4137,8 +4365,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -4148,7 +4376,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_flow(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> FlowUsage | None:
+    def find_flow(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> FlowUsage | None:
         """The flow with this simple (effective) name, or none: part :>> wheels is found as wheels.
 
         Args:
@@ -4159,8 +4387,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -4169,7 +4397,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_interfaces(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[InterfaceUsage]:
+    def find_interfaces(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[InterfaceUsage]:
         """The interfaces of this type.
 
         Args:
@@ -4179,8 +4407,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -4189,7 +4417,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_interfaces_semantic(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_interfaces_semantic(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features whose type conforms to Interfaces::Interface, as the Pilot navigation API's
         semanticInterfaces; refused where the model's library has no Interfaces::Interface.
 
@@ -4200,8 +4428,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -4211,7 +4439,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_interface(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> InterfaceUsage | None:
+    def find_interface(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> InterfaceUsage | None:
         """The interface with this simple (effective) name, or none: part :>> wheels is found as
         wheels.
 
@@ -4223,8 +4451,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -4233,7 +4461,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_items(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ItemUsage]:
+    def find_items(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ItemUsage]:
         """The items of this type.
 
         Args:
@@ -4243,8 +4471,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -4253,7 +4481,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_items_exact(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ItemUsage]:
+    def find_items_exact(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ItemUsage]:
         """The items whose metaclass is exactly ItemUsage, its subkinds left out.
 
         Args:
@@ -4263,8 +4491,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -4273,7 +4501,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_items_semantic(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_items_semantic(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features whose type conforms to Items::Item, as the Pilot navigation API's
         semanticItems; refused where the model's library has no Items::Item.
 
@@ -4284,8 +4512,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -4295,7 +4523,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_item(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ItemUsage | None:
+    def find_item(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ItemUsage | None:
         """The item with this simple (effective) name, or none: part :>> wheels is found as wheels.
 
         Args:
@@ -4306,8 +4534,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -4316,7 +4544,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_occurrences(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[OccurrenceUsage]:
+    def find_occurrences(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[OccurrenceUsage]:
         """The occurrences of this type.
 
         Args:
@@ -4326,8 +4554,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -4336,7 +4564,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_occurrences_exact(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[OccurrenceUsage]:
+    def find_occurrences_exact(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[OccurrenceUsage]:
         """The occurrences whose metaclass is exactly OccurrenceUsage, its subkinds left out.
 
         Args:
@@ -4346,8 +4574,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -4356,7 +4584,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_occurrences_semantic(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_occurrences_semantic(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features whose type conforms to Occurrences::Occurrence, as the Pilot navigation
         API's semanticOccurrences; refused where the model's library has no Occurrences::Occurrence.
 
@@ -4367,8 +4595,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -4378,7 +4606,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_occurrence(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> OccurrenceUsage | None:
+    def find_occurrence(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> OccurrenceUsage | None:
         """The occurrence with this simple (effective) name, or none: part :>> wheels is found as
         wheels.
 
@@ -4390,8 +4618,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -4400,7 +4628,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_parts(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[PartUsage]:
+    def find_parts(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[PartUsage]:
         """The parts of this type.
 
         Args:
@@ -4410,8 +4638,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -4420,7 +4648,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_parts_exact(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[PartUsage]:
+    def find_parts_exact(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[PartUsage]:
         """The parts whose metaclass is exactly PartUsage, its subkinds left out.
 
         Args:
@@ -4430,8 +4658,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -4440,7 +4668,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_parts_semantic(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_parts_semantic(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features whose type conforms to Parts::Part, as the Pilot navigation API's
         semanticParts; refused where the model's library has no Parts::Part.
 
@@ -4451,8 +4679,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -4462,7 +4690,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_part(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> PartUsage | None:
+    def find_part(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> PartUsage | None:
         """The part with this simple (effective) name, or none: part :>> wheels is found as wheels.
 
         Args:
@@ -4473,8 +4701,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -4483,7 +4711,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_ports(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[PortUsage]:
+    def find_ports(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[PortUsage]:
         """The ports of this type.
 
         Args:
@@ -4493,8 +4721,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -4503,7 +4731,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_ports_semantic(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_ports_semantic(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features whose type conforms to Ports::Port, as the Pilot navigation API's
         semanticPorts; refused where the model's library has no Ports::Port.
 
@@ -4514,8 +4742,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -4525,7 +4753,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_port(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> PortUsage | None:
+    def find_port(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> PortUsage | None:
         """The port with this simple (effective) name, or none: part :>> wheels is found as wheels.
 
         Args:
@@ -4536,8 +4764,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -4546,7 +4774,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_references(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ReferenceUsage]:
+    def find_references(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ReferenceUsage]:
         """The references of this type.
 
         Args:
@@ -4556,8 +4784,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -4566,7 +4794,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_reference(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ReferenceUsage | None:
+    def find_reference(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ReferenceUsage | None:
         """The reference with this simple (effective) name, or none: part :>> wheels is found as
         wheels.
 
@@ -4578,8 +4806,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -4588,7 +4816,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_renderings(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[RenderingUsage]:
+    def find_renderings(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[RenderingUsage]:
         """The renderings of this type.
 
         Args:
@@ -4598,8 +4826,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -4608,7 +4836,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_renderings_semantic(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_renderings_semantic(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features whose type conforms to Views::Rendering, as the Pilot navigation API's
         semanticRenderings; refused where the model's library has no Views::Rendering.
 
@@ -4619,8 +4847,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -4630,7 +4858,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_rendering(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> RenderingUsage | None:
+    def find_rendering(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> RenderingUsage | None:
         """The rendering with this simple (effective) name, or none: part :>> wheels is found as
         wheels.
 
@@ -4642,8 +4870,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -4652,7 +4880,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_requirements(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[RequirementUsage]:
+    def find_requirements(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[RequirementUsage]:
         """The requirements of this type.
 
         Args:
@@ -4662,8 +4890,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -4672,7 +4900,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_requirements_exact(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[RequirementUsage]:
+    def find_requirements_exact(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[RequirementUsage]:
         """The requirements whose metaclass is exactly RequirementUsage, its subkinds left out.
 
         Args:
@@ -4682,8 +4910,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -4692,7 +4920,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_requirements_semantic(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_requirements_semantic(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features whose type conforms to Requirements::RequirementCheck, as the Pilot
         navigation API's semanticRequirements; refused where the model's library has no
         Requirements::RequirementCheck.
@@ -4704,8 +4932,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -4715,7 +4943,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_requirement(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> RequirementUsage | None:
+    def find_requirement(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> RequirementUsage | None:
         """The requirement with this simple (effective) name, or none: part :>> wheels is found as
         wheels.
 
@@ -4727,8 +4955,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -4737,7 +4965,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_states(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[StateUsage]:
+    def find_states(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[StateUsage]:
         """The states of this type.
 
         Args:
@@ -4747,8 +4975,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -4757,7 +4985,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_states_exact(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[StateUsage]:
+    def find_states_exact(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[StateUsage]:
         """The states whose metaclass is exactly StateUsage, its subkinds left out.
 
         Args:
@@ -4767,8 +4995,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -4777,7 +5005,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_states_semantic(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_states_semantic(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features whose type conforms to States::StateAction, as the Pilot navigation API's
         semanticStates; refused where the model's library has no States::StateAction.
 
@@ -4788,8 +5016,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -4799,7 +5027,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_state(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> StateUsage | None:
+    def find_state(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> StateUsage | None:
         """The state with this simple (effective) name, or none: part :>> wheels is found as wheels.
 
         Args:
@@ -4810,8 +5038,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -4820,7 +5048,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_transitions(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[TransitionUsage]:
+    def find_transitions(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[TransitionUsage]:
         """The transitions of this type.
 
         Args:
@@ -4830,8 +5058,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -4840,7 +5068,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_transition(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> TransitionUsage | None:
+    def find_transition(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> TransitionUsage | None:
         """The transition with this simple (effective) name, or none: part :>> wheels is found as
         wheels.
 
@@ -4852,8 +5080,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -4862,7 +5090,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_use_cases(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[UseCaseUsage]:
+    def find_use_cases(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[UseCaseUsage]:
         """The useCases of this type.
 
         Args:
@@ -4872,8 +5100,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -4882,7 +5110,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_use_cases_exact(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[UseCaseUsage]:
+    def find_use_cases_exact(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[UseCaseUsage]:
         """The useCases whose metaclass is exactly UseCaseUsage, its subkinds left out.
 
         Args:
@@ -4892,8 +5120,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -4902,7 +5130,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_use_cases_semantic(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_use_cases_semantic(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features whose type conforms to UseCases::UseCase, as the Pilot navigation API's
         semanticUseCases; refused where the model's library has no UseCases::UseCase.
 
@@ -4913,8 +5141,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -4924,7 +5152,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_use_case(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> UseCaseUsage | None:
+    def find_use_case(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> UseCaseUsage | None:
         """The useCase with this simple (effective) name, or none: part :>> wheels is found as
         wheels.
 
@@ -4936,8 +5164,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -4946,7 +5174,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_verification_cases(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[VerificationCaseUsage]:
+    def find_verification_cases(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[VerificationCaseUsage]:
         """The verificationCases of this type.
 
         Args:
@@ -4956,8 +5184,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -4966,7 +5194,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_verification_cases_semantic(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_verification_cases_semantic(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features whose type conforms to VerificationCases::VerificationCase, as the Pilot
         navigation API's semanticVerificationCases; refused where the model's library has no
         VerificationCases::VerificationCase.
@@ -4978,8 +5206,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -4989,7 +5217,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_verification_case(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> VerificationCaseUsage | None:
+    def find_verification_case(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> VerificationCaseUsage | None:
         """The verificationCase with this simple (effective) name, or none: part :>> wheels is found
         as wheels.
 
@@ -5001,8 +5229,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -5011,7 +5239,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_views(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ViewUsage]:
+    def find_views(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ViewUsage]:
         """The views of this type.
 
         Args:
@@ -5021,8 +5249,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -5031,7 +5259,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_views_semantic(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_views_semantic(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features whose type conforms to Views::View, as the Pilot navigation API's
         semanticViews; refused where the model's library has no Views::View.
 
@@ -5042,8 +5270,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -5053,7 +5281,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_view(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ViewUsage | None:
+    def find_view(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ViewUsage | None:
         """The view with this simple (effective) name, or none: part :>> wheels is found as wheels.
 
         Args:
@@ -5064,8 +5292,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -5074,7 +5302,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_viewpoints(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ViewpointUsage]:
+    def find_viewpoints(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ViewpointUsage]:
         """The viewpoints of this type.
 
         Args:
@@ -5084,8 +5312,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -5094,7 +5322,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_viewpoints_semantic(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_viewpoints_semantic(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features whose type conforms to Views::ViewpointCheck, as the Pilot navigation API's
         semanticViewpoints; refused where the model's library has no Views::ViewpointCheck.
 
@@ -5105,8 +5333,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -5116,7 +5344,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_viewpoint(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ViewpointUsage | None:
+    def find_viewpoint(self, name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ViewpointUsage | None:
         """The viewpoint with this simple (effective) name, or none: part :>> wheels is found as
         wheels.
 
@@ -5128,8 +5356,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The element, or None where there is none.
@@ -5250,10 +5478,10 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_inputs(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_inputs(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features directed in or inout relative to this type, directionOf taking conjugation
         into account (a conjugated port's out items are its inputs), scoped like the kind lists.
-        With scope all and library true, the specification's input.
+        With scope all and libraries all, the specification's input.
 
         Args:
             scope: Which members a list reads: the type's own, those it inherits, or both. A list of
@@ -5262,8 +5490,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -5272,10 +5500,10 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_outputs(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_outputs(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features directed out or inout relative to this type, directionOf taking conjugation
         into account (a conjugated port's in items are its outputs), scoped like the kind lists.
-        With scope all and library true, the specification's output.
+        With scope all and libraries all, the specification's output.
 
         Args:
             scope: Which members a list reads: the type's own, those it inherits, or both. A list of
@@ -5284,8 +5512,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -5294,7 +5522,7 @@ class Type(Namespace):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_subsetting_features_of(self, feature: Feature, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_subsetting_features_of(self, feature: Feature, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features of this type that are, or specialize, feature (the wheels among a vehicle's
         parts), scoped.
 
@@ -5306,8 +5534,8 @@ class Type(Namespace):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -5317,7 +5545,7 @@ class Type(Namespace):
                 the message names it.
         """
 
-class Feature(Type):
+class Feature(Type, FeatureEdits):
     aliasIds: list[str]
     chainingFeature: list[Feature]
     crossFeature: Feature | None
@@ -5854,9 +6082,9 @@ class Step(Feature):
     textualRepresentation: list[TextualRepresentation]
     type: list[Type]
     unioningType: list[Type]
-    def find_parameters(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_parameters(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The directed features, scoped like the kind lists: those whose direction relative to this
-        behaviour or step, directionOf, is not null. With scope all and library true, the
+        behaviour or step, directionOf, is not null. With scope all and libraries all, the
         specification's parameter.
 
         Args:
@@ -5866,8 +6094,8 @@ class Step(Feature):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -6709,9 +6937,9 @@ class Behavior(Class):
     step: list[Step]
     textualRepresentation: list[TextualRepresentation]
     unioningType: list[Type]
-    def find_parameters(self, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_parameters(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The directed features, scoped like the kind lists: those whose direction relative to this
-        behaviour or step, directionOf, is not null. With scope all and library true, the
+        behaviour or step, directionOf, is not null. With scope all and libraries all, the
         specification's parameter.
 
         Args:
@@ -6721,8 +6949,8 @@ class Behavior(Class):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order; an empty list where there are none.
@@ -6819,7 +7047,7 @@ class ActionDefinition(Behavior, OccurrenceDefinition):
     variant: list[Usage]
     variantMembership: list[VariantMembership]
 
-class Relationship(Element):
+class Relationship(Element, RelationshipEdits):
     aliasIds: list[str]
     declaredName: str | None
     declaredShortName: str | None
@@ -8527,6 +8755,52 @@ class CaseDefinition(CalculationDefinition):
     usage: list[Usage]
     variant: list[Usage]
     variantMembership: list[VariantMembership]
+    def find_subject(self) -> Usage | None:
+        """The subject of a case or requirement, owned or inherited: its own where it declares one
+        (which redefines the one it inherits), else the one it inherits, from the library at the
+        latest (a requirement's `RequirementCheck::subj`). The specification's subjectParameter.
+
+        Returns:
+            The element, or None where there is none.
+
+        Raises:
+            NotAnswered: Where the backend cannot answer a property or operation this member reads;
+                the message names it.
+        """
+    def find_actors(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[PartUsage]:
+        """The actors of a case or requirement, scoped like the kind lists. With scope all and
+        libraries all, the specification's actorParameter (the library declares no actors: its
+        `actors` are not actor parameters).
+
+        Args:
+            scope: Which members a list reads: the type's own, those it inherits, or both. A list of
+                features gives its own first; a list of members or definitions, outside the owned
+                scope, is in the backend's order. For a namespace's members, inherited includes
+                imported. Default: Scope.OWNED.
+            visibility: Which visibilities a list keeps: every one, public and protected, or public
+                only. Default: VisibilityFilter.ANY.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
+
+        Returns:
+            The elements, in order; an empty list where there are none.
+
+        Raises:
+            NotAnswered: Where the backend cannot answer a property or operation this member reads;
+                the message names it.
+        """
+    def find_objective(self) -> RequirementUsage | None:
+        """The objective of a case, owned or inherited: its own where it declares one (which
+        redefines the one it inherits), else the one it inherits, from the library at the latest
+        (`Cases::Case::obj`). The specification's objectiveRequirement.
+
+        Returns:
+            The element, or None where there is none.
+
+        Raises:
+            NotAnswered: Where the backend cannot answer a property or operation this member reads;
+                the message names it.
+        """
 
 class AnalysisCaseDefinition(CaseDefinition):
     action: list[ActionUsage]
@@ -8728,7 +9002,8 @@ class Expression(Step):
         """
     def find_literal(self) -> int | float | bool | str:
         """A literal's value, a sign folded. Refused for anything else: a value with a unit (1500
-        [kg]; findUnit gives the unit), an expression (2 * x), a reference (= other).
+        [kg]; findQuantity gives the number with its unit), an expression (2 * x), a reference (=
+        other).
 
         Returns:
             The value: an int, float, bool or str (math.inf for *, unbounded).
@@ -8738,13 +9013,28 @@ class Expression(Step):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it.
         """
-    def find_unit(self) -> Element | None:
-        """The unit a number literal is written in (1500 [kg], -5 [kg]: the element the reference
-        names, SI::kilogram); none for a literal without a unit; refused for anything else, whose
-        unit needs evaluation (3 [m/s], 2 * x). On a feature: findValue().findUnit().
+    def find_unit(self) -> Expression | None:
+        """The unit a value is written in, as written: the expression in the brackets (1500 [kg], -5
+        [kg]: the reference to the unit, whose referent is SI::kilogram; 3 [m/s]: the expression
+        m/s). None for a literal without a unit; refused for anything else, which has no unit
+        written (2 * x). On a feature: findValue().findUnit().
 
         Returns:
             The element, or None where there is none.
+
+        Raises:
+            Refused: Where the definition gives no answer for this element, as described above.
+            NotAnswered: Where the backend cannot answer a property or operation this member reads;
+                the message names it.
+        """
+    def find_quantity(self) -> Quantity:
+        """A number with the unit it is written in (1500 [kg], -5 [kg], 3 [m/s]): the number, a sign
+        folded, and the unit as findUnit gives it; a number without a unit (4, 0.5) has none.
+        Refused for anything else: a value that is not a number literal (2 * x, count [kg], a
+        reference, a string).
+
+        Returns:
+            A Quantity: the number, and the unit expression, None where the number has none.
 
         Raises:
             Refused: Where the definition gives no answer for this element, as described above.
@@ -9013,6 +9303,52 @@ class CaseUsage(CalculationUsage):
     usage: list[Usage]
     variant: list[Usage]
     variantMembership: list[VariantMembership]
+    def find_subject(self) -> Usage | None:
+        """The subject of a case or requirement, owned or inherited: its own where it declares one
+        (which redefines the one it inherits), else the one it inherits, from the library at the
+        latest (a requirement's `RequirementCheck::subj`). The specification's subjectParameter.
+
+        Returns:
+            The element, or None where there is none.
+
+        Raises:
+            NotAnswered: Where the backend cannot answer a property or operation this member reads;
+                the message names it.
+        """
+    def find_actors(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[PartUsage]:
+        """The actors of a case or requirement, scoped like the kind lists. With scope all and
+        libraries all, the specification's actorParameter (the library declares no actors: its
+        `actors` are not actor parameters).
+
+        Args:
+            scope: Which members a list reads: the type's own, those it inherits, or both. A list of
+                features gives its own first; a list of members or definitions, outside the owned
+                scope, is in the backend's order. For a namespace's members, inherited includes
+                imported. Default: Scope.OWNED.
+            visibility: Which visibilities a list keeps: every one, public and protected, or public
+                only. Default: VisibilityFilter.ANY.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
+
+        Returns:
+            The elements, in order; an empty list where there are none.
+
+        Raises:
+            NotAnswered: Where the backend cannot answer a property or operation this member reads;
+                the message names it.
+        """
+    def find_objective(self) -> RequirementUsage | None:
+        """The objective of a case, owned or inherited: its own where it declares one (which
+        redefines the one it inherits), else the one it inherits, from the library at the latest
+        (`Cases::Case::obj`). The specification's objectiveRequirement.
+
+        Returns:
+            The element, or None where there is none.
+
+        Raises:
+            NotAnswered: Where the backend cannot answer a property or operation this member reads;
+                the message names it.
+        """
 
 class AnalysisCaseUsage(CaseUsage):
     actionDefinition: list[Behavior]
@@ -10803,6 +11139,62 @@ class RequirementDefinition(ConstraintDefinition):
     usage: list[Usage]
     variant: list[Usage]
     variantMembership: list[VariantMembership]
+    def find_subject(self) -> Usage | None:
+        """The subject of a case or requirement, owned or inherited: its own where it declares one
+        (which redefines the one it inherits), else the one it inherits, from the library at the
+        latest (a requirement's `RequirementCheck::subj`). The specification's subjectParameter.
+
+        Returns:
+            The element, or None where there is none.
+
+        Raises:
+            NotAnswered: Where the backend cannot answer a property or operation this member reads;
+                the message names it.
+        """
+    def find_actors(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[PartUsage]:
+        """The actors of a case or requirement, scoped like the kind lists. With scope all and
+        libraries all, the specification's actorParameter (the library declares no actors: its
+        `actors` are not actor parameters).
+
+        Args:
+            scope: Which members a list reads: the type's own, those it inherits, or both. A list of
+                features gives its own first; a list of members or definitions, outside the owned
+                scope, is in the backend's order. For a namespace's members, inherited includes
+                imported. Default: Scope.OWNED.
+            visibility: Which visibilities a list keeps: every one, public and protected, or public
+                only. Default: VisibilityFilter.ANY.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
+
+        Returns:
+            The elements, in order; an empty list where there are none.
+
+        Raises:
+            NotAnswered: Where the backend cannot answer a property or operation this member reads;
+                the message names it.
+        """
+    def find_stakeholders(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[PartUsage]:
+        """The stakeholders of a requirement, scoped like the kind lists. With scope all and
+        libraries all, the specification's stakeholderParameter (the library declares none: its
+        `stakeholders` are not stakeholder parameters).
+
+        Args:
+            scope: Which members a list reads: the type's own, those it inherits, or both. A list of
+                features gives its own first; a list of members or definitions, outside the owned
+                scope, is in the backend's order. For a namespace's members, inherited includes
+                imported. Default: Scope.OWNED.
+            visibility: Which visibilities a list keeps: every one, public and protected, or public
+                only. Default: VisibilityFilter.ANY.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
+
+        Returns:
+            The elements, in order; an empty list where there are none.
+
+        Raises:
+            NotAnswered: Where the backend cannot answer a property or operation this member reads;
+                the message names it.
+        """
 
 class ConcernDefinition(RequirementDefinition):
     actorParameter: list[PartUsage]
@@ -11032,6 +11424,62 @@ class RequirementUsage(ConstraintUsage):
     usage: list[Usage]
     variant: list[Usage]
     variantMembership: list[VariantMembership]
+    def find_subject(self) -> Usage | None:
+        """The subject of a case or requirement, owned or inherited: its own where it declares one
+        (which redefines the one it inherits), else the one it inherits, from the library at the
+        latest (a requirement's `RequirementCheck::subj`). The specification's subjectParameter.
+
+        Returns:
+            The element, or None where there is none.
+
+        Raises:
+            NotAnswered: Where the backend cannot answer a property or operation this member reads;
+                the message names it.
+        """
+    def find_actors(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[PartUsage]:
+        """The actors of a case or requirement, scoped like the kind lists. With scope all and
+        libraries all, the specification's actorParameter (the library declares no actors: its
+        `actors` are not actor parameters).
+
+        Args:
+            scope: Which members a list reads: the type's own, those it inherits, or both. A list of
+                features gives its own first; a list of members or definitions, outside the owned
+                scope, is in the backend's order. For a namespace's members, inherited includes
+                imported. Default: Scope.OWNED.
+            visibility: Which visibilities a list keeps: every one, public and protected, or public
+                only. Default: VisibilityFilter.ANY.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
+
+        Returns:
+            The elements, in order; an empty list where there are none.
+
+        Raises:
+            NotAnswered: Where the backend cannot answer a property or operation this member reads;
+                the message names it.
+        """
+    def find_stakeholders(self, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[PartUsage]:
+        """The stakeholders of a requirement, scoped like the kind lists. With scope all and
+        libraries all, the specification's stakeholderParameter (the library declares none: its
+        `stakeholders` are not stakeholder parameters).
+
+        Args:
+            scope: Which members a list reads: the type's own, those it inherits, or both. A list of
+                features gives its own first; a list of members or definitions, outside the owned
+                scope, is in the backend's order. For a namespace's members, inherited includes
+                imported. Default: Scope.OWNED.
+            visibility: Which visibilities a list keeps: every one, public and protected, or public
+                only. Default: VisibilityFilter.ANY.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
+
+        Returns:
+            The elements, in order; an empty list where there are none.
+
+        Raises:
+            NotAnswered: Where the backend cannot answer a property or operation this member reads;
+                the message names it.
+        """
 
 class ConcernUsage(RequirementUsage):
     actorParameter: list[PartUsage]
@@ -16129,7 +16577,7 @@ class MultiplicityRange(Multiplicity):
     unioningType: list[Type]
     upperBound: Expression | None
     def hasBounds(self, lower: int | None, upper: int | None) -> bool | None: ...
-    def valueOf(self, bound: Expression | None) -> int | None: ...
+    def valueOf(self, bound: Expression | None) -> int | float | None: ...
 
 class NamespaceImport(Import):
     aliasIds: list[str]
@@ -19532,12 +19980,16 @@ class WhileLoopActionUsage(LoopActionUsage):
 _E = TypeVar("_E", bound=Element)
 _T_AcceptActionUsage = TypeVar("_T_AcceptActionUsage", bound=AcceptActionUsage)
 _T_Behavior = TypeVar("_T_Behavior", bound=Behavior)
+_T_CaseDefinition = TypeVar("_T_CaseDefinition", bound=CaseDefinition)
+_T_CaseUsage = TypeVar("_T_CaseUsage", bound=CaseUsage)
 _T_Element = TypeVar("_T_Element", bound=Element)
 _T_Expression = TypeVar("_T_Expression", bound=Expression)
 _T_Feature = TypeVar("_T_Feature", bound=Feature)
 _T_Function = TypeVar("_T_Function", bound=Function)
 _T_Namespace = TypeVar("_T_Namespace", bound=Namespace)
 _T_OperatorExpression = TypeVar("_T_OperatorExpression", bound=OperatorExpression)
+_T_RequirementDefinition = TypeVar("_T_RequirementDefinition", bound=RequirementDefinition)
+_T_RequirementUsage = TypeVar("_T_RequirementUsage", bound=RequirementUsage)
 _T_StateDefinition = TypeVar("_T_StateDefinition", bound=StateDefinition)
 _T_StateUsage = TypeVar("_T_StateUsage", bound=StateUsage)
 _T_Step = TypeVar("_T_Step", bound=Step)
@@ -19571,7 +20023,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_action(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ActionUsage]:
+    def find_action(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ActionUsage]:
         """The action with this simple (effective) name, or none: part :>> wheels is found as
         wheels. Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -19584,8 +20036,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -19594,7 +20046,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_action_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ...) -> ElementList[ActionDefinition]:
+    def find_action_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[ActionDefinition]:
         """The actionDef with this simple (effective) name, or none. Over the list's elements, in
         order: list answers concatenated, absent single answers dropped.
 
@@ -19604,6 +20056,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -19612,7 +20066,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_action_defs(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[ActionDefinition]:
+    def find_action_defs(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[ActionDefinition]:
         """The actionDefs of this namespace: owned, imported (and inherited) only, or both. Over the
         list's elements, in order: list answers concatenated, absent single answers dropped.
 
@@ -19621,6 +20075,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -19629,7 +20085,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_action_defs_exact(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[ActionDefinition]:
+    def find_action_defs_exact(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[ActionDefinition]:
         """The actionDefs whose metaclass is exactly ActionDefinition, its subkinds left out. Over
         the list's elements, in order: list answers concatenated, absent single answers dropped.
 
@@ -19638,6 +20094,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -19646,7 +20104,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_action_defs_semantic(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[Type]:
+    def find_action_defs_semantic(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Type]:
         """The types that specialize Actions::Action; refused where the model's library has no
         Actions::Action. Over the list's elements, in order: list answers concatenated, absent
         single answers dropped.
@@ -19656,6 +20114,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -19665,7 +20125,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_actions(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ActionUsage]:
+    def find_actions(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ActionUsage]:
         """The actions of this type. Over the list's elements, in order: list answers concatenated,
         absent single answers dropped.
 
@@ -19676,8 +20136,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -19686,7 +20146,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_actions_exact(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ActionUsage]:
+    def find_actions_exact(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ActionUsage]:
         """The actions whose metaclass is exactly ActionUsage, its subkinds left out. Over the
         list's elements, in order: list answers concatenated, absent single answers dropped.
 
@@ -19697,8 +20157,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -19707,7 +20167,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_actions_semantic(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_actions_semantic(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features whose type conforms to Actions::Action, as the Pilot navigation API's
         semanticActions; refused where the model's library has no Actions::Action. Over the list's
         elements, in order: list answers concatenated, absent single answers dropped.
@@ -19719,8 +20179,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -19730,7 +20190,103 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_allocation(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[AllocationUsage]:
+    @overload
+    def find_actors(self: ElementList[_T_CaseDefinition], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[PartUsage]:
+        """The actors of a case or requirement, scoped like the kind lists. With scope all and
+        libraries all, the specification's actorParameter (the library declares no actors: its
+        `actors` are not actor parameters). Over the list's elements, in order: list answers
+        concatenated, absent single answers dropped.
+
+        Args:
+            scope: Which members a list reads: the type's own, those it inherits, or both. A list of
+                features gives its own first; a list of members or definitions, outside the owned
+                scope, is in the backend's order. For a namespace's members, inherited includes
+                imported. Default: Scope.OWNED.
+            visibility: Which visibilities a list keeps: every one, public and protected, or public
+                only. Default: VisibilityFilter.ANY.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
+
+        Returns:
+            The elements, in order.
+
+        Raises:
+            NotAnswered: Where the backend cannot answer a property or operation this member reads;
+                the message names it. If the member refuses for one element, the call refuses.
+        """
+    @overload
+    def find_actors(self: ElementList[_T_CaseUsage], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[PartUsage]:
+        """The actors of a case or requirement, scoped like the kind lists. With scope all and
+        libraries all, the specification's actorParameter (the library declares no actors: its
+        `actors` are not actor parameters). Over the list's elements, in order: list answers
+        concatenated, absent single answers dropped.
+
+        Args:
+            scope: Which members a list reads: the type's own, those it inherits, or both. A list of
+                features gives its own first; a list of members or definitions, outside the owned
+                scope, is in the backend's order. For a namespace's members, inherited includes
+                imported. Default: Scope.OWNED.
+            visibility: Which visibilities a list keeps: every one, public and protected, or public
+                only. Default: VisibilityFilter.ANY.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
+
+        Returns:
+            The elements, in order.
+
+        Raises:
+            NotAnswered: Where the backend cannot answer a property or operation this member reads;
+                the message names it. If the member refuses for one element, the call refuses.
+        """
+    @overload
+    def find_actors(self: ElementList[_T_RequirementDefinition], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[PartUsage]:
+        """The actors of a case or requirement, scoped like the kind lists. With scope all and
+        libraries all, the specification's actorParameter (the library declares no actors: its
+        `actors` are not actor parameters). Over the list's elements, in order: list answers
+        concatenated, absent single answers dropped.
+
+        Args:
+            scope: Which members a list reads: the type's own, those it inherits, or both. A list of
+                features gives its own first; a list of members or definitions, outside the owned
+                scope, is in the backend's order. For a namespace's members, inherited includes
+                imported. Default: Scope.OWNED.
+            visibility: Which visibilities a list keeps: every one, public and protected, or public
+                only. Default: VisibilityFilter.ANY.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
+
+        Returns:
+            The elements, in order.
+
+        Raises:
+            NotAnswered: Where the backend cannot answer a property or operation this member reads;
+                the message names it. If the member refuses for one element, the call refuses.
+        """
+    @overload
+    def find_actors(self: ElementList[_T_RequirementUsage], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[PartUsage]:
+        """The actors of a case or requirement, scoped like the kind lists. With scope all and
+        libraries all, the specification's actorParameter (the library declares no actors: its
+        `actors` are not actor parameters). Over the list's elements, in order: list answers
+        concatenated, absent single answers dropped.
+
+        Args:
+            scope: Which members a list reads: the type's own, those it inherits, or both. A list of
+                features gives its own first; a list of members or definitions, outside the owned
+                scope, is in the backend's order. For a namespace's members, inherited includes
+                imported. Default: Scope.OWNED.
+            visibility: Which visibilities a list keeps: every one, public and protected, or public
+                only. Default: VisibilityFilter.ANY.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
+
+        Returns:
+            The elements, in order.
+
+        Raises:
+            NotAnswered: Where the backend cannot answer a property or operation this member reads;
+                the message names it. If the member refuses for one element, the call refuses.
+        """
+    def find_allocation(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[AllocationUsage]:
         """The allocation with this simple (effective) name, or none: part :>> wheels is found as
         wheels. Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -19743,8 +20299,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -19753,7 +20309,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_allocation_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ...) -> ElementList[AllocationDefinition]:
+    def find_allocation_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[AllocationDefinition]:
         """The allocationDef with this simple (effective) name, or none. Over the list's elements,
         in order: list answers concatenated, absent single answers dropped.
 
@@ -19763,6 +20319,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -19771,7 +20329,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_allocation_defs(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[AllocationDefinition]:
+    def find_allocation_defs(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[AllocationDefinition]:
         """The allocationDefs of this namespace: owned, imported (and inherited) only, or both. Over
         the list's elements, in order: list answers concatenated, absent single answers dropped.
 
@@ -19780,6 +20338,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -19788,7 +20348,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_allocation_defs_semantic(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[Type]:
+    def find_allocation_defs_semantic(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Type]:
         """The types that specialize Allocations::Allocation; refused where the model's library has
         no Allocations::Allocation. Over the list's elements, in order: list answers concatenated,
         absent single answers dropped.
@@ -19798,6 +20358,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -19807,7 +20369,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_allocations(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[AllocationUsage]:
+    def find_allocations(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[AllocationUsage]:
         """The allocations of this type. Over the list's elements, in order: list answers
         concatenated, absent single answers dropped.
 
@@ -19818,8 +20380,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -19828,7 +20390,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_allocations_semantic(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_allocations_semantic(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features whose type conforms to Allocations::Allocation, as the Pilot navigation
         API's semanticAllocations; refused where the model's library has no Allocations::Allocation.
         Over the list's elements, in order: list answers concatenated, absent single answers
@@ -19841,8 +20403,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -19852,7 +20414,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_analysis_case(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[AnalysisCaseUsage]:
+    def find_analysis_case(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[AnalysisCaseUsage]:
         """The analysisCase with this simple (effective) name, or none: part :>> wheels is found as
         wheels. Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -19865,8 +20427,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -19875,7 +20437,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_analysis_case_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ...) -> ElementList[AnalysisCaseDefinition]:
+    def find_analysis_case_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[AnalysisCaseDefinition]:
         """The analysisCaseDef with this simple (effective) name, or none. Over the list's elements,
         in order: list answers concatenated, absent single answers dropped.
 
@@ -19885,6 +20447,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -19893,7 +20457,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_analysis_case_defs(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[AnalysisCaseDefinition]:
+    def find_analysis_case_defs(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[AnalysisCaseDefinition]:
         """The analysisCaseDefs of this namespace: owned, imported (and inherited) only, or both.
         Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -19903,6 +20467,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -19911,7 +20477,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_analysis_case_defs_semantic(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[Type]:
+    def find_analysis_case_defs_semantic(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Type]:
         """The types that specialize AnalysisCases::AnalysisCase; refused where the model's library
         has no AnalysisCases::AnalysisCase. Over the list's elements, in order: list answers
         concatenated, absent single answers dropped.
@@ -19921,6 +20487,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -19930,7 +20498,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_analysis_cases(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[AnalysisCaseUsage]:
+    def find_analysis_cases(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[AnalysisCaseUsage]:
         """The analysisCases of this type. Over the list's elements, in order: list answers
         concatenated, absent single answers dropped.
 
@@ -19941,8 +20509,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -19951,7 +20519,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_analysis_cases_semantic(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_analysis_cases_semantic(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features whose type conforms to AnalysisCases::AnalysisCase, as the Pilot navigation
         API's semanticAnalysisCases; refused where the model's library has no
         AnalysisCases::AnalysisCase. Over the list's elements, in order: list answers concatenated,
@@ -19964,8 +20532,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -19988,7 +20556,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_attribute(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[AttributeUsage]:
+    def find_attribute(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[AttributeUsage]:
         """The attribute with this simple (effective) name, or none: part :>> wheels is found as
         wheels. Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -20001,8 +20569,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20011,7 +20579,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_attribute_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ...) -> ElementList[AttributeDefinition]:
+    def find_attribute_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[AttributeDefinition]:
         """The attributeDef with this simple (effective) name, or none. Over the list's elements, in
         order: list answers concatenated, absent single answers dropped.
 
@@ -20021,6 +20589,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20029,7 +20599,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_attribute_defs(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[AttributeDefinition]:
+    def find_attribute_defs(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[AttributeDefinition]:
         """The attributeDefs of this namespace: owned, imported (and inherited) only, or both. Over
         the list's elements, in order: list answers concatenated, absent single answers dropped.
 
@@ -20038,6 +20608,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20046,7 +20618,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_attribute_defs_exact(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[AttributeDefinition]:
+    def find_attribute_defs_exact(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[AttributeDefinition]:
         """The attributeDefs whose metaclass is exactly AttributeDefinition, its subkinds left out.
         Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -20056,6 +20628,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20064,7 +20638,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_attribute_defs_semantic(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[Type]:
+    def find_attribute_defs_semantic(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Type]:
         """The types that specialize Base::DataValue; refused where the model's library has no
         Base::DataValue. Over the list's elements, in order: list answers concatenated, absent
         single answers dropped.
@@ -20074,6 +20648,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20083,7 +20659,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_attributes(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[AttributeUsage]:
+    def find_attributes(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[AttributeUsage]:
         """The attributes of this type. Over the list's elements, in order: list answers
         concatenated, absent single answers dropped.
 
@@ -20094,8 +20670,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20104,7 +20680,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_attributes_exact(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[AttributeUsage]:
+    def find_attributes_exact(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[AttributeUsage]:
         """The attributes whose metaclass is exactly AttributeUsage, its subkinds left out. Over the
         list's elements, in order: list answers concatenated, absent single answers dropped.
 
@@ -20115,8 +20691,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20125,7 +20701,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_attributes_semantic(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_attributes_semantic(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features whose type conforms to Base::DataValue, as the Pilot navigation API's
         semanticAttributes; refused where the model's library has no Base::DataValue. Over the
         list's elements, in order: list answers concatenated, absent single answers dropped.
@@ -20137,8 +20713,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20148,7 +20724,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_calculation(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[CalculationUsage]:
+    def find_calculation(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[CalculationUsage]:
         """The calculation with this simple (effective) name, or none: part :>> wheels is found as
         wheels. Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -20161,8 +20737,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20171,7 +20747,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_calculation_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ...) -> ElementList[CalculationDefinition]:
+    def find_calculation_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[CalculationDefinition]:
         """The calculationDef with this simple (effective) name, or none. Over the list's elements,
         in order: list answers concatenated, absent single answers dropped.
 
@@ -20181,6 +20757,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20189,7 +20767,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_calculation_defs(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[CalculationDefinition]:
+    def find_calculation_defs(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[CalculationDefinition]:
         """The calculationDefs of this namespace: owned, imported (and inherited) only, or both.
         Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -20199,6 +20777,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20207,7 +20787,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_calculation_defs_exact(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[CalculationDefinition]:
+    def find_calculation_defs_exact(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[CalculationDefinition]:
         """The calculationDefs whose metaclass is exactly CalculationDefinition, its subkinds left
         out. Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -20217,6 +20797,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20225,7 +20807,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_calculation_defs_semantic(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[Type]:
+    def find_calculation_defs_semantic(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Type]:
         """The types that specialize Calculations::Calculation; refused where the model's library
         has no Calculations::Calculation. Over the list's elements, in order: list answers
         concatenated, absent single answers dropped.
@@ -20235,6 +20817,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20244,7 +20828,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_calculations(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[CalculationUsage]:
+    def find_calculations(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[CalculationUsage]:
         """The calculations of this type. Over the list's elements, in order: list answers
         concatenated, absent single answers dropped.
 
@@ -20255,8 +20839,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20265,7 +20849,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_calculations_exact(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[CalculationUsage]:
+    def find_calculations_exact(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[CalculationUsage]:
         """The calculations whose metaclass is exactly CalculationUsage, its subkinds left out. Over
         the list's elements, in order: list answers concatenated, absent single answers dropped.
 
@@ -20276,8 +20860,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20286,7 +20870,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_calculations_semantic(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_calculations_semantic(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features whose type conforms to Calculations::Calculation, as the Pilot navigation
         API's semanticCalculations; refused where the model's library has no
         Calculations::Calculation. Over the list's elements, in order: list answers concatenated,
@@ -20299,8 +20883,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20310,7 +20894,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_case(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[CaseUsage]:
+    def find_case(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[CaseUsage]:
         """The case with this simple (effective) name, or none: part :>> wheels is found as wheels.
         Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -20323,8 +20907,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20333,7 +20917,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_case_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ...) -> ElementList[CaseDefinition]:
+    def find_case_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[CaseDefinition]:
         """The caseDef with this simple (effective) name, or none. Over the list's elements, in
         order: list answers concatenated, absent single answers dropped.
 
@@ -20343,6 +20927,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20351,7 +20937,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_case_defs(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[CaseDefinition]:
+    def find_case_defs(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[CaseDefinition]:
         """The caseDefs of this namespace: owned, imported (and inherited) only, or both. Over the
         list's elements, in order: list answers concatenated, absent single answers dropped.
 
@@ -20360,6 +20946,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20368,7 +20956,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_case_defs_exact(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[CaseDefinition]:
+    def find_case_defs_exact(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[CaseDefinition]:
         """The caseDefs whose metaclass is exactly CaseDefinition, its subkinds left out. Over the
         list's elements, in order: list answers concatenated, absent single answers dropped.
 
@@ -20377,6 +20965,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20385,7 +20975,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_case_defs_semantic(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[Type]:
+    def find_case_defs_semantic(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Type]:
         """The types that specialize Cases::Case; refused where the model's library has no
         Cases::Case. Over the list's elements, in order: list answers concatenated, absent single
         answers dropped.
@@ -20395,6 +20985,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20404,7 +20996,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_cases(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[CaseUsage]:
+    def find_cases(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[CaseUsage]:
         """The cases of this type. Over the list's elements, in order: list answers concatenated,
         absent single answers dropped.
 
@@ -20415,8 +21007,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20425,7 +21017,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_cases_exact(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[CaseUsage]:
+    def find_cases_exact(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[CaseUsage]:
         """The cases whose metaclass is exactly CaseUsage, its subkinds left out. Over the list's
         elements, in order: list answers concatenated, absent single answers dropped.
 
@@ -20436,8 +21028,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20446,7 +21038,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_cases_semantic(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_cases_semantic(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features whose type conforms to Cases::Case, as the Pilot navigation API's
         semanticCases; refused where the model's library has no Cases::Case. Over the list's
         elements, in order: list answers concatenated, absent single answers dropped.
@@ -20458,8 +21050,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20469,7 +21061,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_concern(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ConcernUsage]:
+    def find_concern(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ConcernUsage]:
         """The concern with this simple (effective) name, or none: part :>> wheels is found as
         wheels. Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -20482,8 +21074,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20492,7 +21084,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_concern_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ...) -> ElementList[ConcernDefinition]:
+    def find_concern_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[ConcernDefinition]:
         """The concernDef with this simple (effective) name, or none. Over the list's elements, in
         order: list answers concatenated, absent single answers dropped.
 
@@ -20502,6 +21094,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20510,7 +21104,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_concern_defs(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[ConcernDefinition]:
+    def find_concern_defs(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[ConcernDefinition]:
         """The concernDefs of this namespace: owned, imported (and inherited) only, or both. Over
         the list's elements, in order: list answers concatenated, absent single answers dropped.
 
@@ -20519,6 +21113,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20527,7 +21123,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_concern_defs_semantic(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[Type]:
+    def find_concern_defs_semantic(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Type]:
         """The types that specialize Requirements::ConcernCheck; refused where the model's library
         has no Requirements::ConcernCheck. Over the list's elements, in order: list answers
         concatenated, absent single answers dropped.
@@ -20537,6 +21133,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20546,7 +21144,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_concerns(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ConcernUsage]:
+    def find_concerns(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ConcernUsage]:
         """The concerns of this type. Over the list's elements, in order: list answers concatenated,
         absent single answers dropped.
 
@@ -20557,8 +21155,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20567,7 +21165,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_concerns_semantic(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_concerns_semantic(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features whose type conforms to Requirements::ConcernCheck, as the Pilot navigation
         API's semanticConcerns; refused where the model's library has no Requirements::ConcernCheck.
         Over the list's elements, in order: list answers concatenated, absent single answers
@@ -20580,8 +21178,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20591,7 +21189,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_connection(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ConnectorAsUsage]:
+    def find_connection(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ConnectorAsUsage]:
         """The connection with this simple (effective) name, or none: part :>> wheels is found as
         wheels. Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -20604,8 +21202,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20614,7 +21212,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_connection_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ...) -> ElementList[ConnectionDefinition]:
+    def find_connection_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[ConnectionDefinition]:
         """The connectionDef with this simple (effective) name, or none. Over the list's elements,
         in order: list answers concatenated, absent single answers dropped.
 
@@ -20624,6 +21222,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20632,7 +21232,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_connection_defs(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[ConnectionDefinition]:
+    def find_connection_defs(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[ConnectionDefinition]:
         """The connectionDefs of this namespace: owned, imported (and inherited) only, or both. Over
         the list's elements, in order: list answers concatenated, absent single answers dropped.
 
@@ -20641,6 +21241,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20649,7 +21251,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_connection_defs_exact(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[ConnectionDefinition]:
+    def find_connection_defs_exact(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[ConnectionDefinition]:
         """The connectionDefs whose metaclass is exactly ConnectionDefinition, its subkinds left
         out. Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -20659,6 +21261,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20667,7 +21271,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_connection_defs_semantic(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[Type]:
+    def find_connection_defs_semantic(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Type]:
         """The types that specialize Connections::Connection; refused where the model's library has
         no Connections::Connection. Over the list's elements, in order: list answers concatenated,
         absent single answers dropped.
@@ -20677,6 +21281,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20686,7 +21292,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_connections(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ConnectorAsUsage]:
+    def find_connections(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ConnectorAsUsage]:
         """The connections of this type. Over the list's elements, in order: list answers
         concatenated, absent single answers dropped.
 
@@ -20697,8 +21303,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20707,7 +21313,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_connections_exact(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ConnectionUsage]:
+    def find_connections_exact(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ConnectionUsage]:
         """The connections whose metaclass is exactly ConnectionUsage, its subkinds left out. Over
         the list's elements, in order: list answers concatenated, absent single answers dropped.
 
@@ -20718,8 +21324,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20728,7 +21334,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_connections_semantic(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_connections_semantic(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features whose type conforms to Connections::Connection, as the Pilot navigation
         API's semanticConnections; refused where the model's library has no Connections::Connection.
         Over the list's elements, in order: list answers concatenated, absent single answers
@@ -20741,8 +21347,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20752,7 +21358,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_constraint(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ConstraintUsage]:
+    def find_constraint(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ConstraintUsage]:
         """The constraint with this simple (effective) name, or none: part :>> wheels is found as
         wheels. Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -20765,8 +21371,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20775,7 +21381,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_constraint_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ...) -> ElementList[ConstraintDefinition]:
+    def find_constraint_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[ConstraintDefinition]:
         """The constraintDef with this simple (effective) name, or none. Over the list's elements,
         in order: list answers concatenated, absent single answers dropped.
 
@@ -20785,6 +21391,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20793,7 +21401,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_constraint_defs(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[ConstraintDefinition]:
+    def find_constraint_defs(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[ConstraintDefinition]:
         """The constraintDefs of this namespace: owned, imported (and inherited) only, or both. Over
         the list's elements, in order: list answers concatenated, absent single answers dropped.
 
@@ -20802,6 +21410,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20810,7 +21420,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_constraint_defs_exact(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[ConstraintDefinition]:
+    def find_constraint_defs_exact(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[ConstraintDefinition]:
         """The constraintDefs whose metaclass is exactly ConstraintDefinition, its subkinds left
         out. Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -20820,6 +21430,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20828,7 +21440,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_constraint_defs_semantic(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[Type]:
+    def find_constraint_defs_semantic(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Type]:
         """The types that specialize Constraints::ConstraintCheck; refused where the model's library
         has no Constraints::ConstraintCheck. Over the list's elements, in order: list answers
         concatenated, absent single answers dropped.
@@ -20838,6 +21450,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20847,7 +21461,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_constraints(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ConstraintUsage]:
+    def find_constraints(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ConstraintUsage]:
         """The constraints of this type. Over the list's elements, in order: list answers
         concatenated, absent single answers dropped.
 
@@ -20858,8 +21472,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20868,7 +21482,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_constraints_exact(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ConstraintUsage]:
+    def find_constraints_exact(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ConstraintUsage]:
         """The constraints whose metaclass is exactly ConstraintUsage, its subkinds left out. Over
         the list's elements, in order: list answers concatenated, absent single answers dropped.
 
@@ -20879,8 +21493,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20889,7 +21503,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_constraints_semantic(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_constraints_semantic(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features whose type conforms to Constraints::ConstraintCheck, as the Pilot navigation
         API's semanticConstraints; refused where the model's library has no
         Constraints::ConstraintCheck. Over the list's elements, in order: list answers concatenated,
@@ -20902,8 +21516,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20947,7 +21561,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_definition(self: ElementList[_T_Namespace], name: str, scope: Scope = ...) -> ElementList[Definition]:
+    def find_definition(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Definition]:
         """The definition with this simple (effective) name, or none. Over the list's elements, in
         order: list answers concatenated, absent single answers dropped.
 
@@ -20957,6 +21571,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -20965,7 +21581,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_definitions(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[Definition]:
+    def find_definitions(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Definition]:
         """The definitions of this namespace: owned, imported (and inherited) only, or both. Over
         the list's elements, in order: list answers concatenated, absent single answers dropped.
 
@@ -20974,6 +21590,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -21008,7 +21626,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_enumeration(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[EnumerationUsage]:
+    def find_enumeration(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[EnumerationUsage]:
         """The enumeration with this simple (effective) name, or none: part :>> wheels is found as
         wheels. Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -21021,8 +21639,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -21031,7 +21649,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_enumeration_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ...) -> ElementList[EnumerationDefinition]:
+    def find_enumeration_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[EnumerationDefinition]:
         """The enumerationDef with this simple (effective) name, or none. Over the list's elements,
         in order: list answers concatenated, absent single answers dropped.
 
@@ -21041,6 +21659,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -21049,7 +21669,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_enumeration_defs(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[EnumerationDefinition]:
+    def find_enumeration_defs(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[EnumerationDefinition]:
         """The enumerationDefs of this namespace: owned, imported (and inherited) only, or both.
         Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -21059,6 +21679,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -21067,7 +21689,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_enumerations(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[EnumerationUsage]:
+    def find_enumerations(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[EnumerationUsage]:
         """The enumerations of this type. Over the list's elements, in order: list answers
         concatenated, absent single answers dropped.
 
@@ -21078,8 +21700,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -21088,7 +21710,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_feature(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_feature(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The feature with this simple (effective) name, or none: part :>> wheels is found as
         wheels. Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -21101,8 +21723,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -21111,7 +21733,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_features(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_features(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features of this type. Over the list's elements, in order: list answers concatenated,
         absent single answers dropped.
 
@@ -21122,8 +21744,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -21132,7 +21754,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_flow(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[FlowUsage]:
+    def find_flow(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[FlowUsage]:
         """The flow with this simple (effective) name, or none: part :>> wheels is found as wheels.
         Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -21145,8 +21767,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -21155,7 +21777,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_flow_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ...) -> ElementList[FlowDefinition]:
+    def find_flow_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[FlowDefinition]:
         """The flowDef with this simple (effective) name, or none. Over the list's elements, in
         order: list answers concatenated, absent single answers dropped.
 
@@ -21165,6 +21787,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -21173,7 +21797,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_flow_defs(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[FlowDefinition]:
+    def find_flow_defs(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[FlowDefinition]:
         """The flowDefs of this namespace: owned, imported (and inherited) only, or both. Over the
         list's elements, in order: list answers concatenated, absent single answers dropped.
 
@@ -21182,6 +21806,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -21190,7 +21816,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_flow_defs_semantic(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[Type]:
+    def find_flow_defs_semantic(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Type]:
         """The types that specialize Flows::MessageAction; refused where the model's library has no
         Flows::MessageAction. Over the list's elements, in order: list answers concatenated, absent
         single answers dropped.
@@ -21200,6 +21826,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -21209,7 +21837,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_flows(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[FlowUsage]:
+    def find_flows(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[FlowUsage]:
         """The flows of this type. Over the list's elements, in order: list answers concatenated,
         absent single answers dropped.
 
@@ -21220,8 +21848,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -21230,7 +21858,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_flows_exact(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[FlowUsage]:
+    def find_flows_exact(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[FlowUsage]:
         """The flows whose metaclass is exactly FlowUsage, its subkinds left out. Over the list's
         elements, in order: list answers concatenated, absent single answers dropped.
 
@@ -21241,8 +21869,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -21251,7 +21879,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_flows_semantic(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_flows_semantic(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features whose type conforms to Flows::MessageAction, as the Pilot navigation API's
         semanticFlows; refused where the model's library has no Flows::MessageAction. Over the
         list's elements, in order: list answers concatenated, absent single answers dropped.
@@ -21263,8 +21891,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -21314,10 +21942,10 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_inputs(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_inputs(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features directed in or inout relative to this type, directionOf taking conjugation
         into account (a conjugated port's out items are its inputs), scoped like the kind lists.
-        With scope all and library true, the specification's input. Over the list's elements, in
+        With scope all and libraries all, the specification's input. Over the list's elements, in
         order: list answers concatenated, absent single answers dropped.
 
         Args:
@@ -21327,8 +21955,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -21337,7 +21965,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_interface(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[InterfaceUsage]:
+    def find_interface(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[InterfaceUsage]:
         """The interface with this simple (effective) name, or none: part :>> wheels is found as
         wheels. Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -21350,8 +21978,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -21360,7 +21988,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_interface_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ...) -> ElementList[InterfaceDefinition]:
+    def find_interface_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[InterfaceDefinition]:
         """The interfaceDef with this simple (effective) name, or none. Over the list's elements, in
         order: list answers concatenated, absent single answers dropped.
 
@@ -21370,6 +21998,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -21378,7 +22008,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_interface_defs(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[InterfaceDefinition]:
+    def find_interface_defs(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[InterfaceDefinition]:
         """The interfaceDefs of this namespace: owned, imported (and inherited) only, or both. Over
         the list's elements, in order: list answers concatenated, absent single answers dropped.
 
@@ -21387,6 +22017,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -21395,7 +22027,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_interface_defs_semantic(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[Type]:
+    def find_interface_defs_semantic(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Type]:
         """The types that specialize Interfaces::Interface; refused where the model's library has no
         Interfaces::Interface. Over the list's elements, in order: list answers concatenated, absent
         single answers dropped.
@@ -21405,6 +22037,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -21414,7 +22048,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_interfaces(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[InterfaceUsage]:
+    def find_interfaces(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[InterfaceUsage]:
         """The interfaces of this type. Over the list's elements, in order: list answers
         concatenated, absent single answers dropped.
 
@@ -21425,8 +22059,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -21435,7 +22069,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_interfaces_semantic(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_interfaces_semantic(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features whose type conforms to Interfaces::Interface, as the Pilot navigation API's
         semanticInterfaces; refused where the model's library has no Interfaces::Interface. Over the
         list's elements, in order: list answers concatenated, absent single answers dropped.
@@ -21447,8 +22081,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -21458,7 +22092,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_item(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ItemUsage]:
+    def find_item(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ItemUsage]:
         """The item with this simple (effective) name, or none: part :>> wheels is found as wheels.
         Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -21471,8 +22105,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -21481,7 +22115,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_item_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ...) -> ElementList[ItemDefinition]:
+    def find_item_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[ItemDefinition]:
         """The itemDef with this simple (effective) name, or none. Over the list's elements, in
         order: list answers concatenated, absent single answers dropped.
 
@@ -21491,6 +22125,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -21499,7 +22135,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_item_defs(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[ItemDefinition]:
+    def find_item_defs(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[ItemDefinition]:
         """The itemDefs of this namespace: owned, imported (and inherited) only, or both. Over the
         list's elements, in order: list answers concatenated, absent single answers dropped.
 
@@ -21508,6 +22144,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -21516,7 +22154,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_item_defs_exact(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[ItemDefinition]:
+    def find_item_defs_exact(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[ItemDefinition]:
         """The itemDefs whose metaclass is exactly ItemDefinition, its subkinds left out. Over the
         list's elements, in order: list answers concatenated, absent single answers dropped.
 
@@ -21525,6 +22163,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -21533,7 +22173,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_item_defs_semantic(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[Type]:
+    def find_item_defs_semantic(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Type]:
         """The types that specialize Items::Item; refused where the model's library has no
         Items::Item. Over the list's elements, in order: list answers concatenated, absent single
         answers dropped.
@@ -21543,6 +22183,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -21552,7 +22194,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_items(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ItemUsage]:
+    def find_items(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ItemUsage]:
         """The items of this type. Over the list's elements, in order: list answers concatenated,
         absent single answers dropped.
 
@@ -21563,8 +22205,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -21573,7 +22215,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_items_exact(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ItemUsage]:
+    def find_items_exact(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ItemUsage]:
         """The items whose metaclass is exactly ItemUsage, its subkinds left out. Over the list's
         elements, in order: list answers concatenated, absent single answers dropped.
 
@@ -21584,8 +22226,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -21594,7 +22236,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_items_semantic(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_items_semantic(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features whose type conforms to Items::Item, as the Pilot navigation API's
         semanticItems; refused where the model's library has no Items::Item. Over the list's
         elements, in order: list answers concatenated, absent single answers dropped.
@@ -21606,8 +22248,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -21629,7 +22271,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_action(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ActionUsage]:
+    def find_member_action(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ActionUsage]:
         """The action that is a member under this simple name (an alias's name included), or none.
         Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -21642,8 +22284,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -21652,7 +22294,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_actions(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ActionUsage]:
+    def find_member_actions(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ActionUsage]:
         """The actions that are members of this namespace through any membership (owned, aliased,
         imported, inherited), each once. Over the list's elements, in order: list answers
         concatenated, absent single answers dropped.
@@ -21664,8 +22306,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -21674,7 +22316,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_allocation(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[AllocationUsage]:
+    def find_member_allocation(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[AllocationUsage]:
         """The allocation that is a member under this simple name (an alias's name included), or
         none. Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -21687,8 +22329,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -21697,7 +22339,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_allocations(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[AllocationUsage]:
+    def find_member_allocations(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[AllocationUsage]:
         """The allocations that are members of this namespace through any membership (owned,
         aliased, imported, inherited), each once. Over the list's elements, in order: list answers
         concatenated, absent single answers dropped.
@@ -21709,8 +22351,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -21719,7 +22361,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_analysis_case(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[AnalysisCaseUsage]:
+    def find_member_analysis_case(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[AnalysisCaseUsage]:
         """The analysisCase that is a member under this simple name (an alias's name included), or
         none. Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -21732,8 +22374,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -21742,7 +22384,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_analysis_cases(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[AnalysisCaseUsage]:
+    def find_member_analysis_cases(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[AnalysisCaseUsage]:
         """The analysisCases that are members of this namespace through any membership (owned,
         aliased, imported, inherited), each once. Over the list's elements, in order: list answers
         concatenated, absent single answers dropped.
@@ -21754,8 +22396,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -21764,7 +22406,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_attribute(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[AttributeUsage]:
+    def find_member_attribute(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[AttributeUsage]:
         """The attribute that is a member under this simple name (an alias's name included), or
         none. Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -21777,8 +22419,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -21787,7 +22429,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_attributes(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[AttributeUsage]:
+    def find_member_attributes(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[AttributeUsage]:
         """The attributes that are members of this namespace through any membership (owned, aliased,
         imported, inherited), each once. Over the list's elements, in order: list answers
         concatenated, absent single answers dropped.
@@ -21799,8 +22441,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -21809,7 +22451,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_calculation(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[CalculationUsage]:
+    def find_member_calculation(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[CalculationUsage]:
         """The calculation that is a member under this simple name (an alias's name included), or
         none. Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -21822,8 +22464,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -21832,7 +22474,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_calculations(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[CalculationUsage]:
+    def find_member_calculations(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[CalculationUsage]:
         """The calculations that are members of this namespace through any membership (owned,
         aliased, imported, inherited), each once. Over the list's elements, in order: list answers
         concatenated, absent single answers dropped.
@@ -21844,8 +22486,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -21854,7 +22496,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_case(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[CaseUsage]:
+    def find_member_case(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[CaseUsage]:
         """The case that is a member under this simple name (an alias's name included), or none.
         Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -21867,8 +22509,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -21877,7 +22519,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_cases(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[CaseUsage]:
+    def find_member_cases(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[CaseUsage]:
         """The cases that are members of this namespace through any membership (owned, aliased,
         imported, inherited), each once. Over the list's elements, in order: list answers
         concatenated, absent single answers dropped.
@@ -21889,8 +22531,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -21899,7 +22541,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_concern(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ConcernUsage]:
+    def find_member_concern(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ConcernUsage]:
         """The concern that is a member under this simple name (an alias's name included), or none.
         Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -21912,8 +22554,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -21922,7 +22564,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_concerns(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ConcernUsage]:
+    def find_member_concerns(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ConcernUsage]:
         """The concerns that are members of this namespace through any membership (owned, aliased,
         imported, inherited), each once. Over the list's elements, in order: list answers
         concatenated, absent single answers dropped.
@@ -21934,8 +22576,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -21944,7 +22586,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_connection(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ConnectorAsUsage]:
+    def find_member_connection(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ConnectorAsUsage]:
         """The connection that is a member under this simple name (an alias's name included), or
         none. Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -21957,8 +22599,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -21967,7 +22609,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_connections(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ConnectorAsUsage]:
+    def find_member_connections(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ConnectorAsUsage]:
         """The connections that are members of this namespace through any membership (owned,
         aliased, imported, inherited), each once. Over the list's elements, in order: list answers
         concatenated, absent single answers dropped.
@@ -21979,8 +22621,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -21989,7 +22631,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_constraint(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ConstraintUsage]:
+    def find_member_constraint(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ConstraintUsage]:
         """The constraint that is a member under this simple name (an alias's name included), or
         none. Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -22002,8 +22644,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -22012,7 +22654,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_constraints(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ConstraintUsage]:
+    def find_member_constraints(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ConstraintUsage]:
         """The constraints that are members of this namespace through any membership (owned,
         aliased, imported, inherited), each once. Over the list's elements, in order: list answers
         concatenated, absent single answers dropped.
@@ -22024,8 +22666,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -22034,7 +22676,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_enumeration(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[EnumerationUsage]:
+    def find_member_enumeration(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[EnumerationUsage]:
         """The enumeration that is a member under this simple name (an alias's name included), or
         none. Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -22047,8 +22689,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -22057,7 +22699,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_enumerations(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[EnumerationUsage]:
+    def find_member_enumerations(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[EnumerationUsage]:
         """The enumerations that are members of this namespace through any membership (owned,
         aliased, imported, inherited), each once. Over the list's elements, in order: list answers
         concatenated, absent single answers dropped.
@@ -22069,8 +22711,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -22079,7 +22721,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_feature(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_member_feature(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The feature that is a member under this simple name (an alias's name included), or none.
         Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -22092,8 +22734,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -22102,7 +22744,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_features(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_member_features(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features that are members of this namespace through any membership (owned, aliased,
         imported, inherited), each once. Over the list's elements, in order: list answers
         concatenated, absent single answers dropped.
@@ -22114,8 +22756,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -22124,7 +22766,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_flow(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[FlowUsage]:
+    def find_member_flow(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[FlowUsage]:
         """The flow that is a member under this simple name (an alias's name included), or none.
         Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -22137,8 +22779,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -22147,7 +22789,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_flows(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[FlowUsage]:
+    def find_member_flows(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[FlowUsage]:
         """The flows that are members of this namespace through any membership (owned, aliased,
         imported, inherited), each once. Over the list's elements, in order: list answers
         concatenated, absent single answers dropped.
@@ -22159,8 +22801,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -22169,7 +22811,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_interface(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[InterfaceUsage]:
+    def find_member_interface(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[InterfaceUsage]:
         """The interface that is a member under this simple name (an alias's name included), or
         none. Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -22182,8 +22824,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -22192,7 +22834,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_interfaces(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[InterfaceUsage]:
+    def find_member_interfaces(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[InterfaceUsage]:
         """The interfaces that are members of this namespace through any membership (owned, aliased,
         imported, inherited), each once. Over the list's elements, in order: list answers
         concatenated, absent single answers dropped.
@@ -22204,8 +22846,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -22214,7 +22856,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_item(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ItemUsage]:
+    def find_member_item(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ItemUsage]:
         """The item that is a member under this simple name (an alias's name included), or none.
         Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -22227,8 +22869,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -22237,7 +22879,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_items(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ItemUsage]:
+    def find_member_items(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ItemUsage]:
         """The items that are members of this namespace through any membership (owned, aliased,
         imported, inherited), each once. Over the list's elements, in order: list answers
         concatenated, absent single answers dropped.
@@ -22249,8 +22891,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -22272,7 +22914,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_occurrence(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[OccurrenceUsage]:
+    def find_member_occurrence(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[OccurrenceUsage]:
         """The occurrence that is a member under this simple name (an alias's name included), or
         none. Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -22285,8 +22927,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -22295,7 +22937,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_occurrences(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[OccurrenceUsage]:
+    def find_member_occurrences(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[OccurrenceUsage]:
         """The occurrences that are members of this namespace through any membership (owned,
         aliased, imported, inherited), each once. Over the list's elements, in order: list answers
         concatenated, absent single answers dropped.
@@ -22307,8 +22949,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -22317,7 +22959,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_part(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[PartUsage]:
+    def find_member_part(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[PartUsage]:
         """The part that is a member under this simple name (an alias's name included), or none.
         Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -22330,8 +22972,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -22340,7 +22982,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_parts(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[PartUsage]:
+    def find_member_parts(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[PartUsage]:
         """The parts that are members of this namespace through any membership (owned, aliased,
         imported, inherited), each once. Over the list's elements, in order: list answers
         concatenated, absent single answers dropped.
@@ -22352,8 +22994,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -22362,7 +23004,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_port(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[PortUsage]:
+    def find_member_port(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[PortUsage]:
         """The port that is a member under this simple name (an alias's name included), or none.
         Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -22375,8 +23017,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -22385,7 +23027,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_ports(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[PortUsage]:
+    def find_member_ports(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[PortUsage]:
         """The ports that are members of this namespace through any membership (owned, aliased,
         imported, inherited), each once. Over the list's elements, in order: list answers
         concatenated, absent single answers dropped.
@@ -22397,8 +23039,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -22407,7 +23049,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_reference(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ReferenceUsage]:
+    def find_member_reference(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ReferenceUsage]:
         """The reference that is a member under this simple name (an alias's name included), or
         none. Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -22420,8 +23062,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -22430,7 +23072,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_references(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ReferenceUsage]:
+    def find_member_references(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ReferenceUsage]:
         """The references that are members of this namespace through any membership (owned, aliased,
         imported, inherited), each once. Over the list's elements, in order: list answers
         concatenated, absent single answers dropped.
@@ -22442,8 +23084,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -22452,7 +23094,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_rendering(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[RenderingUsage]:
+    def find_member_rendering(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[RenderingUsage]:
         """The rendering that is a member under this simple name (an alias's name included), or
         none. Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -22465,8 +23107,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -22475,7 +23117,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_renderings(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[RenderingUsage]:
+    def find_member_renderings(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[RenderingUsage]:
         """The renderings that are members of this namespace through any membership (owned, aliased,
         imported, inherited), each once. Over the list's elements, in order: list answers
         concatenated, absent single answers dropped.
@@ -22487,8 +23129,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -22497,7 +23139,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_requirement(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[RequirementUsage]:
+    def find_member_requirement(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[RequirementUsage]:
         """The requirement that is a member under this simple name (an alias's name included), or
         none. Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -22510,8 +23152,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -22520,7 +23162,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_requirements(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[RequirementUsage]:
+    def find_member_requirements(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[RequirementUsage]:
         """The requirements that are members of this namespace through any membership (owned,
         aliased, imported, inherited), each once. Over the list's elements, in order: list answers
         concatenated, absent single answers dropped.
@@ -22532,8 +23174,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -22542,7 +23184,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_state(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[StateUsage]:
+    def find_member_state(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[StateUsage]:
         """The state that is a member under this simple name (an alias's name included), or none.
         Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -22555,8 +23197,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -22565,7 +23207,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_states(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[StateUsage]:
+    def find_member_states(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[StateUsage]:
         """The states that are members of this namespace through any membership (owned, aliased,
         imported, inherited), each once. Over the list's elements, in order: list answers
         concatenated, absent single answers dropped.
@@ -22577,8 +23219,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -22587,7 +23229,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_transition(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[TransitionUsage]:
+    def find_member_transition(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[TransitionUsage]:
         """The transition that is a member under this simple name (an alias's name included), or
         none. Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -22600,8 +23242,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -22610,7 +23252,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_transitions(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[TransitionUsage]:
+    def find_member_transitions(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[TransitionUsage]:
         """The transitions that are members of this namespace through any membership (owned,
         aliased, imported, inherited), each once. Over the list's elements, in order: list answers
         concatenated, absent single answers dropped.
@@ -22622,8 +23264,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -22632,7 +23274,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_usage(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Usage]:
+    def find_member_usage(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Usage]:
         """The usage that is a member under this simple name (an alias's name included), or none.
         Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -22645,8 +23287,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -22655,7 +23297,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_usages(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Usage]:
+    def find_member_usages(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Usage]:
         """The usages that are members of this namespace through any membership (owned, aliased,
         imported, inherited), each once. Over the list's elements, in order: list answers
         concatenated, absent single answers dropped.
@@ -22667,8 +23309,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -22677,7 +23319,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_use_case(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[UseCaseUsage]:
+    def find_member_use_case(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[UseCaseUsage]:
         """The useCase that is a member under this simple name (an alias's name included), or none.
         Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -22690,8 +23332,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -22700,7 +23342,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_use_cases(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[UseCaseUsage]:
+    def find_member_use_cases(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[UseCaseUsage]:
         """The useCases that are members of this namespace through any membership (owned, aliased,
         imported, inherited), each once. Over the list's elements, in order: list answers
         concatenated, absent single answers dropped.
@@ -22712,8 +23354,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -22722,7 +23364,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_verification_case(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[VerificationCaseUsage]:
+    def find_member_verification_case(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[VerificationCaseUsage]:
         """The verificationCase that is a member under this simple name (an alias's name included),
         or none. Over the list's elements, in order: list answers concatenated, absent single
         answers dropped.
@@ -22735,8 +23377,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -22745,7 +23387,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_verification_cases(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[VerificationCaseUsage]:
+    def find_member_verification_cases(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[VerificationCaseUsage]:
         """The verificationCases that are members of this namespace through any membership (owned,
         aliased, imported, inherited), each once. Over the list's elements, in order: list answers
         concatenated, absent single answers dropped.
@@ -22757,8 +23399,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -22767,7 +23409,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_view(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ViewUsage]:
+    def find_member_view(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ViewUsage]:
         """The view that is a member under this simple name (an alias's name included), or none.
         Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -22780,8 +23422,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -22790,7 +23432,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_viewpoint(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ViewpointUsage]:
+    def find_member_viewpoint(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ViewpointUsage]:
         """The viewpoint that is a member under this simple name (an alias's name included), or
         none. Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -22803,8 +23445,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -22813,7 +23455,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_viewpoints(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ViewpointUsage]:
+    def find_member_viewpoints(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ViewpointUsage]:
         """The viewpoints that are members of this namespace through any membership (owned, aliased,
         imported, inherited), each once. Over the list's elements, in order: list answers
         concatenated, absent single answers dropped.
@@ -22825,8 +23467,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -22835,7 +23477,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_member_views(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ViewUsage]:
+    def find_member_views(self: ElementList[_T_Namespace], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ViewUsage]:
         """The views that are members of this namespace through any membership (owned, aliased,
         imported, inherited), each once. Over the list's elements, in order: list answers
         concatenated, absent single answers dropped.
@@ -22847,8 +23489,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -22857,7 +23499,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_metadata_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ...) -> ElementList[MetadataDefinition]:
+    def find_metadata_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[MetadataDefinition]:
         """The metadataDef with this simple (effective) name, or none. Over the list's elements, in
         order: list answers concatenated, absent single answers dropped.
 
@@ -22867,6 +23509,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -22875,7 +23519,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_metadata_defs(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[MetadataDefinition]:
+    def find_metadata_defs(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[MetadataDefinition]:
         """The metadataDefs of this namespace: owned, imported (and inherited) only, or both. Over
         the list's elements, in order: list answers concatenated, absent single answers dropped.
 
@@ -22884,6 +23528,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -22892,7 +23538,35 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_occurrence(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[OccurrenceUsage]:
+    @overload
+    def find_objective(self: ElementList[_T_CaseDefinition]) -> ElementList[RequirementUsage]:
+        """The objective of a case, owned or inherited: its own where it declares one (which
+        redefines the one it inherits), else the one it inherits, from the library at the latest
+        (`Cases::Case::obj`). The specification's objectiveRequirement. Over the list's elements, in
+        order: list answers concatenated, absent single answers dropped.
+
+        Returns:
+            The elements, in order.
+
+        Raises:
+            NotAnswered: Where the backend cannot answer a property or operation this member reads;
+                the message names it. If the member refuses for one element, the call refuses.
+        """
+    @overload
+    def find_objective(self: ElementList[_T_CaseUsage]) -> ElementList[RequirementUsage]:
+        """The objective of a case, owned or inherited: its own where it declares one (which
+        redefines the one it inherits), else the one it inherits, from the library at the latest
+        (`Cases::Case::obj`). The specification's objectiveRequirement. Over the list's elements, in
+        order: list answers concatenated, absent single answers dropped.
+
+        Returns:
+            The elements, in order.
+
+        Raises:
+            NotAnswered: Where the backend cannot answer a property or operation this member reads;
+                the message names it. If the member refuses for one element, the call refuses.
+        """
+    def find_occurrence(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[OccurrenceUsage]:
         """The occurrence with this simple (effective) name, or none: part :>> wheels is found as
         wheels. Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -22905,8 +23579,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -22915,7 +23589,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_occurrence_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ...) -> ElementList[OccurrenceDefinition]:
+    def find_occurrence_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[OccurrenceDefinition]:
         """The occurrenceDef with this simple (effective) name, or none. Over the list's elements,
         in order: list answers concatenated, absent single answers dropped.
 
@@ -22925,6 +23599,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -22933,7 +23609,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_occurrence_defs(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[OccurrenceDefinition]:
+    def find_occurrence_defs(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[OccurrenceDefinition]:
         """The occurrenceDefs of this namespace: owned, imported (and inherited) only, or both. Over
         the list's elements, in order: list answers concatenated, absent single answers dropped.
 
@@ -22942,6 +23618,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -22950,7 +23628,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_occurrence_defs_exact(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[OccurrenceDefinition]:
+    def find_occurrence_defs_exact(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[OccurrenceDefinition]:
         """The occurrenceDefs whose metaclass is exactly OccurrenceDefinition, its subkinds left
         out. Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -22960,6 +23638,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -22968,7 +23648,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_occurrence_defs_semantic(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[Type]:
+    def find_occurrence_defs_semantic(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Type]:
         """The types that specialize Occurrences::Occurrence; refused where the model's library has
         no Occurrences::Occurrence. Over the list's elements, in order: list answers concatenated,
         absent single answers dropped.
@@ -22978,6 +23658,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -22987,7 +23669,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_occurrences(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[OccurrenceUsage]:
+    def find_occurrences(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[OccurrenceUsage]:
         """The occurrences of this type. Over the list's elements, in order: list answers
         concatenated, absent single answers dropped.
 
@@ -22998,8 +23680,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -23008,7 +23690,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_occurrences_exact(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[OccurrenceUsage]:
+    def find_occurrences_exact(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[OccurrenceUsage]:
         """The occurrences whose metaclass is exactly OccurrenceUsage, its subkinds left out. Over
         the list's elements, in order: list answers concatenated, absent single answers dropped.
 
@@ -23019,8 +23701,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -23029,7 +23711,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_occurrences_semantic(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_occurrences_semantic(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features whose type conforms to Occurrences::Occurrence, as the Pilot navigation
         API's semanticOccurrences; refused where the model's library has no Occurrences::Occurrence.
         Over the list's elements, in order: list answers concatenated, absent single answers
@@ -23042,8 +23724,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -23053,10 +23735,10 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_outputs(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_outputs(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features directed out or inout relative to this type, directionOf taking conjugation
         into account (a conjugated port's in items are its outputs), scoped like the kind lists.
-        With scope all and library true, the specification's output. Over the list's elements, in
+        With scope all and libraries all, the specification's output. Over the list's elements, in
         order: list answers concatenated, absent single answers dropped.
 
         Args:
@@ -23066,8 +23748,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -23102,9 +23784,9 @@ class ElementList(list[_E]):
                 the message names it. If the member refuses for one element, the call refuses.
         """
     @overload
-    def find_parameters(self: ElementList[_T_Behavior], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_parameters(self: ElementList[_T_Behavior], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The directed features, scoped like the kind lists: those whose direction relative to this
-        behaviour or step, directionOf, is not null. With scope all and library true, the
+        behaviour or step, directionOf, is not null. With scope all and libraries all, the
         specification's parameter. Over the list's elements, in order: list answers concatenated,
         absent single answers dropped.
 
@@ -23115,8 +23797,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -23126,9 +23808,9 @@ class ElementList(list[_E]):
                 the message names it. If the member refuses for one element, the call refuses.
         """
     @overload
-    def find_parameters(self: ElementList[_T_Step], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_parameters(self: ElementList[_T_Step], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The directed features, scoped like the kind lists: those whose direction relative to this
-        behaviour or step, directionOf, is not null. With scope all and library true, the
+        behaviour or step, directionOf, is not null. With scope all and libraries all, the
         specification's parameter. Over the list's elements, in order: list answers concatenated,
         absent single answers dropped.
 
@@ -23139,8 +23821,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -23149,7 +23831,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_part(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[PartUsage]:
+    def find_part(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[PartUsage]:
         """The part with this simple (effective) name, or none: part :>> wheels is found as wheels.
         Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -23162,8 +23844,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -23172,7 +23854,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_part_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ...) -> ElementList[PartDefinition]:
+    def find_part_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[PartDefinition]:
         """The partDef with this simple (effective) name, or none. Over the list's elements, in
         order: list answers concatenated, absent single answers dropped.
 
@@ -23182,6 +23864,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -23190,7 +23874,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_part_defs(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[PartDefinition]:
+    def find_part_defs(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[PartDefinition]:
         """The partDefs of this namespace: owned, imported (and inherited) only, or both. Over the
         list's elements, in order: list answers concatenated, absent single answers dropped.
 
@@ -23199,6 +23883,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -23207,7 +23893,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_part_defs_exact(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[PartDefinition]:
+    def find_part_defs_exact(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[PartDefinition]:
         """The partDefs whose metaclass is exactly PartDefinition, its subkinds left out. Over the
         list's elements, in order: list answers concatenated, absent single answers dropped.
 
@@ -23216,6 +23902,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -23224,7 +23912,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_part_defs_semantic(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[Type]:
+    def find_part_defs_semantic(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Type]:
         """The types that specialize Parts::Part; refused where the model's library has no
         Parts::Part. Over the list's elements, in order: list answers concatenated, absent single
         answers dropped.
@@ -23234,6 +23922,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -23243,7 +23933,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_parts(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[PartUsage]:
+    def find_parts(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[PartUsage]:
         """The parts of this type. Over the list's elements, in order: list answers concatenated,
         absent single answers dropped.
 
@@ -23254,8 +23944,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -23264,7 +23954,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_parts_exact(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[PartUsage]:
+    def find_parts_exact(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[PartUsage]:
         """The parts whose metaclass is exactly PartUsage, its subkinds left out. Over the list's
         elements, in order: list answers concatenated, absent single answers dropped.
 
@@ -23275,8 +23965,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -23285,7 +23975,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_parts_semantic(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_parts_semantic(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features whose type conforms to Parts::Part, as the Pilot navigation API's
         semanticParts; refused where the model's library has no Parts::Part. Over the list's
         elements, in order: list answers concatenated, absent single answers dropped.
@@ -23297,8 +23987,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -23320,7 +24010,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_port(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[PortUsage]:
+    def find_port(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[PortUsage]:
         """The port with this simple (effective) name, or none: part :>> wheels is found as wheels.
         Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -23333,8 +24023,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -23343,7 +24033,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_port_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ...) -> ElementList[PortDefinition]:
+    def find_port_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[PortDefinition]:
         """The portDef with this simple (effective) name, or none. Over the list's elements, in
         order: list answers concatenated, absent single answers dropped.
 
@@ -23353,6 +24043,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -23361,7 +24053,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_port_defs(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[PortDefinition]:
+    def find_port_defs(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[PortDefinition]:
         """The portDefs of this namespace: owned, imported (and inherited) only, or both. Over the
         list's elements, in order: list answers concatenated, absent single answers dropped.
 
@@ -23370,6 +24062,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -23378,7 +24072,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_port_defs_exact(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[PortDefinition]:
+    def find_port_defs_exact(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[PortDefinition]:
         """The portDefs whose metaclass is exactly PortDefinition, its subkinds left out. Over the
         list's elements, in order: list answers concatenated, absent single answers dropped.
 
@@ -23387,6 +24081,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -23395,7 +24091,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_port_defs_semantic(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[Type]:
+    def find_port_defs_semantic(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Type]:
         """The types that specialize Ports::Port; refused where the model's library has no
         Ports::Port. Over the list's elements, in order: list answers concatenated, absent single
         answers dropped.
@@ -23405,6 +24101,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -23414,7 +24112,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_ports(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[PortUsage]:
+    def find_ports(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[PortUsage]:
         """The ports of this type. Over the list's elements, in order: list answers concatenated,
         absent single answers dropped.
 
@@ -23425,8 +24123,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -23435,7 +24133,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_ports_semantic(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_ports_semantic(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features whose type conforms to Ports::Port, as the Pilot navigation API's
         semanticPorts; refused where the model's library has no Ports::Port. Over the list's
         elements, in order: list answers concatenated, absent single answers dropped.
@@ -23447,8 +24145,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -23481,7 +24179,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_reference(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ReferenceUsage]:
+    def find_reference(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ReferenceUsage]:
         """The reference with this simple (effective) name, or none: part :>> wheels is found as
         wheels. Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -23494,8 +24192,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -23515,7 +24213,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_references(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ReferenceUsage]:
+    def find_references(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ReferenceUsage]:
         """The references of this type. Over the list's elements, in order: list answers
         concatenated, absent single answers dropped.
 
@@ -23526,8 +24224,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -23536,7 +24234,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_rendering(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[RenderingUsage]:
+    def find_rendering(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[RenderingUsage]:
         """The rendering with this simple (effective) name, or none: part :>> wheels is found as
         wheels. Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -23549,8 +24247,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -23559,7 +24257,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_rendering_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ...) -> ElementList[RenderingDefinition]:
+    def find_rendering_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[RenderingDefinition]:
         """The renderingDef with this simple (effective) name, or none. Over the list's elements, in
         order: list answers concatenated, absent single answers dropped.
 
@@ -23569,6 +24267,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -23577,7 +24277,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_rendering_defs(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[RenderingDefinition]:
+    def find_rendering_defs(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[RenderingDefinition]:
         """The renderingDefs of this namespace: owned, imported (and inherited) only, or both. Over
         the list's elements, in order: list answers concatenated, absent single answers dropped.
 
@@ -23586,6 +24286,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -23594,7 +24296,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_rendering_defs_semantic(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[Type]:
+    def find_rendering_defs_semantic(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Type]:
         """The types that specialize Views::Rendering; refused where the model's library has no
         Views::Rendering. Over the list's elements, in order: list answers concatenated, absent
         single answers dropped.
@@ -23604,6 +24306,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -23613,7 +24317,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_renderings(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[RenderingUsage]:
+    def find_renderings(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[RenderingUsage]:
         """The renderings of this type. Over the list's elements, in order: list answers
         concatenated, absent single answers dropped.
 
@@ -23624,8 +24328,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -23634,7 +24338,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_renderings_semantic(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_renderings_semantic(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features whose type conforms to Views::Rendering, as the Pilot navigation API's
         semanticRenderings; refused where the model's library has no Views::Rendering. Over the
         list's elements, in order: list answers concatenated, absent single answers dropped.
@@ -23646,8 +24350,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -23657,7 +24361,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_requirement(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[RequirementUsage]:
+    def find_requirement(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[RequirementUsage]:
         """The requirement with this simple (effective) name, or none: part :>> wheels is found as
         wheels. Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -23670,8 +24374,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -23680,7 +24384,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_requirement_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ...) -> ElementList[RequirementDefinition]:
+    def find_requirement_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[RequirementDefinition]:
         """The requirementDef with this simple (effective) name, or none. Over the list's elements,
         in order: list answers concatenated, absent single answers dropped.
 
@@ -23690,6 +24394,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -23698,7 +24404,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_requirement_defs(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[RequirementDefinition]:
+    def find_requirement_defs(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[RequirementDefinition]:
         """The requirementDefs of this namespace: owned, imported (and inherited) only, or both.
         Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -23708,6 +24414,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -23716,7 +24424,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_requirement_defs_exact(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[RequirementDefinition]:
+    def find_requirement_defs_exact(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[RequirementDefinition]:
         """The requirementDefs whose metaclass is exactly RequirementDefinition, its subkinds left
         out. Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -23726,6 +24434,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -23734,7 +24444,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_requirement_defs_semantic(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[Type]:
+    def find_requirement_defs_semantic(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Type]:
         """The types that specialize Requirements::RequirementCheck; refused where the model's
         library has no Requirements::RequirementCheck. Over the list's elements, in order: list
         answers concatenated, absent single answers dropped.
@@ -23744,6 +24454,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -23753,7 +24465,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_requirements(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[RequirementUsage]:
+    def find_requirements(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[RequirementUsage]:
         """The requirements of this type. Over the list's elements, in order: list answers
         concatenated, absent single answers dropped.
 
@@ -23764,8 +24476,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -23774,7 +24486,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_requirements_exact(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[RequirementUsage]:
+    def find_requirements_exact(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[RequirementUsage]:
         """The requirements whose metaclass is exactly RequirementUsage, its subkinds left out. Over
         the list's elements, in order: list answers concatenated, absent single answers dropped.
 
@@ -23785,8 +24497,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -23795,7 +24507,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_requirements_semantic(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_requirements_semantic(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features whose type conforms to Requirements::RequirementCheck, as the Pilot
         navigation API's semanticRequirements; refused where the model's library has no
         Requirements::RequirementCheck. Over the list's elements, in order: list answers
@@ -23808,8 +24520,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -23845,7 +24557,55 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_state(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[StateUsage]:
+    @overload
+    def find_stakeholders(self: ElementList[_T_RequirementDefinition], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[PartUsage]:
+        """The stakeholders of a requirement, scoped like the kind lists. With scope all and
+        libraries all, the specification's stakeholderParameter (the library declares none: its
+        `stakeholders` are not stakeholder parameters). Over the list's elements, in order: list
+        answers concatenated, absent single answers dropped.
+
+        Args:
+            scope: Which members a list reads: the type's own, those it inherits, or both. A list of
+                features gives its own first; a list of members or definitions, outside the owned
+                scope, is in the backend's order. For a namespace's members, inherited includes
+                imported. Default: Scope.OWNED.
+            visibility: Which visibilities a list keeps: every one, public and protected, or public
+                only. Default: VisibilityFilter.ANY.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
+
+        Returns:
+            The elements, in order.
+
+        Raises:
+            NotAnswered: Where the backend cannot answer a property or operation this member reads;
+                the message names it. If the member refuses for one element, the call refuses.
+        """
+    @overload
+    def find_stakeholders(self: ElementList[_T_RequirementUsage], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[PartUsage]:
+        """The stakeholders of a requirement, scoped like the kind lists. With scope all and
+        libraries all, the specification's stakeholderParameter (the library declares none: its
+        `stakeholders` are not stakeholder parameters). Over the list's elements, in order: list
+        answers concatenated, absent single answers dropped.
+
+        Args:
+            scope: Which members a list reads: the type's own, those it inherits, or both. A list of
+                features gives its own first; a list of members or definitions, outside the owned
+                scope, is in the backend's order. For a namespace's members, inherited includes
+                imported. Default: Scope.OWNED.
+            visibility: Which visibilities a list keeps: every one, public and protected, or public
+                only. Default: VisibilityFilter.ANY.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
+
+        Returns:
+            The elements, in order.
+
+        Raises:
+            NotAnswered: Where the backend cannot answer a property or operation this member reads;
+                the message names it. If the member refuses for one element, the call refuses.
+        """
+    def find_state(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[StateUsage]:
         """The state with this simple (effective) name, or none: part :>> wheels is found as wheels.
         Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -23858,8 +24618,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -23868,7 +24628,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_state_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ...) -> ElementList[StateDefinition]:
+    def find_state_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[StateDefinition]:
         """The stateDef with this simple (effective) name, or none. Over the list's elements, in
         order: list answers concatenated, absent single answers dropped.
 
@@ -23878,6 +24638,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -23886,7 +24648,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_state_defs(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[StateDefinition]:
+    def find_state_defs(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[StateDefinition]:
         """The stateDefs of this namespace: owned, imported (and inherited) only, or both. Over the
         list's elements, in order: list answers concatenated, absent single answers dropped.
 
@@ -23895,6 +24657,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -23903,7 +24667,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_state_defs_semantic(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[Type]:
+    def find_state_defs_semantic(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Type]:
         """The types that specialize States::StateAction; refused where the model's library has no
         States::StateAction. Over the list's elements, in order: list answers concatenated, absent
         single answers dropped.
@@ -23913,6 +24677,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -23922,7 +24688,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_states(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[StateUsage]:
+    def find_states(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[StateUsage]:
         """The states of this type. Over the list's elements, in order: list answers concatenated,
         absent single answers dropped.
 
@@ -23933,8 +24699,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -23943,7 +24709,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_states_exact(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[StateUsage]:
+    def find_states_exact(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[StateUsage]:
         """The states whose metaclass is exactly StateUsage, its subkinds left out. Over the list's
         elements, in order: list answers concatenated, absent single answers dropped.
 
@@ -23954,8 +24720,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -23964,7 +24730,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_states_semantic(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_states_semantic(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features whose type conforms to States::StateAction, as the Pilot navigation API's
         semanticStates; refused where the model's library has no States::StateAction. Over the
         list's elements, in order: list answers concatenated, absent single answers dropped.
@@ -23976,14 +24742,74 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
 
         Raises:
             Refused: Where the definition gives no answer for this element, as described above.
+            NotAnswered: Where the backend cannot answer a property or operation this member reads;
+                the message names it. If the member refuses for one element, the call refuses.
+        """
+    @overload
+    def find_subject(self: ElementList[_T_CaseDefinition]) -> ElementList[Usage]:
+        """The subject of a case or requirement, owned or inherited: its own where it declares one
+        (which redefines the one it inherits), else the one it inherits, from the library at the
+        latest (a requirement's `RequirementCheck::subj`). The specification's subjectParameter.
+        Over the list's elements, in order: list answers concatenated, absent single answers
+        dropped.
+
+        Returns:
+            The elements, in order.
+
+        Raises:
+            NotAnswered: Where the backend cannot answer a property or operation this member reads;
+                the message names it. If the member refuses for one element, the call refuses.
+        """
+    @overload
+    def find_subject(self: ElementList[_T_CaseUsage]) -> ElementList[Usage]:
+        """The subject of a case or requirement, owned or inherited: its own where it declares one
+        (which redefines the one it inherits), else the one it inherits, from the library at the
+        latest (a requirement's `RequirementCheck::subj`). The specification's subjectParameter.
+        Over the list's elements, in order: list answers concatenated, absent single answers
+        dropped.
+
+        Returns:
+            The elements, in order.
+
+        Raises:
+            NotAnswered: Where the backend cannot answer a property or operation this member reads;
+                the message names it. If the member refuses for one element, the call refuses.
+        """
+    @overload
+    def find_subject(self: ElementList[_T_RequirementDefinition]) -> ElementList[Usage]:
+        """The subject of a case or requirement, owned or inherited: its own where it declares one
+        (which redefines the one it inherits), else the one it inherits, from the library at the
+        latest (a requirement's `RequirementCheck::subj`). The specification's subjectParameter.
+        Over the list's elements, in order: list answers concatenated, absent single answers
+        dropped.
+
+        Returns:
+            The elements, in order.
+
+        Raises:
+            NotAnswered: Where the backend cannot answer a property or operation this member reads;
+                the message names it. If the member refuses for one element, the call refuses.
+        """
+    @overload
+    def find_subject(self: ElementList[_T_RequirementUsage]) -> ElementList[Usage]:
+        """The subject of a case or requirement, owned or inherited: its own where it declares one
+        (which redefines the one it inherits), else the one it inherits, from the library at the
+        latest (a requirement's `RequirementCheck::subj`). The specification's subjectParameter.
+        Over the list's elements, in order: list answers concatenated, absent single answers
+        dropped.
+
+        Returns:
+            The elements, in order.
+
+        Raises:
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
@@ -23999,7 +24825,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_subsetting_features_of(self: ElementList[_T_Type], feature: Feature, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_subsetting_features_of(self: ElementList[_T_Type], feature: Feature, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features of this type that are, or specialize, feature (the wheels among a vehicle's
         parts), scoped. Over the list's elements, in order: list answers concatenated, absent single
         answers dropped.
@@ -24012,8 +24838,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -24022,7 +24848,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_transition(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[TransitionUsage]:
+    def find_transition(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[TransitionUsage]:
         """The transition with this simple (effective) name, or none: part :>> wheels is found as
         wheels. Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -24035,8 +24861,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -24045,7 +24871,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_transitions(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[TransitionUsage]:
+    def find_transitions(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[TransitionUsage]:
         """The transitions of this type. Over the list's elements, in order: list answers
         concatenated, absent single answers dropped.
 
@@ -24056,8 +24882,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -24078,11 +24904,12 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_unit(self: ElementList[_T_Expression]) -> ElementList[Element]:
-        """The unit a number literal is written in (1500 [kg], -5 [kg]: the element the reference
-        names, SI::kilogram); none for a literal without a unit; refused for anything else, whose
-        unit needs evaluation (3 [m/s], 2 * x). On a feature: findValue().findUnit(). Over the
-        list's elements, in order: list answers concatenated, absent single answers dropped.
+    def find_unit(self: ElementList[_T_Expression]) -> ElementList[Expression]:
+        """The unit a value is written in, as written: the expression in the brackets (1500 [kg], -5
+        [kg]: the reference to the unit, whose referent is SI::kilogram; 3 [m/s]: the expression
+        m/s). None for a literal without a unit; refused for anything else, which has no unit
+        written (2 * x). On a feature: findValue().findUnit(). Over the list's elements, in order:
+        list answers concatenated, absent single answers dropped.
 
         Returns:
             The elements, in order.
@@ -24103,7 +24930,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_usage(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Usage]:
+    def find_usage(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Usage]:
         """The usage with this simple (effective) name, or none: part :>> wheels is found as wheels.
         Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -24116,8 +24943,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -24126,7 +24953,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_usages(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Usage]:
+    def find_usages(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Usage]:
         """The usages of this type. Over the list's elements, in order: list answers concatenated,
         absent single answers dropped.
 
@@ -24137,8 +24964,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -24147,7 +24974,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_use_case(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[UseCaseUsage]:
+    def find_use_case(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[UseCaseUsage]:
         """The useCase with this simple (effective) name, or none: part :>> wheels is found as
         wheels. Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -24160,8 +24987,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -24170,7 +24997,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_use_case_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ...) -> ElementList[UseCaseDefinition]:
+    def find_use_case_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[UseCaseDefinition]:
         """The useCaseDef with this simple (effective) name, or none. Over the list's elements, in
         order: list answers concatenated, absent single answers dropped.
 
@@ -24180,6 +25007,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -24188,7 +25017,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_use_case_defs(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[UseCaseDefinition]:
+    def find_use_case_defs(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[UseCaseDefinition]:
         """The useCaseDefs of this namespace: owned, imported (and inherited) only, or both. Over
         the list's elements, in order: list answers concatenated, absent single answers dropped.
 
@@ -24197,6 +25026,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -24205,7 +25036,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_use_case_defs_semantic(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[Type]:
+    def find_use_case_defs_semantic(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Type]:
         """The types that specialize UseCases::UseCase; refused where the model's library has no
         UseCases::UseCase. Over the list's elements, in order: list answers concatenated, absent
         single answers dropped.
@@ -24215,6 +25046,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -24224,7 +25057,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_use_cases(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[UseCaseUsage]:
+    def find_use_cases(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[UseCaseUsage]:
         """The useCases of this type. Over the list's elements, in order: list answers concatenated,
         absent single answers dropped.
 
@@ -24235,8 +25068,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -24245,7 +25078,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_use_cases_exact(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[UseCaseUsage]:
+    def find_use_cases_exact(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[UseCaseUsage]:
         """The useCases whose metaclass is exactly UseCaseUsage, its subkinds left out. Over the
         list's elements, in order: list answers concatenated, absent single answers dropped.
 
@@ -24256,8 +25089,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -24266,7 +25099,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_use_cases_semantic(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_use_cases_semantic(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features whose type conforms to UseCases::UseCase, as the Pilot navigation API's
         semanticUseCases; refused where the model's library has no UseCases::UseCase. Over the
         list's elements, in order: list answers concatenated, absent single answers dropped.
@@ -24278,8 +25111,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -24312,7 +25145,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_verification_case(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[VerificationCaseUsage]:
+    def find_verification_case(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[VerificationCaseUsage]:
         """The verificationCase with this simple (effective) name, or none: part :>> wheels is found
         as wheels. Over the list's elements, in order: list answers concatenated, absent single
         answers dropped.
@@ -24325,8 +25158,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -24335,7 +25168,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_verification_case_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ...) -> ElementList[VerificationCaseDefinition]:
+    def find_verification_case_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[VerificationCaseDefinition]:
         """The verificationCaseDef with this simple (effective) name, or none. Over the list's
         elements, in order: list answers concatenated, absent single answers dropped.
 
@@ -24345,6 +25178,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -24353,7 +25188,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_verification_case_defs(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[VerificationCaseDefinition]:
+    def find_verification_case_defs(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[VerificationCaseDefinition]:
         """The verificationCaseDefs of this namespace: owned, imported (and inherited) only, or
         both. Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -24363,6 +25198,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -24371,7 +25208,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_verification_case_defs_semantic(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[Type]:
+    def find_verification_case_defs_semantic(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Type]:
         """The types that specialize VerificationCases::VerificationCase; refused where the model's
         library has no VerificationCases::VerificationCase. Over the list's elements, in order: list
         answers concatenated, absent single answers dropped.
@@ -24381,6 +25218,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -24390,7 +25229,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_verification_cases(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[VerificationCaseUsage]:
+    def find_verification_cases(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[VerificationCaseUsage]:
         """The verificationCases of this type. Over the list's elements, in order: list answers
         concatenated, absent single answers dropped.
 
@@ -24401,8 +25240,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -24411,7 +25250,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_verification_cases_semantic(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_verification_cases_semantic(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features whose type conforms to VerificationCases::VerificationCase, as the Pilot
         navigation API's semanticVerificationCases; refused where the model's library has no
         VerificationCases::VerificationCase. Over the list's elements, in order: list answers
@@ -24424,8 +25263,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -24435,7 +25274,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_view(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ViewUsage]:
+    def find_view(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ViewUsage]:
         """The view with this simple (effective) name, or none: part :>> wheels is found as wheels.
         Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -24448,8 +25287,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -24458,7 +25297,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_view_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ...) -> ElementList[ViewDefinition]:
+    def find_view_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[ViewDefinition]:
         """The viewDef with this simple (effective) name, or none. Over the list's elements, in
         order: list answers concatenated, absent single answers dropped.
 
@@ -24468,6 +25307,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -24476,7 +25317,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_view_defs(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[ViewDefinition]:
+    def find_view_defs(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[ViewDefinition]:
         """The viewDefs of this namespace: owned, imported (and inherited) only, or both. Over the
         list's elements, in order: list answers concatenated, absent single answers dropped.
 
@@ -24485,6 +25326,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -24493,7 +25336,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_view_defs_semantic(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[Type]:
+    def find_view_defs_semantic(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Type]:
         """The types that specialize Views::View; refused where the model's library has no
         Views::View. Over the list's elements, in order: list answers concatenated, absent single
         answers dropped.
@@ -24503,6 +25346,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -24512,7 +25357,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_viewpoint(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ViewpointUsage]:
+    def find_viewpoint(self: ElementList[_T_Type], name: str, scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ViewpointUsage]:
         """The viewpoint with this simple (effective) name, or none: part :>> wheels is found as
         wheels. Over the list's elements, in order: list answers concatenated, absent single answers
         dropped.
@@ -24525,8 +25370,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -24535,7 +25380,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_viewpoint_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ...) -> ElementList[ViewpointDefinition]:
+    def find_viewpoint_def(self: ElementList[_T_Namespace], name: str, scope: Scope = ..., libraries: Libraries = ...) -> ElementList[ViewpointDefinition]:
         """The viewpointDef with this simple (effective) name, or none. Over the list's elements, in
         order: list answers concatenated, absent single answers dropped.
 
@@ -24545,6 +25390,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -24553,7 +25400,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_viewpoint_defs(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[ViewpointDefinition]:
+    def find_viewpoint_defs(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[ViewpointDefinition]:
         """The viewpointDefs of this namespace: owned, imported (and inherited) only, or both. Over
         the list's elements, in order: list answers concatenated, absent single answers dropped.
 
@@ -24562,6 +25409,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -24570,7 +25419,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_viewpoint_defs_semantic(self: ElementList[_T_Namespace], scope: Scope = ...) -> ElementList[Type]:
+    def find_viewpoint_defs_semantic(self: ElementList[_T_Namespace], scope: Scope = ..., libraries: Libraries = ...) -> ElementList[Type]:
         """The types that specialize Views::ViewpointCheck; refused where the model's library has no
         Views::ViewpointCheck. Over the list's elements, in order: list answers concatenated, absent
         single answers dropped.
@@ -24580,6 +25429,8 @@ class ElementList(list[_E]):
                 features gives its own first; a list of members or definitions, outside the owned
                 scope, is in the backend's order. For a namespace's members, inherited includes
                 imported. Default: Scope.OWNED.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -24589,7 +25440,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_viewpoints(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ViewpointUsage]:
+    def find_viewpoints(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ViewpointUsage]:
         """The viewpoints of this type. Over the list's elements, in order: list answers
         concatenated, absent single answers dropped.
 
@@ -24600,8 +25451,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -24610,7 +25461,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_viewpoints_semantic(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_viewpoints_semantic(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features whose type conforms to Views::ViewpointCheck, as the Pilot navigation API's
         semanticViewpoints; refused where the model's library has no Views::ViewpointCheck. Over the
         list's elements, in order: list answers concatenated, absent single answers dropped.
@@ -24622,8 +25473,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -24633,7 +25484,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_views(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[ViewUsage]:
+    def find_views(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[ViewUsage]:
         """The views of this type. Over the list's elements, in order: list answers concatenated,
         absent single answers dropped.
 
@@ -24644,8 +25495,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.
@@ -24654,7 +25505,7 @@ class ElementList(list[_E]):
             NotAnswered: Where the backend cannot answer a property or operation this member reads;
                 the message names it. If the member refuses for one element, the call refuses.
         """
-    def find_views_semantic(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., library: bool = ...) -> ElementList[Feature]:
+    def find_views_semantic(self: ElementList[_T_Type], scope: Scope = ..., visibility: VisibilityFilter = ..., libraries: Libraries = ...) -> ElementList[Feature]:
         """The features whose type conforms to Views::View, as the Pilot navigation API's
         semanticViews; refused where the model's library has no Views::View. Over the list's
         elements, in order: list answers concatenated, absent single answers dropped.
@@ -24666,8 +25517,8 @@ class ElementList(list[_E]):
                 imported. Default: Scope.OWNED.
             visibility: Which visibilities a list keeps: every one, public and protected, or public
                 only. Default: VisibilityFilter.ANY.
-            library: Whether members inherited from the standard library's types are kept (a user's
-                library package counts as model). Default: False.
+            libraries: Which libraries' contributions are kept: none, the user's library packages,
+                or all (the standard library's types and packages too). Default: Libraries.USER.
 
         Returns:
             The elements, in order.

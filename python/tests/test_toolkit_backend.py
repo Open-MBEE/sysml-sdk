@@ -151,3 +151,43 @@ def test_members_of_element_on_the_runtime_base(sizes):
 
     assert "name" in vars(Element) and "owner" in vars(Element)  # declared on the base itself
     assert sizes.resolve("Sizes::Light").owner.name == "Sizes"
+
+
+def test_value_of_answers_a_bound_and_infinity_for_star():
+    """MultiplicityRange::valueOf answers an UnlimitedNatural: a bound's number, and `*` as
+    math.inf, as the convenience members' bounds do."""
+    import math
+
+    from sysml.base import Model
+    from sysml.toolkit import ToolkitBackend
+
+    be = ToolkitBackend.open(sources={"bounds.sysml": "package Bounds { part a[2..*]; part b[3]; }"})
+    try:
+        m = Model(be)
+        [a] = [e for e in m.resolve("Bounds::a").ownedElement if e.metaclass_name == "MultiplicityRange"]
+        [b] = [e for e in m.resolve("Bounds::b").ownedElement if e.metaclass_name == "MultiplicityRange"]
+        assert a.valueOf(a.lowerBound) == 2
+        assert a.valueOf(a.upperBound) == math.inf
+        assert b.valueOf(b.upperBound) == 3
+    finally:
+        be.close()
+
+
+def test_evaluate_refuses_a_result_the_toolkit_gives_as_values():
+    """Where the SysML Toolkit evaluates an expression to values, not to the literal expressions the
+    specification describes, evaluate refuses and names the values; a result that is an element
+    answers. When the SysML Toolkit answers elements here, the refusal goes and this test with it."""
+    from sysml import NotImplementedInToolkit
+    from sysml.base import Model
+    from sysml.toolkit import ToolkitBackend
+
+    be = ToolkitBackend.open(sources={"values.sysml": "package Values { attribute n = 2; attribute k = n; }"})
+    try:
+        m = Model(be)
+        values = m.resolve("Values")
+        [literal] = m.resolve("Values::n").find_value().evaluate(values)
+        assert literal.metaclass_name == "LiteralInteger" and literal.value == 2
+        with pytest.raises(NotImplementedInToolkit, match=r"gives the result as values \(2\)"):
+            m.resolve("Values::k").find_value().evaluate(values)
+    finally:
+        be.close()

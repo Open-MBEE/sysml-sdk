@@ -6,11 +6,11 @@ member's contexts (NOT_APPLICABLE otherwise), converts the arguments, and calls 
 abi/src/convenience.rs: the family members a generic body per variant with the kind's metaclass or
 library type, the others a body of their own, named after the member.
 
-C types (tools/naming.py, `convenience_abi`): a Scope or VisibilityFilter is a uint32_t (the literal's
+C types (tools/naming.py, `convenience_abi`): a Scope, VisibilityFilter or Libraries is a uint32_t (the literal's
 index), a Boolean a bool, a String a Str, an element a Handle. Results: an element list Handles, one
 element Ref, a Boolean Bool, an Integer or UnlimitedNatural Int (`*` is INT64_MAX), a Real Real, a list of
 strings Str (JSON), a literal Str (tagged JSON), a name-keyed map Str (JSON pairs of a name and a handle, as
-a decimal string). A digest over the functions' signatures is embedded, so a language core can refuse a
+a decimal string), a quantity Str (JSON: the number as a tagged literal, the unit's handle or null). A digest over the functions' signatures is embedded, so a language core can refuse a
 library generated from a different contract.
 """
 
@@ -28,24 +28,25 @@ CRATE_ITEMS = ["read", "read_str", "Bool", "Handle", "Handles", "Int", "Real", "
 USES = object()
 
 RUST_PARAM = {"enum": "u32", "Boolean": "bool", "String": "*const Str", "element": "Handle"}
-OUT_TYPE = {"H": "Handles", "R": "Ref", "B": "Bool", "I": "Int", "F": "Real", "T": "Str", "L": "Str", "M": "Str"}
+OUT_TYPE = {"H": "Handles", "R": "Ref", "B": "Bool", "I": "Int", "F": "Real", "T": "Str", "L": "Str", "M": "Str",
+            "Q": "Str"}
 PUT = {"H": "put_handles", "R": "put_reference", "B": "put_flag", "I": "put_integer", "F": "put_real",
-       "T": "put_text", "L": "put_text", "M": "put_text"}
+       "T": "put_text", "L": "put_text", "M": "put_text", "Q": "put_text"}
 
 # The generic body of each family variant, and what it takes from the record.
 FAMILY_BODY = {
-    ("kindLists", "list"): ("kind_list", "scope, visibility, library", "kindMetaclass"),
-    ("kindLists", "exact"): ("kind_exact", "scope, visibility, library", "returns"),
-    ("kindLists", "semantic"): ("kind_semantic", "scope, visibility, library", "libraryType"),
+    ("kindLists", "list"): ("kind_list", "scope, visibility, libraries", "kindMetaclass"),
+    ("kindLists", "exact"): ("kind_exact", "scope, visibility, libraries", "returns"),
+    ("kindLists", "semantic"): ("kind_semantic", "scope, visibility, libraries", "libraryType"),
     ("kindLists", "semanticTest"): ("semantic_test", "", "libraryType"),
-    ("kindLists", "byName"): ("kind_by_name", "&name, scope, visibility, library", "kindMetaclass"),
-    ("memberLists", "list"): ("member_list", "scope, visibility, library", "kindMetaclass"),
-    ("memberLists", "byName"): ("member_by_name", "&name, scope, visibility, library", "kindMetaclass"),
-    ("definitionLists", "list"): ("def_list", "scope", "kindMetaclass"),
-    ("definitionLists", "exact"): ("def_exact", "scope", "returns"),
-    ("definitionLists", "semantic"): ("def_semantic", "scope", "libraryType"),
-    ("definitionLists", "byName"): ("def_by_name", "&name, scope", "kindMetaclass"),
-    ("definitionLists", "nameMap"): ("def_name_map", "scope", "kindMetaclass"),
+    ("kindLists", "byName"): ("kind_by_name", "&name, scope, visibility, libraries", "kindMetaclass"),
+    ("memberLists", "list"): ("member_list", "scope, visibility, libraries", "kindMetaclass"),
+    ("memberLists", "byName"): ("member_by_name", "&name, scope, visibility, libraries", "kindMetaclass"),
+    ("definitionLists", "list"): ("def_list", "scope, libraries", "kindMetaclass"),
+    ("definitionLists", "exact"): ("def_exact", "scope, libraries", "returns"),
+    ("definitionLists", "semantic"): ("def_semantic", "scope, libraries", "libraryType"),
+    ("definitionLists", "byName"): ("def_by_name", "&name, scope, libraries", "kindMetaclass"),
+    ("definitionLists", "nameMap"): ("def_name_map", "scope, libraries", "kindMetaclass"),
 }
 
 
@@ -99,7 +100,7 @@ def main() -> None:
         for p, kind in zip(m["params"], params):
             n = ident(p["name"])
             if kind == "enum":
-                conv = "scope" if p["type"]["type"] == "Scope" else "visibility"
+                conv = {"Scope": "scope", "VisibilityFilter": "visibility", "Libraries": "libraries"}[p["type"]["type"]]
                 out.append(f"    let {n} = match c::{conv}(s, {n}) {{ Ok(x) => x, Err(st) => return st }};")
             elif kind == "String":
                 out.append(f'    let {n} = match read_str(&*{n}) {{ Ok(x) => x, Err(st) => return s.fail(st, "{name}: {n} is not UTF-8") }};')

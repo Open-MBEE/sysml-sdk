@@ -1,8 +1,8 @@
 [package]
 name = "sysmlv2-abi"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2021"
-description = "C ABI over the SysML Toolkit: one function per specification member, read-only"
+description = "C ABI over the SysML Toolkit: one function per specification member, and edits"
 license = "Apache-2.0"
 publish = false
 
@@ -11,6 +11,7 @@ publish = false
 [dependencies]
 sysmlv2-model = { path = "../../sysml-toolkit/crates/sysmlv2-model" }
 sysmlv2-transform = { path = "../../sysml-toolkit/crates/sysmlv2-transform" }
+sysmlv2-syntax = { path = "../../sysml-toolkit/crates/sysmlv2-syntax" }
 serde_json = "1"
 
 [lib]

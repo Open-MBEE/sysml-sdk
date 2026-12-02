@@ -43,6 +43,23 @@ public static class EngineChecks
                 Ok(name == "P" ? "1" : name == "P::A" ? "2" : null);
                 continue;
             }
+            // An edit opens without a libraries field by default; with one, the engine says which it was given.
+            if (cmd == "editBegin")
+            {
+                if (req["libraries"] is { } libraries) Err("invalid", "libraries " + libraries.GetValue<string>());
+                else Ok(null);
+                continue;
+            }
+            if (cmd == "editAbort") { Ok(null); continue; }
+            if (cmd == "find")
+            {
+                // findLibraryKind answers an enumeration literal as a literal holding its name; a list echoes
+                // the literals of its arguments, as the engine received them.
+                var member = req["member"]!.GetValue<string>();
+                if (member == "findLibraryKind") Ok(new JsonObject { ["string"] = "user" });
+                else Err("refused", string.Join(",", req["args"]!.AsObject().Select(kv => $"{kv.Key}={kv.Value}")));
+                continue;
+            }
             if (h is null || !elements.ContainsKey(h)) { Err("gone", $"no element {h}"); continue; }
             var (mc, n, qn) = elements[h];
             if (cmd == "metaclass") { Ok(mc); continue; }
@@ -97,6 +114,14 @@ public static class EngineChecks
             var gone = false;
             try { be.Metaclass("9"); } catch (GoneException) { gone = true; }
             Check(gone, "gone is GoneException");
+            m.Edit().Abort();
+            var asked = "";
+            try { m.Edit(Libraries.User); } catch (RefusedException e) { asked = e.Message; }
+            Check(asked == "Test engine: libraries user", $"editBegin carries libraries by its literal: {asked}");
+            Check(a.FindLibraryKind() == "user", "an enumeration literal answers its name");
+            var args = "";
+            try { a.FindParts(Scope.Inherited, VisibilityFilter.Public, Libraries.All); } catch (NotAnsweredException e) { args = e.Message; }
+            Check(args == "Test engine: scope=inherited,visibility=public,libraries=all", $"find passes the literals by name: {args}");
         }
         var missing = false;
         try { EngineBackend.Start(new[] { Path.Combine(Path.GetTempPath(), "no-such-engine-" + Guid.NewGuid()) }); }

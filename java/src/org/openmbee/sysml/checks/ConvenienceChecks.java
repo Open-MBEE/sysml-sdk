@@ -19,6 +19,7 @@ import java.util.Map;
 import org.openmbee.sysml.Backend;
 import org.openmbee.sysml.Element;
 import org.openmbee.sysml.Json;
+import org.openmbee.sysml.Libraries;
 import org.openmbee.sysml.Literal;
 import org.openmbee.sysml.Model;
 import org.openmbee.sysml.NotAnsweredException;
@@ -303,6 +304,9 @@ public final class ConvenienceChecks {
 
     @SuppressWarnings("unchecked")
     private static boolean matches(Model model, Object expected, Object actual) throws Exception {
+        if (actual instanceof org.openmbee.sysml.Quantity q)  // {number, unit}, no unit where it has none
+            return expected instanceof Map<?, ?> m && !m.containsKey("@type") && matches(model, m.get("number"), q.number())
+                    && (m.containsKey("unit") ? matches(model, m.get("unit"), q.unit()) : q.unit() == null);
         if (expected instanceof Map<?, ?> m && m.containsKey("@type")) {
             if (!(actual instanceof Element el) || !el.$metaclass().equals(m.get("@type"))) return false;
             for (var e : ((Map<String, Object>) m).entrySet())
@@ -340,6 +344,7 @@ public final class ConvenienceChecks {
             switch ((String) t.get("kind")) {
                 case "enum" -> {
                     if (t.get("type").equals("Scope")) { types[i] = Scope.class; values[i] = Scope.valueOf(((String) v).toUpperCase()); }
+                    else if (t.get("type").equals("Libraries")) { types[i] = Libraries.class; values[i] = Libraries.of((String) v); }
                     else { types[i] = VisibilityFilter.class; values[i] = VisibilityFilter.valueOf(((String) v).toUpperCase()); }
                 }
                 case "element" -> {

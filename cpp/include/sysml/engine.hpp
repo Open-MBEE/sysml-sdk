@@ -20,6 +20,7 @@
 #include <string>
 #include <string_view>
 #include <thread>
+#include <typeinfo>
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -367,6 +368,66 @@ public:
         return ask("allHandles", nlohmann::json::object()).get<std::vector<std::string>>();
     }
 
+    // -- edits: the edit contract's requests (docs/engine-protocol.md); an engine that does not edit answers
+    // the first as a command it does not know. A handle denotes one element for as long as the engine runs.
+
+    bool handles_are_identity() const override { return true; }
+    /// An engine answers edits (one that does not answers edit_begin with read_only).
+    bool can_edit() const override { return true; }
+
+    /// editBegin, with `libraries` only when it is not None, so that an engine that predates the field
+    /// opens the edit as before.
+    void edit_begin(Libraries libraries) override {
+        nlohmann::json fields = nlohmann::json::object();
+        if (libraries != Libraries::None) fields["libraries"] = literal(libraries);
+        try {
+            ask("editBegin", std::move(fields));
+        } catch (const sdk_error& e) {
+            // a request the engine does not define (badRequest) is the base sdk_error: an engine without edits
+            if (typeid(e) == typeid(sdk_error)) throw read_only(t_->engine + ": this engine does not edit");
+            throw;
+        }
+    }
+
+    void edit_abort() override { ask("editAbort", nlohmann::json::object()); }
+
+    void edit_create_value(const std::string& handle, const nlohmann::json& value, std::optional<bool> is_default,
+                           std::optional<bool> is_initial, const std::optional<std::string>& place) override {
+        nlohmann::json f = {{"h", handle}, {"value", value}};
+        f["isDefault"] = is_default ? nlohmann::json(*is_default) : nlohmann::json(nullptr);
+        f["isInitial"] = is_initial ? nlohmann::json(*is_initial) : nlohmann::json(nullptr);
+        f["place"] = place ? nlohmann::json(*place) : nlohmann::json(nullptr);
+        ask("editCreateValue", std::move(f));
+    }
+
+    void edit_clear_value(const std::string& handle, const std::optional<std::string>& place) override {
+        ask("editClearValue", {{"h", handle}, {"place", place ? nlohmann::json(*place) : nlohmann::json(nullptr)}});
+    }
+
+    void edit_set(const std::string& handle, const std::string& property, const nlohmann::json& value) override {
+        ask("editSet", {{"h", handle}, {"property", property}, {"value", value}});
+    }
+
+    std::string edit_new_owned(const std::string& owner, const std::string& containment, const std::string& metaclass,
+                               const nlohmann::json& properties) override {
+        return ask("editNewOwned", {{"owner", owner}, {"containment", containment}, {"metaclass", metaclass},
+                                    {"properties", properties}}).get<std::string>();
+    }
+
+    void edit_discard(const std::string& handle) override { ask("editDiscard", {{"h", handle}}); }
+    void edit_remove(const std::string& handle) override { ask("editRemove", {{"h", handle}}); }
+    nlohmann::json references_to(const std::string& handle) override { return ask("referencesTo", {{"h", handle}}); }
+
+    nlohmann::json edit_check() override { return ask("editCheck", nlohmann::json::object()); }
+
+    /// The commit's report. The model changed: what was read before is read anew.
+    nlohmann::json edit_commit() override {
+        nlohmann::json report = ask("editCommit", nlohmann::json::object());
+        values_.clear();
+        metaclass_.clear();
+        return report;
+    }
+
     /// A specification operation, evaluated by the engine. Elements are passed as references, lists
     /// element by element.
     nlohmann::json call(const std::string& handle, std::string_view op, const nlohmann::json& args) const override {
@@ -436,6 +497,7 @@ private:
         const auto& error = answer["error"];
         const std::string kind = error.value("kind", ""), message = error.value("message", "");
         if (kind == "gone") throw gone(message);
+        if (kind == "pending") throw pending(message);
         if (kind == "notApplicable") throw not_applicable(message);
         if (kind == "refused") throw not_answered(t_->engine + ": " + message);
         if (kind == "invalid") throw refused(t_->engine + ": " + message);

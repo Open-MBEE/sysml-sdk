@@ -11,9 +11,104 @@ import org.openmbee.sysml.classes.ClassMap;
 public final class Model {
     private final Backend backend;
     private final Map<String, Element> cache = new HashMap<>();
+    private Edit openEdit;
 
     public Model(Backend backend) {
         this.backend = backend;
+    }
+
+    /**
+     * Open an edit on this model ({@link Edit}): collect changes, then {@link Edit#check()} or
+     * {@link Edit#commit()} them, all or none, or {@link Edit#abort()} them. One edit is open per model at a
+     * time; while it is open, the changes called on the model's elements go into it, and reads see the model
+     * as it was before it. {@link #edit(java.util.function.Consumer)} commits or aborts for you.
+     *
+     * <p>The edit changes the model's own elements only: a change to a library element is refused;
+     * {@link #edit(Libraries)} opens one that may change libraries too.
+     *
+     * @throws ReadOnlyException on a backend that does not edit (a payload model)
+     * @throws RefusedException while another edit is open on the model
+     */
+    public Edit edit() {
+        return edit(Libraries.NONE);
+    }
+
+    /**
+     * Open an edit on this model, as {@link #edit()}, that may change the libraries {@code libraries} says:
+     * {@link Libraries#NONE} the model's own elements only (the default), {@link Libraries#USER} a user's
+     * library packages too, {@link Libraries#ALL} the standard library too. A change to any other library
+     * element is refused.
+     *
+     * @throws ReadOnlyException on a backend that does not edit (a payload model)
+     * @throws RefusedException while another edit is open on the model
+     */
+    public Edit edit(Libraries libraries) {
+        if (!(backend instanceof EditBackend editing))
+            throw new ReadOnlyException(backend.getClass().getSimpleName() + ": this backend does not edit");
+        return new Edit(this, editing, libraries);
+    }
+
+    /**
+     * Make the changes {@code changes} makes in one edit: open it, run {@code changes} on it, and commit it
+     * when {@code changes} returns normally (unless it closed the edit itself). When {@code changes} throws,
+     * or the commit is refused, the edit is aborted and the exception propagates; the model is unchanged.
+     *
+     * <pre>{@code
+     * EditReport report = model.edit(e -> vehicle.setDeclaredName("Truck"));
+     * }</pre>
+     *
+     * @return the commit's report; null when {@code changes} aborted the edit
+     * @throws ReadOnlyException on a backend that does not edit (a payload model)
+     */
+    public EditReport edit(java.util.function.Consumer<Edit> changes) {
+        return edit(Libraries.NONE, changes);
+    }
+
+    /**
+     * Make the changes {@code changes} makes in one edit that may change the libraries {@code libraries} says
+     * ({@link #edit(Libraries)}), committed or aborted as {@link #edit(java.util.function.Consumer)} does.
+     *
+     * @return the commit's report; null when {@code changes} aborted the edit
+     * @throws ReadOnlyException on a backend that does not edit (a payload model)
+     */
+    public EditReport edit(Libraries libraries, java.util.function.Consumer<Edit> changes) {
+        Edit e = edit(libraries);
+        try {
+            changes.accept(e);
+        } catch (RuntimeException | Error t) {
+            abortAfter(e, t);
+            throw t;
+        }
+        if (e.isOpen()) {
+            try {
+                e.commit();
+            } catch (RuntimeException | Error t) {
+                abortAfter(e, t);
+                throw t;
+            }
+        }
+        return e.report();
+    }
+
+    private static void abortAfter(Edit e, Throwable cause) {
+        try {
+            e.abort();
+        } catch (RuntimeException x) {
+            cause.addSuppressed(x);
+        }
+    }
+
+    /** The edit open on this model, or null. */
+    Edit openEdit() {
+        return openEdit;
+    }
+
+    void openEdit(Edit e) {
+        openEdit = e;
+    }
+
+    void closeEdit(Edit e) {
+        if (openEdit == e) openEdit = null;
     }
 
     public static Model fromFullJson(String json) {
@@ -183,6 +278,21 @@ public final class Model {
     }
 
     /**
+     * {@link #read} for a property whose type is the metaclass {@code kind}: a reference to an
+     * element of another metaclass throws {@link InvalidModelException}, the one answer a read
+     * second-guesses.
+     */
+    public Object read(Element el, String prop, Class<?> kind) {
+        Object v = read(el, prop);
+        for (Object x : v instanceof List<?> l ? l : java.util.Collections.singletonList(v))
+            if (x instanceof Element e && !kind.isInstance(e))
+                throw new InvalidModelException(el.$metaclass() + "." + prop + " (element " + el.$handle()
+                        + "): the model is ill-typed: expected " + kind.getSimpleName() + ", found "
+                        + e.$metaclass() + " (element " + e.$handle() + ")");
+        return v;
+    }
+
+    /**
      * Every generated operation routes through here: the backend evaluates it (the SysML Toolkit
      * answers or refuses; a payload refuses), and the result is wrapped like a property value.
      */
@@ -245,6 +355,7 @@ public final class Model {
             case "real" -> raw instanceof Number n ? Double.valueOf(n.doubleValue()) : raw;
             case "int" -> raw == null ? null : new Literal.IntegerValue(((Number) raw).longValue());
             case "map" -> nameMap(raw, at);
+            case "quantity" -> raw == null ? null : quantity((Map<?, ?>) raw, at);
             default -> raw;
         };
     }
@@ -263,6 +374,17 @@ public final class Model {
 
     /** A literal's value from its tagged JSON ({"integer": 4}, {"real": 0.5}, {"boolean": true},
      * {"string": "a"}, {"unbounded": true}). */
+    /** A quantity from its JSON: {"number": a tagged literal, "unit": an element or null}. */
+    private Quantity quantity(Map<?, ?> raw, String at) {
+        Number number = switch (decodeLiteral(raw.get("number"))) {
+            case Literal.IntegerValue(long v) -> v;
+            case Literal.RealValue(double v) -> v;
+            default -> throw new SdkException(at + ": a quantity's number was expected, not " + raw.get("number"));
+        };
+        Object unit = raw.get("unit");
+        return new Quantity(number, unit == null ? null : (Element) wrap(unit, at));
+    }
+
     public static Literal decodeLiteral(Object raw) {
         Object v = raw instanceof String s ? Json.parse(s) : raw;
         if (v instanceof Map<?, ?> m && m.size() == 1) {

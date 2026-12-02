@@ -30,7 +30,7 @@ import java.util.concurrent.TimeUnit;
  * failure inside the engine, an operation the element's metaclass does not have, or an engine that
  * cannot start raises {@link BackendException}. Not thread-safe.
  */
-public class EngineBackend implements Backend, AutoCloseable {
+public class EngineBackend implements EditBackend, AutoCloseable {
     /** The version of the engine protocol this SDK speaks. */
     public static final int PROTOCOL = 1;
 
@@ -190,6 +190,7 @@ public class EngineBackend implements Backend, AutoCloseable {
         String message = String.valueOf(error.get("message"));
         throw switch (kind) {
             case "gone" -> new GoneException(message);
+            case "pending" -> new PendingException(message);
             case "notApplicable" -> new NotApplicable(message);
             case "refused" -> new NotAnsweredException(engine + ": " + message);
             case "invalid" -> new RefusedException(engine + ": " + message);
@@ -233,6 +234,78 @@ public class EngineBackend implements Backend, AutoCloseable {
         return out;
     }
 
+    // -- edits: the edit contract's requests (docs/engine-protocol.md); an engine that does not edit answers the
+    // first as a command it does not know
+
+    private static Map<String, Object> fields(Object... kv) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        for (int i = 0; i < kv.length; i += 2) m.put((String) kv[i], kv[i + 1]);
+        return m;
+    }
+
+    @Override
+    public void editBegin(Libraries libraries) {
+        try {
+            // the field only when it differs from the default, so an engine that predates it opens the edit as before
+            ask("editBegin", libraries == null || libraries == Libraries.NONE ? Map.of() : Map.of("libraries", libraries.literal()));
+        } catch (SdkException e) {
+            // a request the engine does not define (badRequest) is the base exception: an engine without edits
+            if (e.getClass() == SdkException.class) throw new ReadOnlyException(engine + ": this engine does not edit");
+            throw e;
+        }
+    }
+
+    @Override
+    public void editAbort() {
+        ask("editAbort", Map.of());
+    }
+
+    @Override
+    public void editCreateValue(String feature, String valueJson, Boolean isDefault, Boolean isInitial, String place) {
+        ask("editCreateValue", fields("h", feature, "value", Json.parse(valueJson), "isDefault", isDefault, "isInitial", isInitial, "place", place));
+    }
+
+    @Override
+    public void editClearValue(String feature, String place) {
+        ask("editClearValue", fields("h", feature, "place", place));
+    }
+
+    @Override
+    public void editSet(String handle, String property, String valueJson) {
+        ask("editSet", fields("h", handle, "property", property, "value", Json.parse(valueJson)));
+    }
+
+    @Override
+    public String editNewOwned(String owner, String containment, String metaclass, String propertiesJson) {
+        return String.valueOf(ask("editNewOwned", fields("owner", owner, "containment", containment, "metaclass", metaclass,
+            "properties", Json.parse(propertiesJson))));
+    }
+
+    @Override
+    public void editDiscard(String handle) {
+        ask("editDiscard", fields("h", handle));
+    }
+
+    @Override
+    public void editRemove(String handle) {
+        ask("editRemove", fields("h", handle));
+    }
+
+    @Override
+    public String referencesTo(String handle) {
+        return Json.write(ask("referencesTo", fields("h", handle)));
+    }
+
+    @Override
+    public String editCheck() {
+        return Json.write(ask("editCheck", Map.of()));
+    }
+
+    @Override
+    public String editCommit() {
+        return Json.write(ask("editCommit", Map.of()));
+    }
+
     /** A specification operation, evaluated by the engine. Elements are passed as references, lists
      *  element by element. */
     @Override
@@ -273,7 +346,7 @@ public class EngineBackend implements Backend, AutoCloseable {
         for (int i = 0; i < member.paramNames().length; i++) {
             Object a = args.get(i);
             named.put(member.paramNames()[i], a instanceof Scope s ? s.literal()
-                : a instanceof VisibilityFilter v ? v.literal() : argument(a));
+                : a instanceof VisibilityFilter v ? v.literal() : a instanceof Libraries l ? l.literal() : argument(a));
         }
         return named;
     }

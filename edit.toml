@@ -1,0 +1,478 @@
+# The edit contract: changing a model through the SDK, as data. Version 0: feature values (a feature's own,
+# and in a definition or usage that has the feature) and the declared name; the metamodel layer (setting
+# the properties and relationship ends the specification stores, creating owned relationships and owned
+# related elements); creating a member; removing an element, with a cleanup for what refers to it.
+#
+# A backend implements the contract natively; nothing here is a shared implementation. Every change is
+# made inside an edit (a transaction on one model): the edit collects changes, `check` reports what a
+# commit would do without changing anything, `commit` applies all of them or none, `abort` drops them.
+#
+# The meaning of each change is a post-condition in OCL over specification properties and the
+# convenience members (convenience.toml), read on the model after the commit; `@pre` reads the model
+# before it. A change that cannot satisfy its post-condition is refused before anything is applied.
+# Preconditions say when a change is refused by the contract (`Refused`, with the reason); a backend that
+# cannot make a change the contract allows says so (`NotAnswered`, with the backend's reason).
+#
+# Edits are consistent: a commit that would leave a reference unresolved, or text that does not parse, is
+# refused as a whole, and the model is unchanged. A commit that breaks a validation rule goes through,
+# and the rule is reported among the findings (strict mode, which refuses those too, comes later).
+#
+# References are links to elements, not names. A change leaves every reference on the element it refers to;
+# a backend that writes text respells a reference whose spelling the change would make resolve elsewhere, and
+# answers NotAnswered where it cannot. One exception, redefinition: when an edit creates a redefinition, so that
+# a type T owns a feature g redefining a feature F, then each redefinition of F by a feature of a type that
+# specializes T, where F is no longer inherited after the change, comes to redefine g (redefinition takes the
+# redefined feature out of what is inherited, KerML 8.3.3.3.8: the feature that redefined F there now redefines
+# what replaced it). The report lists each reference so moved.
+#
+# Values are data, never text: numbers, Booleans, strings, a quantity's unit as a library element or as
+# findQuantity reads it (a reference to a unit, or an expression of units such as m / s), a reference as a
+# feature. The backend writes its own notation for them.
+#
+# Element handles survive a commit: a handle taken before it denotes the same element after it, or raises
+# `Gone` when the commit removed the element; it never denotes another element.
+#
+# Call forms. A change is collected into an edit, called on the edit with its receiver (`on`) first
+# (edit.createValue(ctx, feature, value)), or on the receiver itself, as an extension method
+# (ctx.createValue(feature, value)), into a given edit or else the model's open edit; with neither, the call
+# raises `NoOpenEdit`. A change with `alsoOn` can also be called on that element under that name
+# (feature.createValueIn(ctx, value)), which calls the change itself. A change with `sets` is the setter of
+# that specification property: in a language with properties, assigning the property within an edit
+# (element.declaredName = "Truck"). Each language spells these as it can (methods on the elements,
+# extension methods, static functions to import, property setters).
+#
+# Names. The specification's members keep the specification's names (a property's setter; the factories
+# of the metamodel layer add to the containment properties, `newOwnedRelationship`,
+# `newOwnedRelatedElement`). The SDK's own members start with a verb, each pairing with a `find` member of
+# the convenience contract: `find` reads; `create` brings something into the model where the slot says
+# (in a single slot, replacing what is there; in a list, appending, at a position if given); `clear`
+# empties a slot or a whole list; `remove` takes one given element out of a list (it has no form for a
+# single slot). `clear` takes the noun of its `find` (clearValue, clearParts); `create` and `remove` the
+# singular (createValue, createPart, removePart). `clear` and `remove` act on what the element owns.
+
+[meta]
+version = "0"
+specRefs = "20250201"
+
+# ------------------------------------------------------------------ the protocol
+
+[protocol.edit]
+on = "Model"
+returns = "Edit"
+params = [
+  { name = "libraries", type = "Libraries", default = "none", doc = "Which libraries the edit may change (convenience.toml's Libraries): none, the model's own elements only (the default); user, the user's library packages too; all, the standard library too." },
+]
+doc = "Open an edit on this model. One edit is open per model at a time; reads during the edit see the model as it was before it (the collected changes show only after the commit; check reports their text edits and findings). Reading the collected changes before the commit, through a preview of the edit, is planned for when changes create elements. A later change of the same feature's value in the same place (createValue, clearValue), or of the same property of the same element (setDeclaredName), replaces the earlier one in the edit."
+
+[protocol.check]
+on = "Edit"
+returns = "EditReport"
+doc = "What the commit would do, without changing the model: the same report, or the same refusal, as commit. The edit stays open."
+
+[protocol.commit]
+on = "Edit"
+returns = "EditReport"
+doc = "Apply every collected change, or none: on a refusal the model is unchanged and the edit stays open for another try. After a commit, handles taken before it denote the same elements (or are gone), and every read answers from the changed model."
+
+[protocol.abort]
+on = "Edit"
+doc = "Drop the collected changes and close the edit. The model is unchanged."
+
+[types.EditReport]
+doc = "What a commit did (or, from check, would do)."
+fields = [
+  { name = "textEdits", type = "Sequence(TextEdit)", doc = "The changes to the model's text, file by file, as an editor applies them: offsets into each file's text before the commit." },
+  { name = "created", type = "Sequence(Element)", doc = "The elements the commit created (from check: empty; the elements do not exist yet)." },
+  { name = "removed", type = "Sequence(String)", doc = "The elementIds of the elements the commit removed; their handles are gone." },
+  { name = "findings", type = "Sequence(Finding)", doc = "Validation rules the changed model breaks that it did not break before; the commit went through." },
+  { name = "moved", type = "Sequence(MovedReference)", doc = "The references the commit moved to another element: a redefinition that comes to redefine the feature a created redefinition puts in its place (see the header: references stay on their elements, redefinition is the one exception)." },
+]
+
+[types.MovedReference]
+fields = [
+  { name = "referrer", type = "Element", doc = "The element that carries the reference (a Redefinition)." },
+  { name = "property", type = "String", doc = "The property that holds it (redefinedFeature)." },
+  { name = "oldTarget", type = "Element", doc = "The element it referred to before the commit." },
+  { name = "newTarget", type = "Element[0..1]", doc = "The element it refers to after the commit (from check: none, where the commit creates it, as created is empty)." },
+]
+
+[types.TextEdit]
+fields = [
+  { name = "file", type = "String", doc = "The file (source unit) the edit is in." },
+  { name = "start", type = "Integer", doc = "Where the replaced text starts: an offset in UTF-8 bytes into the file's text before the commit." },
+  { name = "end", type = "Integer", doc = "Where the replaced text ends (exclusive); start = end for an insertion." },
+  { name = "text", type = "String", doc = "The text that replaces it." },
+]
+
+[types.Finding]
+fields = [
+  { name = "rule", type = "String", doc = "The rule, by its specification name where it has one (validateFeatureValueOverriding)." },
+  { name = "element", type = "Element[0..1]", doc = "The element it concerns, when the backend names one." },
+  { name = "message", type = "String", doc = "The backend's message." },
+]
+
+[errors]
+Refused = "The contract refuses the change: a precondition does not hold (the message names it), or the commit would leave a reference unresolved or text that does not parse. Nothing is applied."
+NotAnswered = "The backend cannot make this change, though the contract allows it (the message gives the backend's reason). Nothing is applied."
+Gone = "An element passed to the change is not in the model any more."
+ReadOnly = "The model's backend does not edit (a payload model)."
+NoOpenEdit = "A change called on an element without an edit, while the element's model has no edit open. Nothing is collected."
+Pending = "A read of an element that the open edit creates: it is readable after the edit commits. (Changes may name it: a pending element takes further changes in the same edit.)"
+
+# ------------------------------------------------------------------ values
+
+[values]
+doc = "What a feature's value can be set to. Each is written by the backend in its own notation."
+
+[values.Integer]
+data = "an integer"
+writes = "LiteralInteger; a negative one as the operator expression '-' on its magnitude"
+denotes = "e.findIsLiteral() and e.findLiteral() = value"
+
+[values.Real]
+data = "a real, as exact decimal text (\"0.5\", \"1.5E3\"); a language's binary float converts to its shortest round-trip text"
+writes = "LiteralRational; a negative one as '-' on its magnitude"
+denotes = "e.findIsLiteral() and e.findLiteral() = value"
+
+[values.Boolean]
+data = "true or false"
+writes = "LiteralBoolean"
+denotes = "e.findIsLiteral() and e.findLiteral() = value"
+
+[values.String]
+data = "a string"
+writes = "LiteralString"
+denotes = "e.findIsLiteral() and e.findLiteral() = value"
+
+[values.Quantity]
+data = "a number (an Integer or a Real) and a unit: an element (SI::kilogram), or a unit as findQuantity reads it (a reference to a unit, or an expression of units such as m / s); no unit, the number alone"
+writes = "the number with its unit, as the textual notation writes a quantity: 1500 [kg]; without a unit, the number"
+denotes = '''
+let q : Quantity = e.findQuantity() in
+q.number = number and
+(if unit = null then q.unit = null else q.unit.writesAs(unit) endif)
+'''
+
+[values.Reference]
+data = "a feature: an enumeration literal, or any other feature"
+basis = "KerML 8.3.4.8.5 FeatureReferenceExpression: referent : Feature"
+writes = "FeatureReferenceExpression, its referent spelled as the feature's scope allows"
+denotes = "e.oclIsKindOf(FeatureReferenceExpression) and e.oclAsType(FeatureReferenceExpression).referent = feature"
+
+[values.Null]
+data = "null"
+writes = "NullExpression"
+denotes = "e.oclIsKindOf(NullExpression)"
+
+# ------------------------------------------------------------------ helpers (contract-internal)
+
+[[helper]]
+name = "editable"
+on = "Element"
+returns = "Boolean"
+doc = "Whether the open edit may change this element: the model's own always; an element of a user's library package where the edit's `libraries` is user or all; one of the standard library where it is all. `edit` is the open edit."
+ocl = '''
+editable() or edit.libraries = Libraries::all or
+(edit.libraries = Libraries::user and findLibraryKind() = LibraryKind::user)
+'''
+
+[[helper]]
+name = "writesAs"
+on = "Expression"
+params = [{ name = "other", type = "Element" }]
+returns = "Boolean"
+doc = "Whether this expression is written as `other` is: a reference to the element `other` is or refers to; the same operator over operands written alike; the same literal value. A quantity's unit is compared this way."
+ocl = '''
+if other.oclIsKindOf(FeatureReferenceExpression)
+then writesAs(other.oclAsType(FeatureReferenceExpression).referent)
+else if oclIsKindOf(FeatureReferenceExpression)
+then oclAsType(FeatureReferenceExpression).referent = other
+else if oclIsKindOf(OperatorExpression) and other.oclIsKindOf(OperatorExpression)
+then let a : OperatorExpression = oclAsType(OperatorExpression) in
+     let b : OperatorExpression = other.oclAsType(OperatorExpression) in
+     a.operator = b.operator and a.argument->size() = b.argument->size() and
+     Sequence{1..a.argument->size()}->forAll(i | a.argument->at(i).writesAs(b.argument->at(i)))
+else other.oclIsKindOf(Expression) and findIsLiteral() and other.oclAsType(Expression).findIsLiteral()
+     and findLiteral() = other.oclAsType(Expression).findLiteral()
+endif endif endif
+'''
+
+[[helper]]
+name = "featureIn"
+on = "Feature"
+params = [{ name = "place", type = "Type" }]
+returns = "Feature[0..1]"
+doc = "The feature of `place`, owned or inherited, that is this feature or redefines it: the one `place` sees. A member `place` owns comes first."
+basis = "KerML 8.3.3.3.4 Feature: allRedefinedFeatures() ('this Feature and all the Features that are directly or indirectly Redefined by this Feature')"
+ocl = '''
+let seen : Sequence(Feature) = place.feature->select(x | x.allRedefinedFeatures()->includes(self)) in
+let own : Sequence(Feature) = seen->select(x | x.owningType = place) in
+if own->notEmpty() then own->first() else seen->first() endif
+'''
+
+[[helper]]
+name = "valueHolder"
+on = "Feature"
+params = [{ name = "place", type = "Namespace" }]
+returns = "Feature[0..1]"
+doc = "The feature whose own value is this feature's value in `place`: this feature when `place` is its owner; otherwise the member `place` owns that is, or redefines, this feature, if any."
+ocl = '''
+if place = owningNamespace then self
+else place.ownedMember->selectByKind(Feature)->select(x | x.allRedefinedFeatures()->includes(self))->first()
+endif
+'''
+
+[[helper]]
+name = "featureValue"
+on = "Feature"
+returns = "FeatureValue[0..1]"
+doc = "The feature's own value relationship (KerML: at most one)."
+basis = "KerML 8.3.4.10.2 FeatureValue: 'A Feature can have at most one FeatureValue'"
+ocl = '''
+ownedMembership->selectByKind(FeatureValue)->first()
+'''
+
+# ------------------------------------------------------------------ changes
+
+[[change]]
+name = "createValue"
+on = "Namespace"
+alsoOn = { name = "createValueIn", on = "Feature", params = ["ctx", "value", "isDefault", "isInitial"], doc = "The same change called on the feature: feature.createValueIn(ctx, value) is ctx.createValue(feature, value)." }
+params = [
+  { name = "feature", type = "Feature" },
+  { name = "value", type = "Value" },
+  { name = "isDefault", type = "Boolean[0..1]", doc = "Whether the value is a default (default =). Omitted: as the value replaced, or false for a new value." },
+  { name = "isInitial", type = "Boolean[0..1]", doc = "Whether the value is initial (:=). Omitted: as the value replaced, or false for a new value." },
+]
+doc = "In this namespace (the context), give the feature the value, replacing the one there. The context is the feature's owner: the feature's own value. The context is a definition or usage that has the feature, owned or inherited: the value there, held by the context's member that redefines the feature; when it has none, a member is added that redefines the feature the context sees (featureIn), of that feature's kind (attribute :>> mass = 1800;). Only the value clause changes: a declaration keeps its name, type, multiplicity, specializations and body; a member added is a redefinition with the value, nothing else."
+basis = "KerML 8.3.4.10.2 FeatureValue: featureWithValue, value, isDefault, isInitial; the grammar's FeatureValue ('=', ':=', 'default =', 'default :='); KerML 8.3.3.3.8 Redefinition"
+pre = '''
+if self = feature.owningNamespace then feature.editable()
+else editable() and oclIsKindOf(Type) and feature.featureIn(self.oclAsType(Type)) <> null
+endif
+'''
+post = '''
+let g : Feature = feature.valueHolder(self) in
+let old : FeatureValue = if g.oclIsNew() then null else g.featureValue@pre() endif in
+let fv : FeatureValue = g.featureValue() in
+g <> null and fv <> null and value.denotes(fv.value) and
+fv.isDefault = (if isDefault <> null then isDefault else if old <> null then old.isDefault else false endif endif) and
+fv.isInitial = (if isInitial <> null then isInitial else if old <> null then old.isInitial else false endif endif) and
+(g.oclIsNew() implies
+    g.owningType = self and g.oclType() = feature.featureIn@pre(self).oclType() and
+    g.ownedRedefinition.redefinedFeature->includes(feature.featureIn@pre(self)) and
+    -- the redefinitions the new member takes the place of (the header's exception)
+    let f : Feature = feature.featureIn@pre(self) in
+    Redefinition.allInstances()->select(r | r.owningRelatedElement <> g and r.redefinedFeature@pre = f and
+        r.redefiningFeature.owningType <> null and r.redefiningFeature.owningType.specializes(self) and
+        r.redefiningFeature.owningType.inheritedFeature->excludes(f))
+      ->forAll(r | r.redefinedFeature = g))
+'''
+findings = "validateFeatureValueOverriding (a value for a feature whose redefined features have bound values, as when the context overrides a bound value); validateFeatureValueIsInitial (an initial value on a feature that is not variable)"
+refusedWhen = "The element written to (the feature for its own value, else the context) is a library element the edit's `libraries` does not cover; or the context is not the feature's owner and has no feature that is, or redefines, the feature."
+
+[[change]]
+name = "clearValue"
+on = "Namespace"
+alsoOn = { name = "clearValueIn", on = "Feature", params = ["ctx"], doc = "The same change called on the feature: feature.clearValueIn(ctx) is ctx.clearValue(feature)." }
+params = [{ name = "feature", type = "Feature" }]
+doc = "In this namespace (the context), remove the feature's value: its own value when the context is its owner, else the value of the context's member that redefines it. The value clause goes, its operator with it, and the member that held it stays. Where there is no such value, nothing changes."
+basis = "KerML 8.3.4.10.2 FeatureValue"
+pre = '''
+if self = feature.owningNamespace then feature.editable()
+else editable() and oclIsKindOf(Type) and feature.featureIn(self.oclAsType(Type)) <> null
+endif
+'''
+post = '''
+let g : Feature = feature.valueHolder(self) in
+g = null or g.featureValue() = null
+'''
+
+[[change]]
+name = "setDeclaredName"
+on = "Element"
+sets = "declaredName"
+params = [{ name = "value", type = "String[0..1]", doc = "The new name; omitted (null), the element has no declared name (declaredName is [0..1])." }]
+doc = "The setter of declaredName: give the element a new declared name, or none. A reference is to the element, not to its name, so every reference that resolved to the element before resolves to it after; the backend respells the references in the text that need it."
+basis = "KerML 8.3.2.1.2 Element: declaredName"
+pre = '''
+editable() and
+(value = null or owningNamespace = null or
+ owningNamespace.ownedMembership->forAll(m | m.memberElement <> self implies
+     (m.memberName <> value and m.memberShortName <> value)))
+'''
+post = '''
+declaredName = value
+'''
+refusedWhen = "The value is empty, or another member of the owning namespace already has it as its name or short name."
+
+# ------------------------------------------------------------------ the metamodel layer
+#
+# Setting what the specification stores and creating what an element owns, for every metaclass. The table
+# edit-metamodel.json (generated from metamodel.json by tools/gen_edit_metamodel.py) lists, per metaclass, the
+# properties it can set (`settable`), the relationship ends it can retarget (`ends`), and the metaclasses each
+# containment property can create (`factories`).
+
+[[change]]
+name = "set"
+on = "Element"
+setter = true
+params = [
+  { name = "property", type = "String", doc = "A property the element's metaclass can set (edit-metamodel.json: `settable` or `ends` of the metaclass)." },
+  { name = "value", type = "OclAny", doc = "A value of the property's type: a string, a Boolean, a number or an enumeration literal for a settable property (null where its multiplicity allows); an element for an end." },
+]
+doc = "The setter of a property: in a language with properties, assigning it within an edit (element.declaredName = \"Truck\", typing.type = Engine). A settable property is stored as given; an end makes the relationship relate the given element (the notation respells the reference), which may be one the edit creates. An end is also set by the name of an end it redefines (a FeatureTyping's general is its type: edit-metamodel.json, endAliases). setDeclaredName is this change for declaredName, with its own precondition."
+basis = "KerML and SysML 8.3: the stored properties of each metaclass"
+pre = '''
+editable() and
+(edit-metamodel.json).classes->at(oclType().name).settable->union(
+    (edit-metamodel.json).classes->at(oclType().name).ends)->includes(property)
+'''
+post = '''
+self.property(property) = value
+'''
+refusedWhen = "The element's metaclass does not set the property (it is derived, managed by the backend, a source end, or a containment), or the element is a library element the edit's `libraries` does not cover."
+
+[[change]]
+name = "newOwnedRelationship"
+on = "Element"
+returns = "Relationship"
+params = [
+  { name = "metaclass", type = "String", doc = "A concrete relationship metaclass (edit-metamodel.json: factories.ownedRelationship)." },
+  { name = "properties", type = "Map(String, OclAny)[0..1]", doc = "Values of the new element's settable properties and ends, as `set` takes them." },
+]
+doc = "Create a relationship owned by this element (its new last ownedRelationship): a membership, a typing, a specialization, an import. It is pending until the edit commits: further changes may name it, and reads raise Pending. A structure the specification requires and the edit leaves incomplete (a membership without a member: OwningMembership::ownedMemberElement [1]) is refused at commit. An owner that becomes the relationship's source end must be of that end's type in the relationship's metaclass: a Type that owns a specialization is its specific (owningType subsets specific), so a subclassification owned by a feature is refused (subclassifier : Classifier redefines specific). A port definition's conjugate is not created: it is implied, and comes with its port definition."
+basis = "KerML 8.3.2.1.2 Element::ownedRelationship; 8.3.2.1.3 Relationship::owningRelatedElement; 8.3.3.1.9 Specialization::owningType {subsets specific} and the source ends its subclasses redefine; SysML validatePortDefinitionConjugatedPortDefinition"
+pre = '''
+editable() and (edit-metamodel.json).factories.ownedRelationship->includes(metaclass) and
+let s = (edit-metamodel.json).classes->at(metaclass).sourceEnd in
+s = null or not self.oclIsKindOf(s.ownerType) or self.oclIsKindOf(s.type)
+'''
+post = '''
+let r : Relationship = ownedRelationship->last() in
+r.oclIsNew() and r.oclType().name = metaclass and
+properties->keys()->forAll(p | r.property(p) = properties->at(p))
+'''
+
+[[change]]
+name = "newOwnedRelatedElement"
+on = "Relationship"
+returns = "Element"
+params = [
+  { name = "metaclass", type = "String", doc = "A concrete metaclass (edit-metamodel.json: factories.ownedRelatedElement)." },
+  { name = "properties", type = "Map(String, OclAny)[0..1]", doc = "Values of the new element's settable properties and ends, as `set` takes them." },
+]
+doc = "Create an element owned by this relationship (its new last ownedRelatedElement): the member of a membership, the value of a feature value. Pending until the edit commits, as for newOwnedRelationship."
+basis = "KerML 8.3.2.1.3 Relationship::ownedRelatedElement; 8.3.2.1.2 Element::owningRelationship"
+pre = '''
+editable() and (edit-metamodel.json).factories.ownedRelatedElement->includes(metaclass)
+'''
+post = '''
+let e : Element = ownedRelatedElement->last() in
+e.oclIsNew() and e.oclType().name = metaclass and
+properties->keys()->forAll(p | e.property(p) = properties->at(p))
+'''
+
+[[change]]
+name = "remove"
+on = "Element"
+params = [
+  { name = "cleanup", type = "Cleanup[0..1]", doc = "Called for every element that refers to the removed element or to an element it owns. Omitted: the removal is refused when anything refers to them (the commit's consistency)." },
+]
+doc = "Remove this element from the model, with everything it owns, and with its owning relationship when that relationship owns nothing else (the membership that declares a member, the feature value that holds a value). Before the removal, the cleanup is called for each reference to a removed element from an element outside them: first for the references to the elements this element owns (deepest first), then for those to this element. The cleanup uses the edit's changes (it may remove the referring element, which runs the same cleanup for what refers to that, or change it); a reference it leaves pointing at a removed element refuses the commit. A removal inside an element the same edit removes is part of that removal."
+basis = "KerML 8.3.2.1.2 Element::ownedRelationship and owningRelationship; 8.3.2.1.3 Relationship::ownedRelatedElement and owningRelatedElement (an owned element is removed with its owner)"
+pre = '''
+editable() and not oclIsNew()
+'''
+post = '''
+let gone : Set(Element) = self.removedWith@pre() in
+gone->forAll(x | x.isGone()) and
+Element.allInstances()->forAll(e | not e.isGone() implies
+    e.referencedElements()->excludesAll(gone))
+'''
+refusedWhen = "The element is a library element the edit's `libraries` does not cover, or one the edit creates (take it back with discard); or, at the commit, an element that stays refers to a removed one (the message names it: still referred to)."
+
+[types.Cleanup]
+doc = "What a removal does with an element that refers to a removed one: called as cleanup(edit, referrer, property, removed), with the edit, the referring element (the relationship that carries the reference: a typing, a specialization, a redefinition, an import, the membership of a feature reference), the property of the referrer that holds the reference (type, general, redefinedFeature, importedMembership, memberElement), and the removed element it refers to. It makes its changes in the edit: remove the referrer (with a cleanup of its own), remove something that holds it, or set the property to another element. It may branch on the referrer's metaclass, ask someone, or do nothing (and the commit is refused if the reference stays). In each language a function (or delegate, lambda, std::function) of the edit, the referrer, the property and the removed element."
+
+[cleanups.removeReferrer]
+doc = "Remove the referrer, with this same cleanup: the typing of a feature typed by the removed element, the specialization, the redefinition, the import go, and the declaration around them stays (part car : Vehicle becomes part car)."
+ocl = '''
+referrer.remove(removeReferrer)
+'''
+
+[cleanups.removeReferringMember]
+doc = "Remove the member declaration that holds the reference, with this same cleanup: the feature typed by the removed element, the definition that specializes it, the member whose value refers to it, the import, the alias, the dependency (referringMember)."
+ocl = '''
+referrer.referringMember().remove(removeReferringMember)
+'''
+
+[[helper]]
+name = "removedWith"
+on = "Element"
+returns = "Set(Element)"
+doc = "What a removal of this element removes: the element, everything it owns at any depth, and its owning relationship when that relationship owns nothing else."
+ocl = '''
+let own : Set(Element) = Set{self}->closure(ownedElement->union(
+    if oclIsKindOf(Relationship) then oclAsType(Relationship).ownedRelatedElement else Set{} endif)) in
+if owningRelationship <> null and owningRelationship.ownedRelatedElement->size() = 1
+then own->including(owningRelationship) else own endif
+'''
+
+[[helper]]
+name = "referencedElements"
+on = "Element"
+returns = "Set(Element)"
+doc = "The elements this element refers to: the values of its stored, non-containment references (a relationship's non-owning ends, a membership's member element, an import's imported membership or namespace), not derived ones."
+
+[[helper]]
+name = "isGone"
+on = "Element"
+returns = "Boolean"
+doc = "Whether the element is no longer in the model: a commit removed it, and its handle raises Gone."
+
+[[helper]]
+name = "referringMember"
+on = "Element"
+returns = "Element"
+doc = "The member declaration that holds this element: from this element upward (through the relationships that own it), the nearest that is an import, or a membership that owns nothing (an alias), owned by a namespace other than an expression; or that is not an expression and is owned through an owning membership other than a feature value or a parameter membership (a feature, a definition, a comment, a dependency, a specialization declared on its own; not a feature chain a relationship owns, and not an end of a connector, which its connector declares: `connection c connect a to b`)."
+ocl = '''
+if (oclIsKindOf(Import) or (oclIsKindOf(Membership) and not oclIsKindOf(OwningMembership))) and
+   owningRelatedElement <> null and owningRelatedElement.oclIsKindOf(Namespace) and
+   not owningRelatedElement.oclIsKindOf(Expression) then self
+else if not oclIsKindOf(Expression) and owningRelationship <> null and owningRelationship.oclIsKindOf(OwningMembership) and
+        not owningRelationship.oclIsKindOf(FeatureValue) and not owningRelationship.oclIsKindOf(ParameterMembership) and
+        not (owningRelationship.oclIsKindOf(EndFeatureMembership) and
+             owningRelationship.owningRelatedElement.oclIsKindOf(Connector)) then self
+else (if oclIsKindOf(Relationship) and owningRelatedElement <> null then owningRelatedElement
+      else owningRelationship endif).referringMember()
+endif endif
+'''
+
+# ------------------------------------------------------------------ the convenience layer: creating members
+
+[[change]]
+name = "createMember"
+on = "Namespace"
+returns = "Element"
+params = [
+  { name = "metaclass", type = "String", doc = "The member's concrete metaclass." },
+  { name = "membership", type = "String[0..1]", doc = "The owning membership's concrete metaclass. Omitted: the one the textual notation gives, a FeatureMembership for a Feature in a Type, else an OwningMembership." },
+  { name = "visibility", type = "VisibilityKind[0..1]", doc = "The membership's visibility; omitted, as the notation's default (public)." },
+  { name = "properties", type = "Map(String, OclAny)[0..1]", doc = "Values of the member's settable properties and ends." },
+]
+doc = "Create a member of this namespace: a membership owned by it and the member in it, newOwnedRelationship then newOwnedRelatedElement. Returns the member (pending until the edit commits)."
+basis = "KerML 8.3.2.4.5 Namespace::ownedMembership; 8.3.3.1.6 FeatureMembership"
+pre = '''
+editable()
+'''
+post = '''
+let m : OwningMembership = ownedRelationship->last().oclAsType(OwningMembership) in
+m.oclIsNew() and
+m.oclType().name = (if membership <> null then membership
+                    else if oclIsKindOf(Type) and metaclass.conformsTo('Feature') then 'FeatureMembership'
+                    else 'OwningMembership' endif endif) and
+(visibility <> null implies m.visibility = visibility) and
+m.ownedMemberElement.oclType().name = metaclass and
+properties->keys()->forAll(p | m.ownedMemberElement.property(p) = properties->at(p))
+'''

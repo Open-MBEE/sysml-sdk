@@ -42,11 +42,11 @@ import java.util.zip.ZipInputStream;
  */
 public final class Pilot {
     /** The Pilot release the SDK is tested with and downloads. */
-    public static final String RELEASE = "2026-08";
-    public static final String VERSION = "0.62.0";
+    public static final String RELEASE = "2026-09.1";
+    public static final String VERSION = "0.63.1";
     static final String REPOSITORY = "Systems-Modeling/SysML-v2-Pilot-Implementation";
     static final String ASSET = "jupyter-sysml-kernel-" + VERSION + ".zip";
-    static final String ASSET_SHA256 = "5a015ed3f2b3d2dae14e9c3fb9602d9e1fef5f9ce33cf396c422329405cc3cb2";
+    static final String ASSET_SHA256 = "2ab938037b8d3a02a3518019b6e81b356a994f4a5214727bfedcfd64bad25415";
     static final String JAR_ENTRY = "sysml/jupyter-sysml-kernel-" + VERSION + "-all.jar";
     static final String LIBRARY_ENTRY = "sysml/sysml.library/";
 

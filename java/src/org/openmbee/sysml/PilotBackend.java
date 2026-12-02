@@ -36,7 +36,7 @@ import org.openmbee.sysml.pilot.PilotException;
  * <p>The Pilot needs a Java 21 or newer runtime and a large heap for large models ({@code -Xmx4g}
  * reads the specification's examples). Not thread-safe.
  */
-public final class PilotBackend implements Backend, AutoCloseable {
+public final class PilotBackend implements EditBackend, AutoCloseable {
     private final PilotEngine engine;
     private final Map<String, Object> stats;
 
@@ -92,6 +92,7 @@ public final class PilotBackend implements Backend, AutoCloseable {
     private static SdkException translate(PilotException e) {
         return switch (e.kind()) {
             case "gone" -> new GoneException(e.getMessage());
+            case "pending" -> new PendingException(e.getMessage());
             case "unresolved" -> new UnresolvedReferenceException(e.getMessage());
             case "refused" -> new NotAnsweredException(e.getMessage());
             case "invalid" -> new RefusedException(e.getMessage());
@@ -181,6 +182,81 @@ public final class PilotBackend implements Backend, AutoCloseable {
         } catch (PilotException e) {
             throw translate(e);
         }
+    }
+
+    // -- edits: the edit contract on the Pilot's model (the engine's PilotEdits) -------------------
+
+    /** An edit request to the engine, as the protocol carries it; its answer. */
+    private Object edit(Map<String, Object> request) {
+        try {
+            return engine.handle(request);
+        } catch (PilotException e) {
+            throw translate(e);
+        }
+    }
+
+    private static Map<String, Object> request(String cmd, Object... fields) {
+        Map<String, Object> r = new java.util.LinkedHashMap<>();
+        r.put("cmd", cmd);
+        for (int i = 0; i < fields.length; i += 2) r.put((String) fields[i], fields[i + 1]);
+        return r;
+    }
+
+    @Override
+    public void editBegin(Libraries libraries) {
+        if (libraries == null || libraries == Libraries.NONE) edit(request("editBegin"));
+        else edit(request("editBegin", "libraries", libraries.literal()));
+    }
+
+    @Override
+    public void editAbort() {
+        edit(request("editAbort"));
+    }
+
+    @Override
+    public void editCreateValue(String feature, String valueJson, Boolean isDefault, Boolean isInitial, String place) {
+        edit(request("editCreateValue", "h", feature, "value", Json.parse(valueJson), "isDefault", isDefault, "isInitial", isInitial, "place", place));
+    }
+
+    @Override
+    public void editClearValue(String feature, String place) {
+        edit(request("editClearValue", "h", feature, "place", place));
+    }
+
+    @Override
+    public void editSet(String handle, String property, String valueJson) {
+        edit(request("editSet", "h", handle, "property", property, "value", Json.parse(valueJson)));
+    }
+
+    @Override
+    public String editNewOwned(String owner, String containment, String metaclass, String propertiesJson) {
+        return String.valueOf(edit(request("editNewOwned", "owner", owner, "containment", containment, "metaclass", metaclass,
+            "properties", Json.parse(propertiesJson))));
+    }
+
+    @Override
+    public void editDiscard(String handle) {
+        edit(request("editDiscard", "h", handle));
+    }
+
+    @Override
+    public void editRemove(String handle) {
+        edit(request("editRemove", "h", handle));
+    }
+
+    @Override
+    public String referencesTo(String handle) {
+        return Json.write(edit(request("referencesTo", "h", handle)));
+    }
+
+    @Override
+    public String editCheck() {
+        return Json.write(edit(request("editCheck")));
+    }
+
+    @Override
+    public String editCommit() {
+        return Json.write(edit(request("editCommit")));
     }
 
     private static Object argument(Object a) {

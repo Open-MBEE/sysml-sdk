@@ -6,54 +6,54 @@ public interface Behavior extends Class {
     default java.util.List<String> getAliasIds() { return $list($model().read(this, "aliasIds")); }
     default String getDeclaredName() { return $string($model().read(this, "declaredName")); }
     default String getDeclaredShortName() { return $string($model().read(this, "declaredShortName")); }
-    default java.util.List<Type> getDifferencingType() { return $list($model().read(this, "differencingType")); }
-    default java.util.List<Feature> getDirectedFeature() { return $list($model().read(this, "directedFeature")); }
-    default java.util.List<Documentation> getDocumentation() { return $list($model().read(this, "documentation")); }
+    default java.util.List<Type> getDifferencingType() { return $list($model().read(this, "differencingType", Type.class)); }
+    default java.util.List<Feature> getDirectedFeature() { return $list($model().read(this, "directedFeature", Feature.class)); }
+    default java.util.List<Documentation> getDocumentation() { return $list($model().read(this, "documentation", Documentation.class)); }
     default String getElementId() { return $string($model().read(this, "elementId")); }
-    default java.util.List<Feature> getEndFeature() { return $list($model().read(this, "endFeature")); }
-    default java.util.List<Feature> getFeature() { return $list($model().read(this, "feature")); }
-    default java.util.List<FeatureMembership> getFeatureMembership() { return $list($model().read(this, "featureMembership")); }
-    default java.util.List<Membership> getImportedMembership() { return $list($model().read(this, "importedMembership")); }
-    default java.util.List<Feature> getInheritedFeature() { return $list($model().read(this, "inheritedFeature")); }
-    default java.util.List<Membership> getInheritedMembership() { return $list($model().read(this, "inheritedMembership")); }
-    default java.util.List<Feature> getInput() { return $list($model().read(this, "input")); }
-    default java.util.List<Type> getIntersectingType() { return $list($model().read(this, "intersectingType")); }
+    default java.util.List<Feature> getEndFeature() { return $list($model().read(this, "endFeature", Feature.class)); }
+    default java.util.List<Feature> getFeature() { return $list($model().read(this, "feature", Feature.class)); }
+    default java.util.List<FeatureMembership> getFeatureMembership() { return $list($model().read(this, "featureMembership", FeatureMembership.class)); }
+    default java.util.List<Membership> getImportedMembership() { return $list($model().read(this, "importedMembership", Membership.class)); }
+    default java.util.List<Feature> getInheritedFeature() { return $list($model().read(this, "inheritedFeature", Feature.class)); }
+    default java.util.List<Membership> getInheritedMembership() { return $list($model().read(this, "inheritedMembership", Membership.class)); }
+    default java.util.List<Feature> getInput() { return $list($model().read(this, "input", Feature.class)); }
+    default java.util.List<Type> getIntersectingType() { return $list($model().read(this, "intersectingType", Type.class)); }
     default Boolean getIsAbstract() { return $bool($model().read(this, "isAbstract")); }
     default Boolean getIsConjugated() { return $bool($model().read(this, "isConjugated")); }
     default Boolean getIsImpliedIncluded() { return $bool($model().read(this, "isImpliedIncluded")); }
     default Boolean getIsLibraryElement() { return $bool($model().read(this, "isLibraryElement")); }
     default Boolean getIsSufficient() { return $bool($model().read(this, "isSufficient")); }
     default java.util.List<org.openmbee.sysml.Element> getMember() { return $list($model().read(this, "member")); }
-    default java.util.List<Membership> getMembership() { return $list($model().read(this, "membership")); }
-    default Multiplicity getMultiplicity() { return $ref($model().read(this, "multiplicity")); }
+    default java.util.List<Membership> getMembership() { return $list($model().read(this, "membership", Membership.class)); }
+    default Multiplicity getMultiplicity() { return $ref($model().read(this, "multiplicity", Multiplicity.class)); }
     default String getName() { return $string($model().read(this, "name")); }
-    default java.util.List<Feature> getOutput() { return $list($model().read(this, "output")); }
-    default java.util.List<Annotation> getOwnedAnnotation() { return $list($model().read(this, "ownedAnnotation")); }
-    default Conjugation getOwnedConjugator() { return $ref($model().read(this, "ownedConjugator")); }
-    default java.util.List<Differencing> getOwnedDifferencing() { return $list($model().read(this, "ownedDifferencing")); }
-    default java.util.List<Disjoining> getOwnedDisjoining() { return $list($model().read(this, "ownedDisjoining")); }
+    default java.util.List<Feature> getOutput() { return $list($model().read(this, "output", Feature.class)); }
+    default java.util.List<Annotation> getOwnedAnnotation() { return $list($model().read(this, "ownedAnnotation", Annotation.class)); }
+    default Conjugation getOwnedConjugator() { return $ref($model().read(this, "ownedConjugator", Conjugation.class)); }
+    default java.util.List<Differencing> getOwnedDifferencing() { return $list($model().read(this, "ownedDifferencing", Differencing.class)); }
+    default java.util.List<Disjoining> getOwnedDisjoining() { return $list($model().read(this, "ownedDisjoining", Disjoining.class)); }
     default java.util.List<org.openmbee.sysml.Element> getOwnedElement() { return $list($model().read(this, "ownedElement")); }
-    default java.util.List<Feature> getOwnedEndFeature() { return $list($model().read(this, "ownedEndFeature")); }
-    default java.util.List<Feature> getOwnedFeature() { return $list($model().read(this, "ownedFeature")); }
-    default java.util.List<FeatureMembership> getOwnedFeatureMembership() { return $list($model().read(this, "ownedFeatureMembership")); }
-    default java.util.List<Import> getOwnedImport() { return $list($model().read(this, "ownedImport")); }
-    default java.util.List<Intersecting> getOwnedIntersecting() { return $list($model().read(this, "ownedIntersecting")); }
+    default java.util.List<Feature> getOwnedEndFeature() { return $list($model().read(this, "ownedEndFeature", Feature.class)); }
+    default java.util.List<Feature> getOwnedFeature() { return $list($model().read(this, "ownedFeature", Feature.class)); }
+    default java.util.List<FeatureMembership> getOwnedFeatureMembership() { return $list($model().read(this, "ownedFeatureMembership", FeatureMembership.class)); }
+    default java.util.List<Import> getOwnedImport() { return $list($model().read(this, "ownedImport", Import.class)); }
+    default java.util.List<Intersecting> getOwnedIntersecting() { return $list($model().read(this, "ownedIntersecting", Intersecting.class)); }
     default java.util.List<org.openmbee.sysml.Element> getOwnedMember() { return $list($model().read(this, "ownedMember")); }
-    default java.util.List<Membership> getOwnedMembership() { return $list($model().read(this, "ownedMembership")); }
-    default java.util.List<Relationship> getOwnedRelationship() { return $list($model().read(this, "ownedRelationship")); }
-    default java.util.List<Specialization> getOwnedSpecialization() { return $list($model().read(this, "ownedSpecialization")); }
-    default java.util.List<Subclassification> getOwnedSubclassification() { return $list($model().read(this, "ownedSubclassification")); }
-    default java.util.List<Unioning> getOwnedUnioning() { return $list($model().read(this, "ownedUnioning")); }
+    default java.util.List<Membership> getOwnedMembership() { return $list($model().read(this, "ownedMembership", Membership.class)); }
+    default java.util.List<Relationship> getOwnedRelationship() { return $list($model().read(this, "ownedRelationship", Relationship.class)); }
+    default java.util.List<Specialization> getOwnedSpecialization() { return $list($model().read(this, "ownedSpecialization", Specialization.class)); }
+    default java.util.List<Subclassification> getOwnedSubclassification() { return $list($model().read(this, "ownedSubclassification", Subclassification.class)); }
+    default java.util.List<Unioning> getOwnedUnioning() { return $list($model().read(this, "ownedUnioning", Unioning.class)); }
     default org.openmbee.sysml.Element getOwner() { return $ref($model().read(this, "owner")); }
-    default OwningMembership getOwningMembership() { return $ref($model().read(this, "owningMembership")); }
-    default Namespace getOwningNamespace() { return $ref($model().read(this, "owningNamespace")); }
-    default Relationship getOwningRelationship() { return $ref($model().read(this, "owningRelationship")); }
-    default java.util.List<Feature> getParameter() { return $list($model().read(this, "parameter")); }
+    default OwningMembership getOwningMembership() { return $ref($model().read(this, "owningMembership", OwningMembership.class)); }
+    default Namespace getOwningNamespace() { return $ref($model().read(this, "owningNamespace", Namespace.class)); }
+    default Relationship getOwningRelationship() { return $ref($model().read(this, "owningRelationship", Relationship.class)); }
+    default java.util.List<Feature> getParameter() { return $list($model().read(this, "parameter", Feature.class)); }
     default String getQualifiedName() { return $string($model().read(this, "qualifiedName")); }
     default String getShortName() { return $string($model().read(this, "shortName")); }
-    default java.util.List<Step> getStep() { return $list($model().read(this, "step")); }
-    default java.util.List<TextualRepresentation> getTextualRepresentation() { return $list($model().read(this, "textualRepresentation")); }
-    default java.util.List<Type> getUnioningType() { return $list($model().read(this, "unioningType")); }
+    default java.util.List<Step> getStep() { return $list($model().read(this, "step", Step.class)); }
+    default java.util.List<TextualRepresentation> getTextualRepresentation() { return $list($model().read(this, "textualRepresentation", TextualRepresentation.class)); }
+    default java.util.List<Type> getUnioningType() { return $list($model().read(this, "unioningType", Type.class)); }
     default java.util.List<Feature> allRedefinedFeaturesOf(Membership membership) { return $list($model().call(this, "allRedefinedFeaturesOf", new Object[] {membership})); }
     default java.util.List<Type> allSupertypes() { return $list($model().call(this, "allSupertypes", new Object[] {})); }
     default String directionOf(Feature feature) { return $string($model().call(this, "directionOf", new Object[] {feature})); }
@@ -85,7 +85,7 @@ public interface Behavior extends Class {
     default java.util.List<Membership> visibleMemberships(java.util.List<Namespace> excluded, Boolean isRecursive, Boolean includeAll) { return $list($model().call(this, "visibleMemberships", new Object[] {excluded, isRecursive, includeAll})); }
     /**
      * The directed features, scoped like the kind lists: those whose direction relative to this
-     * behaviour or step, directionOf, is not null. With scope all and library true, the
+     * behaviour or step, directionOf, is not null. With scope all and libraries all, the
      * specification's parameter.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
@@ -93,17 +93,17 @@ public interface Behavior extends Class {
      *     scope, is in the backend's order. For a namespace's members, inherited includes imported.
      * @param visibility Which visibilities a list keeps: every one, public and protected, or public
      *     only.
-     * @param library Whether members inherited from the standard library's types are kept (a user's
-     *     library package counts as model).
+     * @param libraries Which libraries' contributions are kept: none, the user's library packages,
+     *     or all (the standard library's types and packages too).
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findParameters(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, boolean library) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_PARAMETERS, scope, visibility, library))); }
+    default FeatureList findParameters(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility, org.openmbee.sysml.Libraries libraries) { return new FeatureList($list($model().findMember(this, org.openmbee.sysml.classes.Finds.FIND_PARAMETERS, scope, visibility, libraries))); }
     /**
      * The directed features, scoped like the kind lists: those whose direction relative to this
-     * behaviour or step, directionOf, is not null. With scope all and library true, the
-     * specification's parameter. Leaves library at its default, false.
+     * behaviour or step, directionOf, is not null. With scope all and libraries all, the
+     * specification's parameter. Leaves libraries at its default, Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -114,12 +114,12 @@ public interface Behavior extends Class {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findParameters(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findParameters(scope, visibility, false); }
+    default FeatureList findParameters(org.openmbee.sysml.Scope scope, org.openmbee.sysml.VisibilityFilter visibility) { return findParameters(scope, visibility, org.openmbee.sysml.Libraries.USER); }
     /**
      * The directed features, scoped like the kind lists: those whose direction relative to this
-     * behaviour or step, directionOf, is not null. With scope all and library true, the
-     * specification's parameter. Leaves visibility and library at their defaults:
-     * VisibilityFilter.ANY and false.
+     * behaviour or step, directionOf, is not null. With scope all and libraries all, the
+     * specification's parameter. Leaves visibility and libraries at their defaults:
+     * VisibilityFilter.ANY and Libraries.USER.
      *
      * @param scope Which members a list reads: the type's own, those it inherits, or both. A list
      *     of features gives its own first; a list of members or definitions, outside the owned
@@ -128,16 +128,28 @@ public interface Behavior extends Class {
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findParameters(org.openmbee.sysml.Scope scope) { return findParameters(scope, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findParameters(org.openmbee.sysml.Scope scope) { return findParameters(scope, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
     /**
      * The directed features, scoped like the kind lists: those whose direction relative to this
-     * behaviour or step, directionOf, is not null. With scope all and library true, the
-     * specification's parameter. Leaves scope, visibility and library at their defaults:
-     * Scope.OWNED, VisibilityFilter.ANY and false.
+     * behaviour or step, directionOf, is not null. With scope all and libraries all, the
+     * specification's parameter. Leaves scope, visibility and libraries at their defaults:
+     * Scope.OWNED, VisibilityFilter.ANY and Libraries.USER.
      *
      * @return The elements, in order; an empty list where there are none.
      * @throws org.openmbee.sysml.NotAnsweredException Where the backend cannot answer a property or
      *     operation this member reads; the message names it.
      */
-    default FeatureList findParameters() { return findParameters(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, false); }
+    default FeatureList findParameters() { return findParameters(org.openmbee.sysml.Scope.OWNED, org.openmbee.sysml.VisibilityFilter.ANY, org.openmbee.sysml.Libraries.USER); }
+    /** Sets {@code aliasIds} in the model's open edit (NoOpenEditException without one). */
+    default void setAliasIds(java.util.List<String> value) { $set("aliasIds", value); }
+    /** Sets {@code declaredName} in the model's open edit (NoOpenEditException without one). */
+    default void setDeclaredName(String value) { $set("declaredName", value); }
+    /**
+     * Sets {@code declaredShortName} in the model's open edit (NoOpenEditException without one).
+     */
+    default void setDeclaredShortName(String value) { $set("declaredShortName", value); }
+    /** Sets {@code isAbstract} in the model's open edit (NoOpenEditException without one). */
+    default void setIsAbstract(boolean value) { $set("isAbstract", value); }
+    /** Sets {@code isSufficient} in the model's open edit (NoOpenEditException without one). */
+    default void setIsSufficient(boolean value) { $set("isSufficient", value); }
 }

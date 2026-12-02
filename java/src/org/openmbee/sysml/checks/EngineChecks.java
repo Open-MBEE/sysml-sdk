@@ -15,10 +15,14 @@ import org.openmbee.sysml.BackendException;
 import org.openmbee.sysml.EngineBackend;
 import org.openmbee.sysml.GoneException;
 import org.openmbee.sysml.Json;
+import org.openmbee.sysml.Libraries;
 import org.openmbee.sysml.Model;
 import org.openmbee.sysml.NotAnsweredException;
 import org.openmbee.sysml.NotImplementedInToolkitException;
+import org.openmbee.sysml.RefusedException;
+import org.openmbee.sysml.Scope;
 import org.openmbee.sysml.UnresolvedReferenceException;
+import org.openmbee.sysml.VisibilityFilter;
 import org.openmbee.sysml.classes.Package;
 import org.openmbee.sysml.classes.PartDefinition;
 
@@ -44,6 +48,20 @@ public final class EngineChecks {
             else if (cmd.equals("close")) { out.println(Json.write(map("id", id, "ok", null))); return; }
             else if (cmd.equals("allHandles")) ok = List.of("1", "2");
             else if (cmd.equals("resolve")) ok = Map.of("P", "1", "P::A", "2").get(req.get("name"));
+            // An edit opens without a libraries field by default; with one, the engine says which it was given.
+            else if (cmd.equals("editBegin") && req.get("libraries") != null) { kind = "invalid"; message = "libraries " + req.get("libraries"); }
+            else if (cmd.equals("editBegin") || cmd.equals("editAbort")) ok = null;
+            else if (cmd.equals("find")) {
+                // findLibraryKind answers an enumeration literal as a literal holding its name; a list echoes the
+                // literals of its arguments, as the engine received them.
+                if ("findLibraryKind".equals(req.get("member"))) ok = Map.of("string", "user");
+                else {
+                    List<String> given = new ArrayList<>();
+                    for (Map.Entry<?, ?> a : ((Map<?, ?>) req.get("args")).entrySet()) given.add(a.getKey() + "=" + a.getValue());
+                    kind = "refused";
+                    message = String.join(",", given);
+                }
+            }
             else if (!elements.containsKey(h)) { kind = "gone"; message = "no element " + h; }
             else {
                 String[] e = elements.get(h);
@@ -124,6 +142,22 @@ public final class EngineChecks {
                 gone = true;
             }
             check(gone, "gone is GoneException");
+            m.edit().abort();
+            String asked = "";
+            try {
+                m.edit(Libraries.USER);
+            } catch (RefusedException e) {
+                asked = e.getMessage();
+            }
+            check(asked.equals("Test engine: libraries user"), "editBegin carries libraries by its literal: " + asked);
+            check("user".equals(a.findLibraryKind()), "an enumeration literal answers its name");
+            String findArgs = "";
+            try {
+                a.findParts(Scope.INHERITED, VisibilityFilter.PUBLIC, Libraries.ALL);
+            } catch (NotAnsweredException e) {
+                findArgs = e.getMessage();
+            }
+            check(findArgs.equals("Test engine: scope=inherited,visibility=public,libraries=all"), "find passes the literals by name: " + findArgs);
         }
         boolean missing = false;
         try {

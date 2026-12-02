@@ -12,14 +12,15 @@ and writes one record per member and context class, with what the generators and
                   "specEquivalents", "spellings": {lang: member name}, "examples": [...]} ],
     "counts": {...} }
 
-A type is {"type", "kind": element | enum | primitive | literal | map, "many", "ordered", "optional"}; a
-map's `type` is its elements' metaclass (its keys are names).
+A type is {"type", "kind": element | enum | primitive | literal | map | quantity, "many", "ordered",
+"optional"}; a map's `type` is its elements' metaclass (its keys are names); a quantity is a number with
+its unit expression (`Quantity`).
 `helpers`, `uses` and `reads` are what the body calls, directly or through the helpers and members it
 calls: contract helpers, other contract members, and specification properties and operations (by
 name; the class a name is read on is not inferred).
 
 Checks, each a rule over the data (generation fails on any):
-  - every type names a metaclass, an enumeration, a primitive or OclAny;
+  - every type names a metaclass, an enumeration, a primitive, OclAny or Quantity;
   - every identifier of every OCL body is a keyword, a variable or parameter, a type, an enumeration
     literal of its enumeration, an OCL operation, or a specification property or operation, a helper
     or a member: on the context class where the receiver is `self` (written or implied), on some class
@@ -48,7 +49,7 @@ from naming import MM, ROOT, ancestors, flat_ops, getter, op_member, spelling
 SOURCE = ROOT / "convenience.toml"
 EXAMPLES = ROOT / "convenience-examples.toml"
 OUT = ROOT / "convenience.json"
-TABLE_FORMAT = "0.2.0"  # 0.2.0: parameter docs, `refusable`, the map type
+TABLE_FORMAT = "0.3.0"  # 0.2.0: parameter docs, `refusable`, the map type; 0.3.0: the quantity type
 LANGS = ("python", "ts", "java", "cs", "cpp")
 
 PRIMITIVES = {"Boolean", "Integer", "Real", "String", "UnlimitedNatural"}
@@ -103,6 +104,8 @@ class Types:
             return "primitive"
         if name == "OclAny":
             return "literal"
+        if name == "Quantity":
+            return "quantity"
         return None
 
     def parse(self, text: str, where: str, errors: list[str]) -> dict:
@@ -131,7 +134,7 @@ class Types:
                 name = text
         kind = self.kind_of(name)
         if kind is None:
-            errors.append(f"{where}: {name} is not a metaclass, enumeration, primitive or OclAny")
+            errors.append(f"{where}: {name} is not a metaclass, enumeration, primitive, OclAny or Quantity")
         return {"type": name, "kind": kind, "many": many, "ordered": ordered, "optional": optional}
 
 
@@ -662,7 +665,8 @@ def check_example(e: dict, recs: list[dict], types: Types, errors: list[str]) ->
 
 def value_fits(value, t: dict, types: Types) -> bool:
     """Whether an example's value has the shape of type `t` (an element by qualified name, or as
-    {"@type": metaclass, ...} of the type or a subtype); a map's as a list of [name, element] pairs."""
+    {"@type": metaclass, ...} of the type or a subtype); a map's as a list of [name, element] pairs; a
+    quantity's as {"number": n, "unit": expression}, without `unit` where the number has none."""
     if t["kind"] == "map":
         one = {**t, "kind": "element", "many": False, "ordered": False, "optional": False}
         return isinstance(value, list) and all(
@@ -683,6 +687,11 @@ def value_fits(value, t: dict, types: Types) -> bool:
         return value in types.enums[ty]
     if kind == "literal":
         return isinstance(value, (bool, int, float, str))
+    if kind == "quantity":
+        unit = {"type": "Expression", "kind": "element", "many": False, "ordered": False, "optional": False}
+        return (isinstance(value, dict) and "@type" not in value and set(value) <= {"number", "unit"}
+                and isinstance(value.get("number"), (int, float)) and not isinstance(value["number"], bool)
+                and ("unit" not in value or value_fits(value["unit"], unit, types)))
     if ty == "Boolean":
         return isinstance(value, bool)
     if ty == "Integer":
