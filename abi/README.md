@@ -1,8 +1,8 @@
 # sysmlv2-abi — the binding library
 
-The C ABI over the OpenMBEE SysML Toolkit: one exported function per specification member, read
-only. The contract is the status codes, the result structs and their ownership, as `src/lib.rs`
-documents them; this directory is its implementation. Every SDK language reaches the SysML Toolkit
+The C ABI over the OpenMBEE SysML Toolkit: one exported function per specification member, and the
+edit contract's changes (`edit.toml`). The contract is the status codes, the result structs and their
+ownership, as `src/lib.rs` documents them; this directory is its implementation. Every SDK language reaches the SysML Toolkit
 through this library and nothing else.
 
 ## Layout
@@ -13,6 +13,8 @@ through this library and nothing else.
 | `src/read.rs` | one generic property reader per result shape, over the SysML Toolkit's checked reader (`ResolvedModel::property`) | by hand |
 | `src/ops.rs` | the specification *operations*, through the SysML Toolkit's operation entry point (`ResolvedModel::invoke_operation`), by declaration | by hand |
 | `src/generated.rs` | one `extern "C"` wrapper per naming-table row | `tools/gen_abi.py`; never edit |
+| `src/edit.rs` | edits: collecting changes, `check`, `commit` (all or none), the change map that keeps handles | by hand |
+| `src/create.rs` | the metamodel layer of edits: setting properties and ends, creating elements (pending until the commit); the table `../edit-metamodel.json` is compiled in | by hand |
 | `examples/export_library.rs` | the standard library as full-form JSON (`tools/export_example.py` runs it) | by hand |
 | `smoke.py` | end-to-end check from Python through `ctypes`, including the refusal statuses | by hand |
 

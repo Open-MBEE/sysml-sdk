@@ -2,9 +2,12 @@
 // Mirrors python/sysml/base.py — same read semantics, same identity
 // rules. A property read returns whatever the backend gave: the
 // SysML Toolkit reports its own unimplemented members, so the SDK
-// never second-guesses a result.
+// never second-guesses a result, except that a reference must be to an
+// element of the property's type (InvalidModel).
 
 import { FINDS, HIERARCHY, OPS, PROPS } from "./meta.mjs";
+// The edit layer and this module import each other; each uses the other's bindings only when called.
+import { ELEMENT_EDITS, Edit, editFor, runEdit, settable } from "./edit.mjs";
 
 export class NotComputed extends Error {}
 /** A specification member the backend does not answer for this element: the SysML Toolkit's
@@ -22,12 +25,34 @@ export class BackendError extends Error {}
 // The SDK requires resolved models: typed navigation throws on
 // SysML Toolkit @ref passthroughs and dangling @ids.
 export class UnresolvedReference extends Error {}
+/** A change on a model whose backend does not edit (a payload model, an engine). */
+export class ReadOnly extends Error {}
+/** A read of an element the open edit creates: it is read after the edit commits. Within the edit,
+ * changes may name it: set its properties, create elements in it, refer to it. */
+export class Pending extends Error {}
+/** A change called on an element without an `edit` option, or a property assigned, while the element's
+ * model has no edit open. Nothing is collected. */
+export class NoOpenEdit extends Error {}
+/** The model breaks the metamodel where a value is read: a reference to an element of the wrong
+ * metaclass, such as a specialization whose general type is a package. The message names the property
+ * and the reason. Every backend throws it alike: the SysML Toolkit refuses such a reference, and a typed
+ * read checks that a reference is to an element of the property's type. */
+export class InvalidModel extends Error {}
+
+// The binding library's `*` as an Int, read as a Number: an UnlimitedNatural operation result.
+const UNBOUNDED_INT = Number(9223372036854775807n);
 
 /** The scopes of the convenience lists. */
 export const Scope = Object.freeze({ OWNED: "owned", INHERITED: "inherited", ALL: "all" });
 /** The visibility filters of the convenience lists. */
 export const VisibilityFilter = Object.freeze({ ANY: "any", PROTECTED: "protected", PUBLIC: "public" });
-const ENUM_LITERALS = { scope: Object.values(Scope), visibility: Object.values(VisibilityFilter) };
+/** Which libraries count. For a convenience list, whose contributions it keeps: none (the model's own
+ * elements only), user (a user's library packages too; the default), or all (the standard library too).
+ * For an edit (`model.edit({ libraries })`), which library elements it may change: none (the default),
+ * user (those of a user's library packages), or all (the standard library's too). */
+export const Libraries = Object.freeze({ NONE: "none", USER: "user", ALL: "all" });
+const ENUM_LITERALS = { scope: Object.values(Scope), visibility: Object.values(VisibilityFilter),
+  libraries: Object.values(Libraries) };
 
 /** A literal's value as tagged JSON ({"integer": 4}, {"real": 0.5}, {"boolean": true}, {"string": "a"},
  * {"unbounded": true}) to a JavaScript value; `*` is Infinity. */
@@ -40,6 +65,19 @@ export function decodeLiteral(raw) {
     if (k === "integer" || k === "real" || k === "boolean" || k === "string") return v[k];
   }
   throw new Error(`a literal value was expected, not ${JSON.stringify(raw)}`);
+}
+
+/** A number with a unit. createValue writes it: the unit an element of the library (SI::kilogram), or a unit
+ * as findQuantity reads it, written by the backend in its notation (1500 [kg]); without a unit, the number
+ * alone. findQuantity reads it: the number and the unit as written, the expression `kg` (a reference whose
+ * referent is SI::kilogram) or `m/s`; null for a number without a unit. The number is a number, a bigint or
+ * a Real, as for a value. */
+export class Quantity {
+  constructor(number, unit) {
+    this.number = number;
+    this.unit = unit;
+    Object.freeze(this);
+  }
 }
 
 const isIdRef = (v) =>
@@ -162,10 +200,46 @@ const SPECIAL = new Set(["$id", "$handle", "$metaclass", "$model", "$raw", "then
 // The runtime members `in` reports, beside the metaclass's properties and operations.
 const RUNTIME_MEMBERS = new Set(["$id", "$handle", "$metaclass", "$model", "$raw"]);
 
+// Per metaclass, the edit contract's changes its elements are called with (ELEMENT_EDITS in edit.mjs: each
+// on the metaclass it names and its subclasses), by name. Their names are never specification names
+// (enforced at generation time, EDIT_METHODS in tools/gen_classes_ts.py).
+const EDITS_OF = new Map();
+function editsOf(mc) {
+  let edits = EDITS_OF.get(mc);
+  if (!edits) {
+    const kinds = new Set([mc, "Element", ...(HIERARCHY[mc] ?? [])]);
+    edits = new Map([...ELEMENT_EDITS].filter(([, [on]]) => kinds.has(on)).map(([name, [, change]]) => [name, change]));
+    EDITS_OF.set(mc, edits);
+  }
+  return edits;
+}
+
 export class Model {
   constructor(backend) {
     this.backend = backend;
     this.cache = new Map();
+    /** The edit open on this model, if any: the one changes called on its elements go into. */
+    this.openEdit = null;
+  }
+  /**
+   * Open an edit on this model (edit.mjs): collect changes, then `check()` or `commit()` them, all or
+   * none. One edit is open per model at a time; reads during it see the model as it was before it.
+   * Without `body`, returns the open Edit. With `body`, the scoped form: calls `body(edit)` and commits
+   * when it returns (when the promise it returns resolves), aborts when it throws (or the promise
+   * rejects), and aborts and rethrows when the commit is refused; returns the commit's report (null when
+   * the body aborted the edit itself). Throws ReadOnly on a backend that does not edit.
+   *
+   * The options, last (`edit({ libraries: "user" })`, `edit(body, { libraries: "user" })`): `libraries`,
+   * which library elements the edit may change: "none" (the model's own elements only; the default),
+   * "user" (a user's library packages too), or "all" (the standard library too). A change to any other
+   * library element is refused.
+   */
+  edit(body, options) {
+    if (options === undefined && body !== null && typeof body === "object") [body, options] = [undefined, body];
+    if (body != null && typeof body !== "function")
+      throw new TypeError(`edit(): the body is a function of the edit, not ${typeof body}`);
+    const edit = new Edit(this, options);
+    return body == null ? edit : runEdit(edit, body);
   }
   /** A model read from a full-form interchange element array. With `library` (a PayloadLibrary),
    * references into the standard library resolve against it; its elements are not the model's. */
@@ -197,6 +271,7 @@ export class Model {
     const props = PROPS[mc] ?? {};
     const ops = OPS[mc] ?? {};
     const finds = FINDS[mc] ?? {};
+    const edits = editsOf(mc);
     w = new Proxy({ id, mc }, {
       get(t, key) {
         if (typeof key !== "string" || SPECIAL.has(key)) {
@@ -206,7 +281,12 @@ export class Model {
           if (key === "$model") return model;
           if (key === "$raw") return (p) => model.backend.get(t.id, p);
           if (key === "toString" || key === "toJSON")
-            return () => `<${t.mc} ${model.backend.get(t.id, "qualifiedName") ?? t.id}>`;
+            return () => {
+              // An element the open edit creates has no qualified name to read yet.
+              let qn = null;
+              try { qn = model.backend.get(t.id, "qualifiedName"); } catch (x) { if (!(x instanceof Pending)) throw x; }
+              return `<${t.mc} ${qn ?? t.id}>`;
+            };
           return undefined;
         }
         const meta = props[key];
@@ -215,18 +295,39 @@ export class Model {
           if (!op) {
             const find = finds[key];
             if (find) return (...args) => model.findMember(t.id, t.mc, find, args);
+            // The edit contract's changes called on the element (edit.mjs).
+            const change = edits.get(key);
+            if (change) return (...args) => change(w, ...args);
             return undefined; // not a member of this metaclass
           }
-          const spec = op[1];
-          return (...args) => model.call(t.id, t.mc, spec, args);
+          const spec = op[1], result = op[2];
+          return (...args) => model.call(t.id, t.mc, spec, args, result);
         }
         const rawVal = model.backend.get(t.id, key);
         if (rawVal == null && meta[0] === "A")
           return []; // absent arrays normalize to empty (typed-surface rule)
-        return model.wrap(rawVal, `${t.mc}.${key} (element ${t.id})`);
+        const at = `${t.mc}.${key} (element ${t.id})`;
+        const value = model.wrap(rawVal, at);
+        if (meta[2] && value != null) checkKind(value, meta[2], at);
+        return value;
       },
-      has(t, key) { return typeof key === "string" && (key in props || key in ops || key in finds || RUNTIME_MEMBERS.has(key)); },
-      set() { throw new TypeError("payload models are read-only"); },
+      has(t, key) {
+        return typeof key === "string" &&
+          (key in props || key in ops || key in finds || edits.has(key) || RUNTIME_MEMBERS.has(key));
+      },
+      // The edit contract's setters: assigning a property an edit sets (edit-metamodel.json) collects
+      // the change into the model's open edit (NoOpenEdit when there is none; ReadOnly on a backend that
+      // does not edit). Every other property is not assigned.
+      set(t, key, value) {
+        if (typeof key === "string" && settable(t.mc, key)) {
+          editFor(w, null, key).set(w, key, value);
+          return true;
+        }
+        const meta = typeof key === "string" ? props[key] : undefined;
+        throw new TypeError(meta
+          ? `${t.mc}.${key} is ${meta[1] ? "derived" : "not set through an edit (edit-metamodel.json)"}`
+          : `${t.mc} has no property ${String(key)} to set`);
+      },
     });
     this.cache.set(id, w);
     return w;
@@ -235,8 +336,10 @@ export class Model {
    * Every operation routes through here: the backend evaluates it (the SysML Toolkit answers or
    * refuses; a payload refuses), and the result is wrapped like a property value.
    */
-  call(handle, mc, op, args) {
+  call(handle, mc, op, args, result) {
     const raw = this.backend.call(handle, op, args);
+    // An UnlimitedNatural: `*` is Infinity, as in the convenience members.
+    if (result === "unlimited" && raw != null) return raw === "*" || raw === UNBOUNDED_INT ? Infinity : raw;
     return this.wrap(raw, `${mc}.${op}() (element ${handle})`);
   }
   /**
@@ -270,7 +373,9 @@ export class Model {
       case "strings": return raw ?? [];
       case "unlimited": return raw === "*" ? Infinity : raw ?? null;
       case "literal": return decodeLiteral(raw);
+      case "enum": return decodeLiteral(raw);  // an enumeration literal travels as a literal holding its name
       case "map": return new Map((raw ?? []).map(([name, ref]) => [name, this.wrap(ref, at)]));
+      case "quantity": return new Quantity(decodeLiteral(raw.number), raw.unit == null ? null : this.wrap(raw.unit, at));
       default: return raw ?? null;
     }
   }
@@ -367,6 +472,13 @@ export function splitQualifiedName(qualifiedName) {
 function memberNamed(memberships, name) {
   for (const m of memberships) if (m.memberName === name || m.memberShortName === name) return m.memberElement;
   return null;
+}
+
+/** InvalidModel unless every element of `value` is an instance of the metaclass `kind`. */
+function checkKind(value, kind, at) {
+  for (const v of Array.isArray(value) ? value : [value])
+    if (!is(v, kind))
+      throw new InvalidModel(`${at}: the model is ill-typed: expected ${kind}, found ${v.$metaclass} (element ${v.$handle})`);
 }
 
 /** Typed narrowing: is(el, "PartUsage") — metaclass or any ancestor. */

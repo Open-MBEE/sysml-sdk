@@ -36,6 +36,24 @@ pub enum Visibility {
     Public,
 }
 
+/// Which libraries' contributions a list keeps: none, the user's library packages, or all.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Libraries {
+    None,
+    User,
+    All,
+}
+
+/// A `Libraries` argument as the wrappers receive it: the literal's index (none, user, all).
+pub fn libraries(s: &mut Session, v: u32) -> R<Libraries> {
+    match v {
+        0 => Ok(Libraries::None),
+        1 => Ok(Libraries::User),
+        2 => Ok(Libraries::All),
+        _ => Err(s.fail(Status::InvalidArg, format!("libraries {v}: 0 none, 1 user, 2 all"))),
+    }
+}
+
 /// A `Scope` argument as the wrappers receive it: the literal's index (owned, inherited, all).
 pub fn scope(s: &mut Session, v: u32) -> R<Scope> {
     match v {
@@ -68,7 +86,7 @@ pub enum Literal {
 }
 
 impl Literal {
-    pub fn json(&self) -> String {
+    pub fn value(&self) -> serde_json::Value {
         match self {
             Literal::Integer(i) => serde_json::json!({ "integer": i }),
             Literal::Real(r) => serde_json::json!({ "real": r }),
@@ -76,7 +94,10 @@ impl Literal {
             Literal::String(t) => serde_json::json!({ "string": t }),
             Literal::Unbounded => serde_json::json!({ "unbounded": true }),
         }
-        .to_string()
+    }
+
+    pub fn json(&self) -> String {
+        self.value().to_string()
     }
 }
 
@@ -320,19 +341,31 @@ fn keeps(visibility: Visibility, v: &str) -> bool {
     }
 }
 
-/// The `reject` of the scope helpers: without `library`, the memberships of standard library
-/// namespaces leave, unless the element is itself in the standard library.
-fn drop_library(s: &mut Session, e: ElementRef, ms: Vec<ElementRef>, library: bool) -> R<Vec<ElementRef>> {
-    if library || is_standard_library_element(s, e)? {
+/// Whether `libraries` leaves out what comes from `x` (a namespace a membership comes from, or a member) to an
+/// element `e` asks of: below `all`, the standard library's, unless `e` is in it; with `none`, any library's,
+/// unless `e` is in a library.
+fn leaves_out(s: &mut Session, e: ElementRef, x: ElementRef, libraries: Libraries) -> R<bool> {
+    if libraries == Libraries::All {
+        return Ok(false);
+    }
+    if !is_standard_library_element(s, e)? && is_standard_library_element(s, x)? {
+        return Ok(true);
+    }
+    Ok(libraries == Libraries::None && !flag(s, e, "isLibraryElement")? && flag(s, x, "isLibraryElement")?)
+}
+
+/// The `reject`s of the scope helpers over memberships: by the namespace each comes from.
+fn drop_library(s: &mut Session, e: ElementRef, ms: Vec<ElementRef>, libraries: Libraries) -> R<Vec<ElementRef>> {
+    if libraries == Libraries::All {
         return Ok(ms);
     }
     let mut out = Vec::with_capacity(ms.len());
     for m in ms {
-        let from_library = match elem(s, m, "membershipOwningNamespace")? {
-            Some(ns) => is_standard_library_element(s, ns)?,
+        let from = match elem(s, m, "membershipOwningNamespace")? {
+            Some(ns) => leaves_out(s, e, ns, libraries)?,
             None => false,
         };
-        if !from_library {
+        if !from {
             out.push(m);
         }
     }
@@ -356,8 +389,8 @@ fn inherited_feature_memberships(s: &mut Session, e: ElementRef) -> R<Vec<Elemen
     Ok(out)
 }
 
-/// `scopedFeatureMemberships(scope, visibility, library)`.
-fn scoped_feature_memberships(s: &mut Session, e: ElementRef, scope: Scope, vis: Visibility, library: bool) -> R<Vec<ElementRef>> {
+/// `scopedFeatureMemberships(scope, visibility, libraries)`.
+fn scoped_feature_memberships(s: &mut Session, e: ElementRef, scope: Scope, vis: Visibility, libraries: Libraries) -> R<Vec<ElementRef>> {
     let ms = match scope {
         Scope::Owned => elems(s, e, "ownedFeatureMembership")?,
         Scope::Inherited => inherited_feature_memberships(s, e)?,
@@ -378,12 +411,12 @@ fn scoped_feature_memberships(s: &mut Session, e: ElementRef, scope: Scope, vis:
             visible.push(m);
         }
     }
-    drop_library(s, e, visible, library)
+    drop_library(s, e, visible, libraries)
 }
 
-fn scoped_features(s: &mut Session, e: ElementRef, scope: Scope, vis: Visibility, library: bool) -> R<Vec<ElementRef>> {
+fn scoped_features(s: &mut Session, e: ElementRef, scope: Scope, vis: Visibility, libraries: Libraries) -> R<Vec<ElementRef>> {
     let mut out = Vec::new();
-    for m in scoped_feature_memberships(s, e, scope, vis, library)? {
+    for m in scoped_feature_memberships(s, e, scope, vis, libraries)? {
         if let Some(f) = elem(s, m, "ownedMemberFeature")? {
             out.push(f);
         }
@@ -391,9 +424,9 @@ fn scoped_features(s: &mut Session, e: ElementRef, scope: Scope, vis: Visibility
     Ok(out)
 }
 
-/// `scopedMemberships(scope, visibility, library)`: outside the owned scope, `membership` in the
+/// `scopedMemberships(scope, visibility, libraries)`: outside the owned scope, `membership` in the
 /// backend's order.
-fn scoped_memberships(s: &mut Session, e: ElementRef, scope: Scope, vis: Visibility, library: bool) -> R<Vec<ElementRef>> {
+fn scoped_memberships(s: &mut Session, e: ElementRef, scope: Scope, vis: Visibility, libraries: Libraries) -> R<Vec<ElementRef>> {
     let ms = match scope {
         Scope::Owned => elems(s, e, "ownedMembership")?,
         Scope::All => elems(s, e, "membership")?,
@@ -413,21 +446,34 @@ fn scoped_memberships(s: &mut Session, e: ElementRef, scope: Scope, vis: Visibil
             visible.push(m);
         }
     }
-    drop_library(s, e, visible, library)
+    drop_library(s, e, visible, libraries)
 }
 
-/// `scopedMembers(scope)`: outside the owned scope, `member` in the backend's order.
-fn scoped_members(s: &mut Session, e: ElementRef, scope: Scope) -> R<Vec<ElementRef>> {
-    if scope == Scope::Owned {
-        return elems(s, e, "ownedMember");
+/// `scopedMembers(scope, libraries)`: outside the owned scope, `member` in the backend's order; what a library
+/// gives left out as `libraries` says, by the member itself.
+fn scoped_members(s: &mut Session, e: ElementRef, scope: Scope, libraries: Libraries) -> R<Vec<ElementRef>> {
+    let members = if scope == Scope::Owned {
+        elems(s, e, "ownedMember")?
+    } else {
+        // Each element once: `member` is a set.
+        let all = distinct(elems(s, e, "member")?);
+        if scope == Scope::All {
+            all
+        } else {
+            let owned: HashSet<ElementRef> = elems(s, e, "ownedMember")?.into_iter().collect();
+            all.into_iter().filter(|x| !owned.contains(x)).collect()
+        }
+    };
+    if libraries == Libraries::All {
+        return Ok(members);
     }
-    // Each element once: `member` is a set.
-    let all = distinct(elems(s, e, "member")?);
-    if scope == Scope::All {
-        return Ok(all);
+    let mut out = Vec::with_capacity(members.len());
+    for x in members {
+        if !leaves_out(s, e, x, libraries)? {
+            out.push(x);
+        }
     }
-    let owned: HashSet<ElementRef> = elems(s, e, "ownedMember")?.into_iter().collect();
-    Ok(all.into_iter().filter(|x| !owned.contains(x)).collect())
+    Ok(out)
 }
 
 fn conforms_to(s: &mut Session, f: ElementRef, general: ElementRef) -> R<bool> {
@@ -442,21 +488,21 @@ fn conforms_to(s: &mut Session, f: ElementRef, general: ElementRef) -> R<bool> {
 // ---------------------------------------------------------------- the families
 
 /// Kind lists: `scopedFeatureMemberships(...).ownedMemberFeature->selectByKind(M)`.
-pub fn kind_list(s: &mut Session, e: ElementRef, scope: Scope, vis: Visibility, library: bool, mc: &str) -> R<Vec<ElementRef>> {
-    let fs = scoped_features(s, e, scope, vis, library)?;
+pub fn kind_list(s: &mut Session, e: ElementRef, scope: Scope, vis: Visibility, libraries: Libraries, mc: &str) -> R<Vec<ElementRef>> {
+    let fs = scoped_features(s, e, scope, vis, libraries)?;
     Ok(kinds(s, fs, mc))
 }
 
 /// `...->select(oclIsTypeOf(X))`.
-pub fn kind_exact(s: &mut Session, e: ElementRef, scope: Scope, vis: Visibility, library: bool, mc: &str) -> R<Vec<ElementRef>> {
-    let fs = scoped_features(s, e, scope, vis, library)?;
+pub fn kind_exact(s: &mut Session, e: ElementRef, scope: Scope, vis: Visibility, libraries: Libraries, mc: &str) -> R<Vec<ElementRef>> {
+    let fs = scoped_features(s, e, scope, vis, libraries)?;
     Ok(fs.into_iter().filter(|f| is_type(s, *f, mc)).collect())
 }
 
 /// The features whose type conforms to the library type; refused when the library has none.
-pub fn kind_semantic(s: &mut Session, e: ElementRef, scope: Scope, vis: Visibility, library: bool, lib_type: &str) -> R<Vec<ElementRef>> {
+pub fn kind_semantic(s: &mut Session, e: ElementRef, scope: Scope, vis: Visibility, libraries: Libraries, lib_type: &str) -> R<Vec<ElementRef>> {
     let general = required_library_type(s, e, lib_type)?;
-    let fs = scoped_features(s, e, scope, vis, library)?;
+    let fs = scoped_features(s, e, scope, vis, libraries)?;
     let mut out = Vec::new();
     for f in fs {
         if conforms_to(s, f, general)? {
@@ -472,8 +518,8 @@ pub fn semantic_test(s: &mut Session, e: ElementRef, lib_type: &str) -> R<bool> 
     conforms_to(s, e, general)
 }
 
-pub fn kind_by_name(s: &mut Session, e: ElementRef, name: &str, scope: Scope, vis: Visibility, library: bool, mc: &str) -> R<Option<ElementRef>> {
-    for f in kind_list(s, e, scope, vis, library, mc)? {
+pub fn kind_by_name(s: &mut Session, e: ElementRef, name: &str, scope: Scope, vis: Visibility, libraries: Libraries, mc: &str) -> R<Option<ElementRef>> {
+    for f in kind_list(s, e, scope, vis, libraries, mc)? {
         if name_of(s, f)?.as_deref() == Some(name) {
             return Ok(Some(f));
         }
@@ -482,9 +528,9 @@ pub fn kind_by_name(s: &mut Session, e: ElementRef, name: &str, scope: Scope, vi
 }
 
 /// Member lists: `scopedMemberships(...).memberElement->selectByKind(M)`, each once.
-pub fn member_list(s: &mut Session, e: ElementRef, scope: Scope, vis: Visibility, library: bool, mc: &str) -> R<Vec<ElementRef>> {
+pub fn member_list(s: &mut Session, e: ElementRef, scope: Scope, vis: Visibility, libraries: Libraries, mc: &str) -> R<Vec<ElementRef>> {
     let mut out = Vec::new();
-    for m in scoped_memberships(s, e, scope, vis, library)? {
+    for m in scoped_memberships(s, e, scope, vis, libraries)? {
         if let Some(x) = elem(s, m, "memberElement")? {
             if is_kind(s, x, mc) {
                 out.push(x);
@@ -495,8 +541,8 @@ pub fn member_list(s: &mut Session, e: ElementRef, scope: Scope, vis: Visibility
 }
 
 /// The member under `name` (a membership's `memberName`, an alias's included).
-pub fn member_by_name(s: &mut Session, e: ElementRef, name: &str, scope: Scope, vis: Visibility, library: bool, mc: &str) -> R<Option<ElementRef>> {
-    for m in scoped_memberships(s, e, scope, vis, library)? {
+pub fn member_by_name(s: &mut Session, e: ElementRef, name: &str, scope: Scope, vis: Visibility, libraries: Libraries, mc: &str) -> R<Option<ElementRef>> {
+    for m in scoped_memberships(s, e, scope, vis, libraries)? {
         if text(s, m, "memberName")?.as_deref() != Some(name) {
             continue;
         }
@@ -510,19 +556,19 @@ pub fn member_by_name(s: &mut Session, e: ElementRef, name: &str, scope: Scope, 
 }
 
 /// Definition lists: `scopedMembers(scope)->selectByKind(MD)`.
-pub fn def_list(s: &mut Session, e: ElementRef, scope: Scope, mc: &str) -> R<Vec<ElementRef>> {
-    let ms = scoped_members(s, e, scope)?;
+pub fn def_list(s: &mut Session, e: ElementRef, scope: Scope, libraries: Libraries, mc: &str) -> R<Vec<ElementRef>> {
+    let ms = scoped_members(s, e, scope, libraries)?;
     Ok(kinds(s, ms, mc))
 }
 
-pub fn def_exact(s: &mut Session, e: ElementRef, scope: Scope, mc: &str) -> R<Vec<ElementRef>> {
-    let ms = scoped_members(s, e, scope)?;
+pub fn def_exact(s: &mut Session, e: ElementRef, scope: Scope, libraries: Libraries, mc: &str) -> R<Vec<ElementRef>> {
+    let ms = scoped_members(s, e, scope, libraries)?;
     Ok(ms.into_iter().filter(|x| is_type(s, *x, mc)).collect())
 }
 
-pub fn def_semantic(s: &mut Session, e: ElementRef, scope: Scope, lib_type: &str) -> R<Vec<ElementRef>> {
+pub fn def_semantic(s: &mut Session, e: ElementRef, scope: Scope, libraries: Libraries, lib_type: &str) -> R<Vec<ElementRef>> {
     let general = required_library_type(s, e, lib_type)?;
-    let ms = scoped_members(s, e, scope)?;
+    let ms = scoped_members(s, e, scope, libraries)?;
     let types = kinds(s, ms, "Type");
     let mut out = Vec::new();
     for t in types {
@@ -533,8 +579,8 @@ pub fn def_semantic(s: &mut Session, e: ElementRef, scope: Scope, lib_type: &str
     Ok(out)
 }
 
-pub fn def_by_name(s: &mut Session, e: ElementRef, name: &str, scope: Scope, mc: &str) -> R<Option<ElementRef>> {
-    for d in def_list(s, e, scope, mc)? {
+pub fn def_by_name(s: &mut Session, e: ElementRef, name: &str, scope: Scope, libraries: Libraries, mc: &str) -> R<Option<ElementRef>> {
+    for d in def_list(s, e, scope, libraries, mc)? {
         if name_of(s, d)?.as_deref() == Some(name) {
             return Ok(Some(d));
         }
@@ -555,8 +601,8 @@ impl IntoAnswer for NameMap {
 /// Name-keyed definition maps, `find{Ks}ByName(scope)`: the definitions of the list under every name and
 /// short name of their memberships (`membership`, as `Namespace::namesOf` reads it), in the backend's
 /// order. Refused where one name names two different elements, naming both.
-pub fn def_name_map(s: &mut Session, e: ElementRef, scope: Scope, mc: &str) -> R<NameMap> {
-    let ds: HashSet<ElementRef> = def_list(s, e, scope, mc)?.into_iter().collect();
+pub fn def_name_map(s: &mut Session, e: ElementRef, scope: Scope, libraries: Libraries, mc: &str) -> R<NameMap> {
+    let ds: HashSet<ElementRef> = def_list(s, e, scope, libraries, mc)?.into_iter().collect();
     let ms = elems(s, e, "membership")?;
     let mut entries: Vec<(String, ElementRef)> = Vec::new();
     for m in ms {
@@ -789,6 +835,18 @@ pub fn find_is_literal(s: &mut Session, x: ElementRef) -> R<bool> {
     Ok(u != x && is_number_literal(s, u))
 }
 
+/// `findLibraryKind()`: none, user, or standard, as a literal holding the name.
+pub fn find_library_kind(s: &mut Session, e: ElementRef) -> R<Literal> {
+    let kind = if !flag(s, e, "isLibraryElement")? {
+        "none"
+    } else if is_standard_library_element(s, e)? {
+        "standard"
+    } else {
+        "user"
+    };
+    Ok(Literal::String(kind.to_string()))
+}
+
 pub fn find_literal(s: &mut Session, x: ElementRef) -> R<Literal> {
     if !find_is_literal(s, x)? {
         return refuse(s, "the value is not a literal (a value with a unit, an expression or a reference)");
@@ -830,37 +888,63 @@ pub fn find_literal(s: &mut Session, x: ElementRef) -> R<Literal> {
     }
 }
 
-/// The parts of `<number> [<unit reference>]` (a sign allowed): the number and the reference.
-fn number_with_unit(s: &mut Session, x: ElementRef) -> R<Option<(ElementRef, ElementRef)>> {
-    if !find_has_unit(s, x)? {
-        return Ok(None);
-    }
-    let u = unsigned(s, x)?;
-    let parts = operands(s, u)?;
-    if parts.len() != 2 {
-        return Ok(None);
-    }
-    let first = unsigned(s, parts[0])?;
-    if is_number_literal(s, first) && is_kind(s, parts[1], "FeatureReferenceExpression") {
-        Ok(Some((parts[0], parts[1])))
-    } else {
-        Ok(None)
-    }
-}
-
+/// The unit as written: the expression in the brackets of `<value> [<unit>]`, a sign allowed.
 pub fn find_unit(s: &mut Session, x: ElementRef) -> R<Option<ElementRef>> {
     if !find_has_unit(s, x)? {
         let u = unsigned(s, x)?;
         return if is_kind(s, u, "LiteralExpression") {
             Ok(None)
         } else {
-            refuse(s, "the value is not a literal: its unit needs evaluation")
+            refuse(s, "the value has no unit written, and is not a literal")
         };
     }
-    match number_with_unit(s, x)? {
-        Some((_, reference)) => elem(s, reference, "referent"),
-        None => refuse(s, "the unit is not a single unit reference on a number: it needs evaluation"),
+    let u = unsigned(s, x)?;
+    match operands(s, u)?.last() {
+        Some(&unit) => Ok(Some(unit)),
+        None => refuse(s, "the expression with a unit has no operands"),
     }
+}
+
+/// A number with the unit it is written in (`findQuantity`), as the wrappers put it out: JSON
+/// {"number": the number as a tagged literal, "unit": the unit expression's handle (a decimal string, as
+/// the bindings hold handles) or null}.
+pub struct Quantity(String);
+
+impl IntoAnswer for Quantity {
+    fn into_answer(self) -> Answer {
+        Answer::Text(self.0)
+    }
+}
+
+pub fn find_quantity(s: &mut Session, x: ElementRef) -> R<Quantity> {
+    let has_unit = find_has_unit(s, x)?;
+    let n = if has_unit {
+        let u = unsigned(s, x)?;
+        match operands(s, u)?.first() {
+            Some(&n) => n,
+            None => return refuse(s, "the expression with a unit has no operands"),
+        }
+    } else {
+        x
+    };
+    let bare = unsigned(s, n)?;
+    if !(find_is_literal(s, n)? && is_number_literal(s, bare)) {
+        return refuse(s, "the value is not a number literal (an expression, a reference or another literal)");
+    }
+    let mut number = find_literal(s, n)?;
+    // -5 [kg] is -(5 [kg]): the sign outside the unit belongs to the number.
+    if has_unit && unsigned(s, x)? != x && operator(s, x)?.as_deref() == Some("-") {
+        number = match number {
+            Literal::Integer(i) => Literal::Integer(-i),
+            Literal::Real(r) => Literal::Real(-r),
+            other => other,
+        };
+    }
+    let unit = match find_unit(s, x)? {
+        Some(u) => serde_json::Value::String(s.mint(u).to_string()),
+        None => serde_json::Value::Null,
+    };
+    Ok(Quantity(serde_json::json!({ "number": number.value(), "unit": unit }).to_string()))
 }
 
 // ---------------------------------------------------------------- multiplicity and order
@@ -995,9 +1079,9 @@ fn direction_of(s: &mut Session, t: ElementRef, f: ElementRef) -> R<Option<Strin
     }
 }
 
-pub fn find_parameters(s: &mut Session, e: ElementRef, scope: Scope, vis: Visibility, library: bool) -> R<Vec<ElementRef>> {
+pub fn find_parameters(s: &mut Session, e: ElementRef, scope: Scope, vis: Visibility, libraries: Libraries) -> R<Vec<ElementRef>> {
     let mut out = Vec::new();
-    for f in scoped_features(s, e, scope, vis, library)? {
+    for f in scoped_features(s, e, scope, vis, libraries)? {
         if direction_of(s, e, f)?.is_some() {
             out.push(f);
         }
@@ -1006,9 +1090,9 @@ pub fn find_parameters(s: &mut Session, e: ElementRef, scope: Scope, vis: Visibi
 }
 
 /// The scoped features whose direction relative to `e` is `one` or inout.
-fn directed(s: &mut Session, e: ElementRef, scope: Scope, vis: Visibility, library: bool, one: &str) -> R<Vec<ElementRef>> {
+fn directed(s: &mut Session, e: ElementRef, scope: Scope, vis: Visibility, libraries: Libraries, one: &str) -> R<Vec<ElementRef>> {
     let mut out = Vec::new();
-    for f in scoped_features(s, e, scope, vis, library)? {
+    for f in scoped_features(s, e, scope, vis, libraries)? {
         if matches!(direction_of(s, e, f)?.as_deref(), Some(d) if d == one || d == "inout") {
             out.push(f);
         }
@@ -1016,12 +1100,12 @@ fn directed(s: &mut Session, e: ElementRef, scope: Scope, vis: Visibility, libra
     Ok(out)
 }
 
-pub fn find_inputs(s: &mut Session, e: ElementRef, scope: Scope, vis: Visibility, library: bool) -> R<Vec<ElementRef>> {
-    directed(s, e, scope, vis, library, "in")
+pub fn find_inputs(s: &mut Session, e: ElementRef, scope: Scope, vis: Visibility, libraries: Libraries) -> R<Vec<ElementRef>> {
+    directed(s, e, scope, vis, libraries, "in")
 }
 
-pub fn find_outputs(s: &mut Session, e: ElementRef, scope: Scope, vis: Visibility, library: bool) -> R<Vec<ElementRef>> {
-    directed(s, e, scope, vis, library, "out")
+pub fn find_outputs(s: &mut Session, e: ElementRef, scope: Scope, vis: Visibility, libraries: Libraries) -> R<Vec<ElementRef>> {
+    directed(s, e, scope, vis, libraries, "out")
 }
 
 pub fn find_subsetting_features_of(
@@ -1030,10 +1114,10 @@ pub fn find_subsetting_features_of(
     feature: ElementRef,
     scope: Scope,
     vis: Visibility,
-    library: bool,
+    libraries: Libraries,
 ) -> R<Vec<ElementRef>> {
     let mut out = Vec::new();
-    for f in scoped_features(s, e, scope, vis, library)? {
+    for f in scoped_features(s, e, scope, vis, libraries)? {
         if specializes(s, f, feature)? {
             out.push(f);
         }
@@ -1047,6 +1131,53 @@ pub fn find_result_expression(s: &mut Session, e: ElementRef) -> R<Option<Elemen
         Some(m) => elem(s, *m, "ownedResultExpression"),
         None => Ok(None),
     }
+}
+
+// ---------------------------------------------------------------- cases and requirements
+
+/// The owned element of the first feature membership of `class` (owned or inherited), through `end`.
+fn first_member_of(s: &mut Session, e: ElementRef, class: &str, end: &str) -> R<Option<ElementRef>> {
+    let ms = elems(s, e, "featureMembership")?;
+    match kinds(s, ms, class).first() {
+        Some(m) => elem(s, *m, end),
+        None => Ok(None),
+    }
+}
+
+/// The owned elements of the scoped feature memberships of `class`, through `end`.
+fn scoped_members_of(
+    s: &mut Session,
+    e: ElementRef,
+    scope: Scope,
+    vis: Visibility,
+    libraries: Libraries,
+    class: &str,
+    end: &str,
+) -> R<Vec<ElementRef>> {
+    let ms = scoped_feature_memberships(s, e, scope, vis, libraries)?;
+    let mut out = Vec::new();
+    for m in kinds(s, ms, class) {
+        if let Some(p) = elem(s, m, end)? {
+            out.push(p);
+        }
+    }
+    Ok(out)
+}
+
+pub fn find_subject(s: &mut Session, e: ElementRef) -> R<Option<ElementRef>> {
+    first_member_of(s, e, "SubjectMembership", "ownedSubjectParameter")
+}
+
+pub fn find_objective(s: &mut Session, e: ElementRef) -> R<Option<ElementRef>> {
+    first_member_of(s, e, "ObjectiveMembership", "ownedObjectiveRequirement")
+}
+
+pub fn find_actors(s: &mut Session, e: ElementRef, scope: Scope, vis: Visibility, libraries: Libraries) -> R<Vec<ElementRef>> {
+    scoped_members_of(s, e, scope, vis, libraries, "ActorMembership", "ownedActorParameter")
+}
+
+pub fn find_stakeholders(s: &mut Session, e: ElementRef, scope: Scope, vis: Visibility, libraries: Libraries) -> R<Vec<ElementRef>> {
+    scoped_members_of(s, e, scope, vis, libraries, "StakeholderMembership", "ownedStakeholderParameter")
 }
 
 pub fn find_type_argument(s: &mut Session, e: ElementRef) -> R<Option<ElementRef>> {

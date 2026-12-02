@@ -28,10 +28,10 @@ around them as described below, or report them.
 ## Setup
 
 ```sh
-g++ -std=c++17 -I sysml-sdk-cpp-0.2.0/include main.cpp -o main   # add -ldl on Linux, -static with MinGW
+g++ -std=c++17 -I sysml-sdk-cpp-0.3.0/include main.cpp -o main   # add -ldl on Linux, -static with MinGW
 ```
 
-- The package `sysml-sdk-cpp-0.2.0.zip` has `include/` with `sysml/` and `nlohmann/`.
+- The package `sysml-sdk-cpp-0.3.0.zip` has `include/` with `sysml/` and `nlohmann/`.
 - For the SysML Toolkit, the archive's `lib/<target>/` holds the binding library for Windows x64,
   Linux x64, and macOS on Apple silicon and on Intel: copy the one for your platform beside your
   executable, where `ToolkitBackend::open` finds it. To load it from elsewhere, set `SYSMLV2_ABI` to
@@ -53,7 +53,7 @@ std::string library_json = sysml::standard_library_json();   // the library as J
 
 C++ downloads nothing: `standard_library_json()` is the file `SYSML_LIBRARY_JSON` names, else the
 copy in the user cache that the other SDK languages download; otherwise it throws
-`library_unavailable` with instructions (download the release's `sysml_library-0.2.0.zip` and set
+`library_unavailable` with instructions (download the release's `sysml_library-0.3.0.zip` and set
 `SYSML_LIBRARY_JSON` to its `sysml.library.full.json`). Call only the one the chosen backend needs.
 
 Costs: `classes.g.hpp` is about 4 MB, so a translation unit that includes it takes tens of seconds
@@ -177,23 +177,27 @@ Model model = Model::from_backend(PilotBackend::open({"model.sysml"}));   // or 
   Runtime members are snake_case with an underscore: `element_id()`, `backend_handle()`,
   `metaclass_name()`, `get_raw(prop)`, `is_a`, `as`.
 - **Errors** (all `sdk_error`, a `std::runtime_error`): `not_implemented_in_toolkit`,
-  `unresolved_reference`, `gone`, `wrong_kind`. An operation argument that must be an element and is
+  `unresolved_reference`, `invalid_model` (a reference to an element of the wrong metaclass), `gone`,
+  `wrong_kind`. An operation argument that must be an element and is
   empty throws `std::invalid_argument`.
-- **Operations** need the SysML Toolkit (a payload throws for every one) and take the
+- **Operations** need a backend that computes them, the SysML Toolkit or the
+  Pilot Implementation (a payload throws for every one) and take the
   specification's parameters in order, as `classes.g.hpp` declares them
-  (`inheritedMemberships(excludedNamespaces, excludedTypes, excludeImplied)`). The SysML Toolkit has
-  a body for about a third of them and answers a call only where its evidence for the model is
-  complete. Answered on a typical model: `effectiveName()` (not on every unnamed feature),
-  `effectiveShortName()`, `resolveGlobal`, `supertypes(true)` (the argument is `excludeImplied`),
-  `evaluate(target)` (target: the element to evaluate in, such as the part usage; it returns
-  elements, such as the literal a feature is bound to), `modelLevelEvaluable`. Refused there:
-  `resolve`, `resolveLocal`, `resolveVisible`, `visibleMemberships`, `namesOf`,
-  `inheritedMemberships`, `supertypes(false)`. No body at all: `isCompatibleWith`, `specializes`,
-  `allSupertypes`, `directionOf`, ... Catch the refusal.
+  (`inheritedMemberships(excludedNamespaces, excludedTypes, excludeImplied)`). The SysML Toolkit evaluates every
+  operation the specification declares and refuses a call where its evidence for the model is
+  incomplete (as without the standard library). On a typical model read with the standard library all of these
+  answer, on both backends: `effectiveName()` (not on
+  every unnamed feature), `effectiveShortName()`, `resolve`, `resolveGlobal`, `resolveLocal`,
+  `resolveVisible`, `visibleMemberships`, `namesOf`, `inheritedMemberships`, `supertypes(true)` (the
+  argument is `excludeImplied`), `allSupertypes()`, `specializes`, `isCompatibleWith`, `directionOf`,
+  `modelLevelEvaluable`, `evaluate(target)` (target: the element to evaluate in, such as the part
+  usage; it returns elements, such as the literal a feature is bound to). The answers can
+  differ: `allSupertypes()` includes the type itself on the SysML Toolkit, as the specification
+  says, and leaves it out on the Pilot Implementation. Catch the refusal.
 
 ## Convenience members
 
-Besides the specification's members, the structs have `find_` members (312), each defined by the SDK
+Besides the specification's members, the structs have `find_` members (318), each defined by the SDK
 over the specification's properties and operations; every one has its definition in its Doxygen
 comment in `classes.g.hpp`. Use one wherever it answers: one call instead of a walk.
 
@@ -215,29 +219,30 @@ t.find_lower_bound(); t.find_upper_bound();   // std::optional<Literal>: t's own
 
 - The feature kinds (27): `find_attributes`, `find_ports`, `find_items`, `find_actions`,
   `find_states`, `find_connections`, `find_requirements`, `find_constraints`, ... Every list takes
-  `scope`, `visibility` (`VisibilityFilter::Public`, `Protected`; `Any` by default) and `library`
-  (`true` keeps what the standard library's types contribute, left out by default). On a namespace:
+  `scope`, `visibility` (`VisibilityFilter::Public`, `Protected`; `Any` by default) and `libraries`
+  (`Libraries::User` by default: a user's library packages are kept, the standard library's
+  contributions left out; `Libraries::None`: the model's own elements only; `Libraries::All`). On a namespace:
   `find_<kind>_defs()`, `find_<kind>_def(name)`, `find_<kind>_defs_by_name()`, and the usages it has
   through any membership, `find_member_<kinds>()`.
 - Also: `find_subsetted_features()`, `find_redefined_features()`, `find_referenced_feature()`,
-  `find_effective_feature(f)`, `find_unit()` (`1500 [kg]`: `SI::kilogram`), `find_parameters()`,
+  `find_effective_feature(f)`, `find_unit()` (`1500 [kg]`: the reference `kg`, whose `getReferent()` is
+  `SI::kilogram`; `3 [m/s]`: the expression `m/s`), `find_quantity()` (the number and that unit), `find_parameters()`,
   `find_inputs()`, `find_outputs()`, `find_initial_states()`, `find_accepted_types()`,
   `find_is_accepted_type(t)`, `find_result_expression()`, `find_path()`, `find_applied_metadata()`,
-  `find_doc_text()`.
+  `find_library_kind()` (a `std::string`: `"none"`, `"user"`, or `"standard"`), `find_subject()`,
+  `find_actors()`, `find_stakeholders()`, `find_objective()`, `find_doc_text()`.
 - `refused` (a `not_answered`): the member's definition gives no answer for this element
   (`find_literal()` of `2 * x`, or of a value with a unit). `not_answered`: the backend cannot answer
   something the member reads, named in `what()` (`not_implemented_in_toolkit` from the SysML
   Toolkit).
 - **On the Pilot Implementation** every member answers.
-- **On the SysML Toolkit**, the members answer: every list, lookup and exact list in the owned scope;
-  the definition lists and name maps of a package; the types, supertypes, subsettings and
-  redefinitions as written; values, unsigned literals and own bounds; paths, metadata and
-  documentation. They are refused, with the reason: the inherited scope and `Scope::All` of feature
-  and member lists and the semantic lists (`specializes()`), `find_effective_feature`, the implied
-  supertypes, `find_parameters`, `find_inputs` and `find_outputs` (`directionOf()`), the accepted
-  types (`payloadParameter`), `find_initial_states`, `find_result_expression`, and a literal with a
-  sign or a unit (`argument`). For those, use the helpers below: `features_with_inherited`,
-  `accepted_types`, `initial_states`, `number`.
+- **On the SysML Toolkit** (`v0.13.0`), the members answer on the SDK's examples, every scope included,
+  except where the toolkit refuses a property they read, named in the refusal: the semantic lists and
+  tests of actions, states, calculations, cases, flows, allocations, and attributes (the `type` of
+  behavioral usages and enumeration values); `find_applied_metadata` and `find_member_metadata` (a metadata usage's
+  `metaclass`); the inherited scope and `Scope::All` of a type whose supertype imports into its body
+  (`inheritedMembership`, `membership`); and `find_type_argument` (an operator expression's
+  `ownedFeature`).
 - `find_lower_bound()`/`find_upper_bound()` read the type's own multiplicity only; for SysML's
   default and the multiplicity a usage takes from what it redefines, use `multiplicity_of` below.
 - Outside the owned scope, a member or definition list is in the backend's order: the specification
@@ -738,6 +743,45 @@ cases. In C++17 a `std::variant` holding both `bool` and `std::string` takes a s
 - A payload answers what its writer wrote: stand-ins where the writer had no value (empty, `false`,
   an empty vector), and `unresolved_reference` for references into the
   standard library unless it was given the library JSON.
+
+## Editing a model
+
+The SysML Toolkit and the Pilot Implementation backends edit; a payload throws `read_only`. An edit
+collects changes and commits all or none; the scoped form commits when its body returns and aborts if
+it throws. Values (`EditValue`) are data (an integer, a `double`, `Decimal("0.5")`, a `bool`, a string,
+`nullptr`, `Quantity(number, unit)`, a feature), never text: the backend writes its own notation.
+
+```cpp
+EditReport report = model.edit([&](Edit& edit) {        // model.edit(Libraries::User, ...): a user's library packages too
+    edit.create_value(ctx, feature, 1500);               // feature's value in ctx (its own, or a redefining member's)
+    edit.clear_value(ctx, feature);
+    element.setDeclaredName("Truck");                    // setters go into the open edit; edit.set(e, "prop", v) by name
+    auto a = edit.create_member<AttributeUsage>(ns, {}, {}, {{"declaredName", "trim"}});   // member + its membership
+    auto t = edit.newOwnedRelationship<FeatureTyping>(a, {{"type", some_definition}});    // what an element owns
+    edit.remove(element, remove_referring_member);       // with what refers to it; remove_referrer: the relationship only
+    EditReport preview = edit.check();                   // what the commit would do; nothing changes
+});                                                      // text_edits, created, removed (ids), findings, moved
+Edit open = model.edit();                                // or by hand: open.check(), open.commit(), open.abort()
+```
+
+- Changes called on an element (`element.setDeclaredName(...)`, `ns.create_member<PartUsage>()`,
+  `ctx.create_value(feature, v)`, `element.remove(cleanup)`) go into the model's open edit
+  (`no_open_edit` when none is); all but the setters also take the edit as their first argument. One
+  edit is open per model at a time; an `Edit` destroyed while open aborts.
+- New elements are pending until the commit (later changes may use them; reading one throws
+  `pending`). After a commit, an element held before it is the same element, or throws `gone`.
+- `refused`: the contract does not allow the change (a library element the edit's `libraries` does
+  not cover, a name another member has, an owner of the wrong type for a relationship's source end, a
+  removal of something referred to without a cleanup, or a second open edit). `not_answered`: the backend
+  cannot make it (the SysML Toolkit writes text and does not write everything yet). Either leaves the
+  model unchanged; a refused commit leaves the edit open. `std::invalid_argument`: an element of
+  another model, a property not set through an edit. `findings` lists the validation rules the change
+  newly breaks: reported, not refused.
+- The SysML Toolkit writes text: `report.text_edits` (`file`, `start`, `end`: byte offsets into the
+  text before the commit; `text`) are what to apply to the files, the last offset first. The Pilot
+  Implementation changes its model in memory only: no text edits.
+- Libraries are read-only unless the edit says otherwise: `model.edit(Libraries::User)` edits a user's
+  library packages, `Libraries::All` the standard library too; `edit.libraries()` says which.
 
 ## Verify
 

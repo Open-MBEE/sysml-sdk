@@ -42,7 +42,8 @@ for (const n of names) {
   eq(HIERARCHY[n], [...ancestors(n)].sort(), `HIERARCHY[${n}]`);
   const expected = Object.fromEntries(Object.entries(MM[n].props)
     .sort(([a], [b]) => (a < b ? -1 : 1))
-    .map(([p, m]) => [p, [m.shape, m.derived ? 1 : 0]]));
+    .map(([p, m]) => [p, [m.shape, m.derived ? 1 : 0,
+      ...(m.kind === "element" && m.type !== "Element" ? [m.type] : [])]]));
   eq(PROPS[n] ?? {}, expected, `PROPS[${n}]`);
   const ops = Object.fromEntries(Object.entries(OPS[n] ?? {}).map(([m, [, o]]) => [m, o]));
   eq(ops, Object.fromEntries([...flatOps(n)].sort().map((o) => [member(o), o])

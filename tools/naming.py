@@ -141,6 +141,20 @@ def as_meta(typed: dict) -> dict:
     return {"kind": typed["kind"], "type": t, "shape": "A" if typed["many"] else "R"}
 
 
+def ref_target(meta: dict) -> str:
+    """The metaclass a reference of a property must be an instance of, which every language's typed
+    read checks (an ill-typed model raises InvalidModel): the property's type, where that is a
+    metaclass other than Element; else ""."""
+    return meta["type"] if meta["kind"] == "element" and meta["type"] != "Element" else ""
+
+
+def unlimited_result(op: dict) -> bool:
+    """Whether an operation answers a single UnlimitedNatural, whose `*` each language gives as its
+    unbounded value (as the convenience members' bounds do) instead of an integer."""
+    r = op["returns"]
+    return bool(r) and r["type"] == "UnlimitedNatural" and not r["many"]
+
+
 def op_decl(row: dict) -> dict:
     """The metamodel's declaration of a naming-table operation row."""
     for op in MM[row["declaring_class"]]["ops"]:
@@ -194,10 +208,11 @@ def convenience_symbol(name: str) -> str:
 
 def convenience_abi(member: dict) -> tuple[list[str], str]:
     """(parameter kinds, result code) of a convenience member at the binding library. Parameters:
-    "enum" (a Scope or VisibilityFilter, as the literal's index, uint32_t), "Boolean", "String",
+    "enum" (a Scope, VisibilityFilter or Libraries, as the literal's index, uint32_t), "Boolean", "String",
     "element" (a Handle). Results, as `result_code`'s letters, plus L for a literal (tagged JSON in a
-    Str), M for a name-keyed map (JSON pairs of a name and a handle in a Str): H, R, B, I (an
-    UnlimitedNatural too, `*` being INT64_MAX), F, T, L, M."""
+    Str), M for a name-keyed map (JSON pairs of a name and a handle in a Str), Q for a quantity (JSON
+    {"number": a tagged literal, "unit": a handle or null} in a Str): H, R, B, I (an UnlimitedNatural
+    too, `*` being INT64_MAX), F, T, L, M, Q."""
     kinds = []
     for p in member["params"]:
         t = p["type"]
@@ -210,10 +225,12 @@ def convenience_abi(member: dict) -> tuple[list[str], str]:
     r = member["returns"]
     if r["kind"] == "map":
         code = "M"
+    elif r["kind"] == "quantity":
+        code = "Q"
     elif r["kind"] == "element":
         code = "H" if r["many"] else "R"
-    elif r["kind"] == "literal":
-        code = "L"
+    elif r["kind"] == "literal" or (r["kind"] == "enum" and not r["many"]):
+        code = "L"  # an enumeration literal travels as a tagged literal holding its name
     elif r["type"] == "String" and r["many"]:
         code = "T"
     elif not r["many"] and r["type"] in ("Boolean", "Integer", "UnlimitedNatural", "Real"):
@@ -223,23 +240,27 @@ def convenience_abi(member: dict) -> tuple[list[str], str]:
     return kinds, code
 
 
-RUNTIME_PARAM_KIND = {"Scope": "scope", "VisibilityFilter": "visibility", "Boolean": "bool", "String": "str"}
+RUNTIME_PARAM_KIND = {"Scope": "scope", "VisibilityFilter": "visibility", "Libraries": "libraries", "Boolean": "bool",
+                      "String": "str"}
 
 
 def convenience_runtime(member: dict) -> tuple[list, str]:
     """A convenience member as every language's runtime describes it: its parameters as
-    [name, kind, default] (kind scope, visibility, bool, str or element; a default of None means
+    [name, kind, default] (kind scope, visibility, libraries, bool, str or element; a default of None means
     required) and its result: elements, element, bool, int, unlimited (an UnlimitedNatural, `*`
-    unbounded), real, strings, literal or map (names to elements, in order)."""
+    unbounded), real, strings, literal, enum (an enumeration literal's name, a string; the binding passes it
+    as a literal), map (names to elements, in order) or quantity (a number and its unit expression)."""
     params = [[p["name"], "element" if p["type"]["kind"] == "element" else RUNTIME_PARAM_KIND[p["type"]["type"]],
                p["default"]] for p in member["params"]]
     r = member["returns"]
-    if r["kind"] == "map":
-        result = "map"
+    if r["kind"] in ("map", "quantity"):
+        result = r["kind"]
     elif r["kind"] == "element":
         result = "elements" if r["many"] else "element"
     elif r["kind"] == "literal":
         result = "literal"
+    elif r["kind"] == "enum" and not r["many"]:
+        result = "enum"
     elif r["type"] == "String" and r["many"]:
         result = "strings"
     else:
@@ -330,7 +351,9 @@ def convenience_doc(member: dict, lang: str, over_list: bool = False, params: li
             "unlimited": f"The number ({s['inf']} for *, unbounded), or {s['none']} where there is none.",
             "strings": "The texts, in order; an empty list where there are none.",
             "literal": f"The value: {s['literal']} ({s['inf']} for *, unbounded).",
+            "enum": "The enumeration literal's name, a string.",
             "map": "The names and the element each names, in membership order; an empty map where there are none.",
+            "quantity": f"A Quantity: the number, and the unit expression, {s['none']} where the number has none.",
         }[result]
     throws = []
     if member["refusable"]:

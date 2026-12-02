@@ -124,6 +124,64 @@ int main() {
     }
     check(refused, "an operation the Pilot does not have throws backend_error");
 
+    // Edits, made on the Pilot's model itself: no text edits; values, new members and handles as the
+    // contract has them.
+    Element mass = m.resolve("Demo::Car::mass").value();
+    EditReport report = m.edit([&](Edit& e) { e.create_value(car, mass, EditValue(1500)); });
+    check(report.text_edits.empty(), "the Pilot writes no text");
+    bool valued = false;
+    for (const Element& r : mass.as<Feature>().getOwnedRelationship())
+        if (r.is_a<FeatureValue>()) {
+            auto v = r.as<FeatureValue>().getValue();
+            valued = v && v->is_a<LiteralInteger>() && v->as<LiteralInteger>().getValue() == std::optional<std::int64_t>(1500);
+        }
+    check(valued, "a value given on the Pilot reads back");
+    std::optional<Element> made;
+    bool pending_read = false;
+    EditReport report2 = m.edit([&](Edit& e) {
+        made = e.create_member(car, "PartUsage", {}, {}, Properties{{"declaredName", std::string("spare")}});
+        try {
+            (void)made->as<PartUsage>().getDeclaredName();
+        } catch (const pending&) {
+            pending_read = true;
+        }
+    });
+    check(pending_read, "a new member reads as pending until the commit");
+    bool listed = false;
+    for (const Element& c : report2.created) listed = listed || c == *made;
+    check(made->as<PartUsage>().getDeclaredName() == std::optional<std::string>("spare") && listed,
+          "after the commit the new member is the element created");
+    Edit open = m.edit();
+    Element dropped = open.create_member(car, "PartUsage", {}, {}, Properties{{"declaredName", std::string("dropped")}});
+    open.abort();
+    bool gone_after_abort = false;
+    try {
+        (void)dropped.as<PartUsage>().getDeclaredName();
+    } catch (const gone&) {
+        gone_after_abort = true;
+    }
+    check(gone_after_abort, "a member an aborted edit was creating is gone");
+
+    // Removal: refused while something refers to the element; with a cleanup, the member referring to it goes too.
+    {
+        const Element wheel = *m.find("Demo::Wheel"), wheels = *m.find("Demo::Car::wheels");
+        Edit refusing = m.edit();
+        wheel.remove();
+        bool refused_removal = false;
+        try {
+            refusing.commit();
+        } catch (const sysml::refused& x) {
+            refused_removal = std::string(x.what()).find("still referred to") != std::string::npos;
+        }
+        check(refused_removal, "a removal of an element still referred to is refused");
+        refusing.abort();
+        m.edit([&](Edit&) { wheel.remove(remove_referring_member); });
+        bool wheel_gone = false, wheels_gone = false;
+        try { (void)wheel.element_id(); (void)wheel.get_raw("declaredName"); } catch (const gone&) { wheel_gone = true; }
+        try { (void)wheels.get_raw("declaredName"); } catch (const gone&) { wheels_gone = true; }
+        check(wheel_gone && wheels_gone, "the removed element and the member referring to it are gone");
+    }
+
     bool missing = false;
     try {
         PilotOptions elsewhere = options;

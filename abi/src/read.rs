@@ -53,6 +53,7 @@ fn read_once(s: &mut Session, e: ElementRef, name: &str) -> Result<Answer, Statu
     match s.model().property(e, name) {
         Ok(v) => from_json(s, name, v),
         Err(PropertyError::UnresolvedReference(spelling)) => Err(unresolved(s, name, &spelling)),
+        Err(why @ PropertyError::InvalidValue(_)) => Err(s.fail(Status::InvalidModel, format!("{name}: the model is ill-typed: {why}"))),
         Err(why) => Err(s.fail(Status::NotImplemented, format!("{name} is not answered by the SysML Toolkit: {why}"))),
     }
 }
@@ -125,6 +126,27 @@ pub fn from_derived(s: &mut Session, name: &str, v: DerivedValue) -> Result<Answ
                 all.push(element(s, name, r)?);
             }
             Answer::Elements(all)
+        }
+        // An UnlimitedNatural (`MultiplicityRange::valueOf`): `*` as the binding's unbounded integer.
+        DerivedValue::Literal(t) => match t.as_str() {
+            "*" => Answer::Integer(crate::convenience::UNBOUNDED),
+            _ => match t.parse::<i64>() {
+                Ok(i) => Answer::Integer(i),
+                Err(_) => return Err(s.fail(Status::Internal, format!("{name}: '{t}' is not an unlimited natural"))),
+            },
+        },
+        // A model-level evaluation the SysML Toolkit gives as values, not as the literal expressions
+        // the specification describes: there are no elements to answer with.
+        DerivedValue::Literals(ts) if ts.is_empty() => Answer::Elements(Vec::new()),
+        DerivedValue::Literals(ts) => {
+            return Err(s.fail(
+                Status::NotImplemented,
+                format!(
+                    "{name} is not answered by the SysML Toolkit: it gives the result as values ({}), not as the \
+                     literal expressions the specification describes",
+                    ts.join(", ")
+                ),
+            ))
         }
         _ => return Err(s.fail(Status::Internal, format!("{name}: a kind of value this library does not know"))),
     })

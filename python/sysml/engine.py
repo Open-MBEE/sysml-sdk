@@ -23,7 +23,7 @@ import subprocess
 import threading
 from typing import Any, Iterable, Optional, Sequence
 
-from .base import BackendError, Element, Gone, NotAnswered, Refused, SdkError, UnresolvedReference
+from .base import BackendError, Element, Gone, NotAnswered, Pending, ReadOnly, Refused, SdkError, UnresolvedReference
 
 PROTOCOL = 1
 
@@ -144,6 +144,8 @@ class EngineBackend:
         kind, msg = err.get("kind"), err.get("message", "")
         if kind == "gone":
             raise Gone(msg)
+        if kind == "pending":
+            raise Pending(msg)
         if kind == "notApplicable":
             raise _NotApplicable(msg)
         if kind == "refused":
@@ -198,6 +200,52 @@ class EngineBackend:
 
     def all_handles(self) -> Iterable[str]:
         return self._ask("allHandles")
+
+    # ---------------------------------------------------------------- edits (the edit contract)
+    # The edit layer (sysml.edit) calls these as on the SysML Toolkit backend: values, properties and reports
+    # as JSON text. An engine that does not edit answers the first request as a command it does not know.
+
+    def edit_begin(self, libraries: str = "none") -> None:
+        try:
+            # the field only when it differs from the default, so an engine that predates it opens the edit as before
+            self._ask("editBegin", **({} if libraries == "none" else {"libraries": libraries}))
+        except SdkError as e:
+            # a request the engine does not define (badRequest) is the base error: an engine without edits
+            if type(e) is SdkError:
+                raise ReadOnly(f"{self.engine}: this engine does not edit") from None
+            raise
+
+    def edit_create_value(self, handle: str, value: str, is_default, is_initial, place) -> None:
+        self._ask("editCreateValue", h=handle, value=json.loads(value), isDefault=is_default, isInitial=is_initial,
+                  place=place)
+
+    def edit_clear_value(self, handle: str, place) -> None:
+        self._ask("editClearValue", h=handle, place=place)
+
+    def edit_set(self, handle: str, prop: str, value: str) -> None:
+        self._ask("editSet", h=handle, property=prop, value=json.loads(value))
+
+    def edit_new_owned(self, owner: str, containment: str, metaclass: str, properties: str) -> str:
+        return self._ask("editNewOwned", owner=owner, containment=containment, metaclass=metaclass,
+                         properties=json.loads(properties))
+
+    def edit_discard(self, handle: str) -> None:
+        self._ask("editDiscard", h=handle)
+
+    def edit_remove(self, handle: str) -> None:
+        self._ask("editRemove", h=handle)
+
+    def references_to(self, handle: str) -> list[tuple[str, str]]:
+        return [(r["referrer"], r["property"]) for r in self._ask("referencesTo", h=handle)]
+
+    def edit_check(self) -> str:
+        return json.dumps(self._ask("editCheck"))
+
+    def edit_commit(self) -> str:
+        return json.dumps(self._ask("editCommit"))
+
+    def edit_abort(self) -> None:
+        self._ask("editAbort")
 
 
 def _named(member, args: list) -> dict:

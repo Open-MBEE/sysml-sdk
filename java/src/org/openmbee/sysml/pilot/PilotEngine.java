@@ -87,6 +87,12 @@ public final class PilotEngine implements AutoCloseable {
     /** The Pilot's metamodel interfaces by metaclass name (null where it has none), for {@link #isKind}. */
     private final Map<String, Class<?>> interfaces = new HashMap<>();
     private final Convenience convenience = new Convenience(this);
+    /** The edits on the model (PilotEdits), made on first use. */
+    private PilotEdits edits;
+    /** Whether the model was read with the implied relationships added ({@link #open}'s {@code elaborate}). */
+    private boolean elaborated;
+    /** What a handle denotes once its element is gone (removed by a commit, or created by an aborted edit). */
+    private static final Object GONE = new Object();
     /** The plugin's shortcut bodies and the mode they answer in, or null to answer by {@link Convenience}. */
     private final Shortcuts shortcuts;
     private static final Object NONE = new Object();
@@ -239,6 +245,7 @@ public final class PilotEngine implements AutoCloseable {
             }
             resolveAllInputResources.invoke(instance);
             if (elaborate) transformAll.invoke(instance, true);
+            elaborated = elaborate;
             long t2 = System.nanoTime();
             si = instance;
             // Only an instance that read its model is handed on; one the Pilot failed in is dropped.
@@ -308,6 +315,7 @@ public final class PilotEngine implements AutoCloseable {
         }
         si = null;
         kept = null;
+        edits = null;
         objects.clear();
         handles.clear();
         if (shortcuts != null) Shortcuts.writeDiagnostics();
@@ -324,6 +332,10 @@ public final class PilotEngine implements AutoCloseable {
     // -- the backend contract --------------------------------------------------------------------
 
     public String metaclass(String h) {
+        if (target(h) instanceof PilotEdits.Pending p && edits != null) {
+            String mc = edits.pendingMetaclass(p);
+            if (mc != null) return mc;
+        }
         Object o = object(h);
         return inPilot(() -> (String) getName.invoke(eClass.invoke(o)));
     }
@@ -362,7 +374,11 @@ public final class PilotEngine implements AutoCloseable {
             @SuppressWarnings("unchecked")
             List<Object> values = (List<Object>) basicEList.getConstructor().newInstance();
             for (int i = 0; i < given.size(); i++) values.add(argument(given.get(i), params.get(i)));
-            return json(eInvoke.invoke(o, found, values));
+            Object result = eInvoke.invoke(o, found, values);
+            // The Pilot gives an UnlimitedNatural result as an int: -1 for `*`, -2 for no value.
+            if (op.equals("valueOf") && result instanceof Integer n && n < 0)
+                return n == -1 ? "*" : null;
+            return json(result);
         });
     }
 
@@ -548,9 +564,36 @@ public final class PilotEngine implements AutoCloseable {
             case "resolve": return resolve(String.valueOf(req.get("name")));
             case "allHandles": return allHandles();
             case "diagnostics": return diagnostics();
+            case "editBegin": return inPilot(() -> edits().begin(optional(req, "libraries")));
+            case "editCreateValue": return inPilot(() -> edits().createValue(handleOf(req), req.get("value"), bool(req, "isDefault"),
+                bool(req, "isInitial"), optional(req, "place")));
+            case "editClearValue": return inPilot(() -> edits().clearValue(handleOf(req), optional(req, "place")));
+            case "editSet": return inPilot(() -> edits().set(handleOf(req), String.valueOf(req.get("property")), req.get("value")));
+            case "editNewOwned": {
+                String owner = optional(req, "owner");
+                if (owner == null) throw new PilotException("badRequest", "editNewOwned names no owner");
+                Map<?, ?> props = req.get("properties") instanceof Map<?, ?> m ? m : Map.of();
+                return inPilot(() -> edits().newOwned(owner, String.valueOf(req.get("containment")), String.valueOf(req.get("metaclass")), props));
+            }
+            case "editDiscard": return inPilot(() -> edits().discard(handleOf(req)));
+            case "editRemove": return inPilot(() -> edits().remove(handleOf(req)));
+            case "referencesTo": return inPilot(() -> edits().referencesTo(handleOf(req)));
+            case "editCheck": return inPilot(() -> edits().check());
+            case "editCommit": return inPilot(() -> edits().commit());
+            case "editAbort": return inPilot(() -> edits().abort());
+            case "unload": close(); return null;  // the model out, the library kept for the next open
             case "close": close(); return null;
             default: throw new PilotException("badRequest", "unknown command " + cmd);
         }
+    }
+
+    private static Boolean bool(Map<?, ?> req, String key) {
+        return req.get(key) instanceof Boolean b ? b : null;
+    }
+
+    private static String optional(Map<?, ?> req, String key) {
+        Object h = req.get(key);
+        return h == null ? null : h instanceof Number n ? Long.toString(n.longValue()) : String.valueOf(h);
     }
 
     private static String handleOf(Map<?, ?> req) {
@@ -575,7 +618,71 @@ public final class PilotEngine implements AutoCloseable {
             throw new PilotException("gone", "no element has the handle " + h);
         }
         if (i < 0 || i >= objects.size()) throw new PilotException("gone", "no element has the handle " + h);
-        return objects.get(i);
+        Object o = objects.get(i);
+        if (o == GONE) throw new PilotException("gone", "handle " + h + ": its element is not in the model any more");
+        if (o instanceof PilotEdits.Pending)
+            throw new PilotException("pending", "handle " + h + ": its element is created by the open edit; it is read after the commit");
+        return o;
+    }
+
+    // -- handles for the edits -------------------------------------------------------------------
+
+    /** What a handle names for a change: an element of the model, or a pending one ({@link PilotEdits.Pending}). */
+    Object target(String h) {
+        model();
+        int i;
+        try {
+            i = Integer.parseInt(h);
+        } catch (NumberFormatException e) {
+            throw new PilotException("gone", "no element has the handle " + h);
+        }
+        if (i < 0 || i >= objects.size()) throw new PilotException("gone", "no element has the handle " + h);
+        Object o = objects.get(i);
+        if (o == GONE) throw new PilotException("gone", "handle " + h + ": its element is not in the model any more");
+        return o;
+    }
+
+    /** A handle for an element the open edit creates. */
+    String mintPending(Object pending) {
+        String h = Integer.toString(objects.size());
+        objects.add(pending);
+        return h;
+    }
+
+    /** The pending handle {@code h} denotes the element created for it. */
+    void resolvePending(String h, Object o) {
+        objects.set(Integer.parseInt(h), o);
+        handles.put(o, h);
+    }
+
+    /** The handle {@code h} is gone (its element was created by an edit that was aborted, or taken back). */
+    void markGone(String h) {
+        objects.set(Integer.parseInt(h), GONE);
+    }
+
+    /** The element {@code o} is not in the model any more: its handle, if it has one, is gone. */
+    void markGoneObject(Object o) {
+        String h = handles.remove(o);
+        if (h != null) objects.set(Integer.parseInt(h), GONE);
+    }
+
+    String handleFor(Object o) {
+        return handle(o);
+    }
+
+    /** The model's resources (not the library's). */
+    List<Object> inputResources() throws ReflectiveOperationException {
+        return new ArrayList<>((List<?>) getInputResources.invoke(model()));
+    }
+
+    boolean elaborated() {
+        return elaborated;
+    }
+
+    private PilotEdits edits() {
+        model();
+        if (edits == null) edits = inPilot(() -> new PilotEdits(this));
+        return edits;
     }
 
     private String handle(Object o) {
@@ -689,7 +796,7 @@ public final class PilotEngine implements AutoCloseable {
 
     /** Run {@code body} with the Pilot's class loader as the thread's context class loader (Xtext and
      *  Guice look classes up through it), turning what the Pilot throws into a {@code failed} answer. */
-    private <T> T inPilot(Callable<T> body) {
+    <T> T inPilot(Callable<T> body) {
         Thread t = Thread.currentThread();
         ClassLoader previous = t.getContextClassLoader();
         t.setContextClassLoader(loader);
@@ -711,8 +818,11 @@ public final class PilotEngine implements AutoCloseable {
     }
 
     private static String describe(Throwable e) {
+        // The first frames: the top one alone is often a reflective helper that says nothing of the caller.
         StackTraceElement[] at = e.getStackTrace();
+        StringBuilder where = new StringBuilder();
+        for (int i = 0; i < Math.min(5, at.length); i++) where.append(i == 0 ? " (at " : " < ").append(at[i]);
         return e.getClass().getName() + (e.getMessage() == null ? "" : ": " + e.getMessage())
-            + (at.length > 0 ? " (at " + at[0] + ")" : "");
+            + (at.length > 0 ? where.append(")") : "");
     }
 }

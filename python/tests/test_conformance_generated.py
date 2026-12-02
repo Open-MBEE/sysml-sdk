@@ -88,7 +88,8 @@ def test_class_matches_table(name):
     for p, meta in _props(name):
         d = own.get(p)
         assert isinstance(d, P), f"{name}.{p}: descriptor missing"
-        assert (d.shape, d.derived) == (meta["shape"], meta["derived"]), (
+        target = meta["type"] if meta["kind"] == "element" and meta["type"] != "Element" else ""
+        assert (d.shape, d.derived, d.target) == (meta["shape"], meta["derived"], target), (
             f"{name}.{p}: metadata drift"
         )
     for o, m, params in _ops(name):

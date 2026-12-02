@@ -10,7 +10,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ElementList, FINDS, Model, NotAnswered, PilotBackend, Refused, is } from "./index.mjs";
+import { ElementList, FINDS, Model, NotAnswered, PilotBackend, Quantity, Refused, is } from "./index.mjs";
 import { ToolkitBackend, ToolkitLibrary } from "./toolkit.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -72,6 +72,10 @@ function walk(el, via) {
 }
 
 function matches(model, expected, actual) {
+  if (actual instanceof Quantity) // a quantity: {number, unit}, no unit where it has none
+    return expected !== null && typeof expected === "object" && !("@type" in expected)
+      && matches(model, expected.number, actual.number)
+      && ("unit" in expected ? matches(model, expected.unit, actual.unit) : actual.unit === null);
   if (expected !== null && typeof expected === "object" && "@type" in expected) {
     if (!actual?.$metaclass || actual.$metaclass !== expected["@type"]) return false;
     return Object.entries(expected).every(([k, v]) => k === "@type" || matches(model, v, actual[k]));
@@ -136,6 +140,7 @@ function outcome(model, e) {
 function describe(a) {
   if (Array.isArray(a)) return `[${a.map(describe).join(", ")}]`;
   if (a instanceof Map) return `{${[...a].map(([k, v]) => `${k}: ${describe(v)}`).join(", ")}}`;
+  if (a instanceof Quantity) return `Quantity(${describe(a.number)}, ${describe(a.unit)})`;
   if (a?.$metaclass) return a.qualifiedName ?? `<${a.$metaclass}>`;
   return JSON.stringify(a);
 }

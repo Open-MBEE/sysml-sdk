@@ -46,7 +46,7 @@ library_json = standard_library_json()    # the library as JSON, for a payload's
 `standard_library_json()` downloads the JSON from the SDK's GitHub release on its first call (checked
 against the SHA-256 GitHub states, kept in the user cache; later calls read the cache) and raises
 `LibraryUnavailable` with instructions when it cannot. Offline, `SYSML_LIBRARY_JSON` names a copy
-(the `sysml.library.full.json` of the release's `sysml_library-0.2.0.zip`). Call only the one the
+(the `sysml.library.full.json` of the release's `sysml_library-0.3.0.zip`). Call only the one the
 chosen backend needs.
 
 Costs: opening a model with the standard library takes one to three seconds; the library JSON is
@@ -138,24 +138,27 @@ model = Model.from_pilot("model.sysml")                     # files; or sources=
   work in sets and as dict keys. The same element read through two models (the SysML Toolkit's and
   its export's) is two unequal objects: compare their `element_id`s. Runtime members all contain an
   underscore (`element_id`, `metaclass_name`, `get_raw`); specification names never do.
-- **Errors:** `NotImplementedInToolkit`, `UnresolvedReference`, `Gone` (from `sysml`, base
-  `SdkError`). An operation argument that must be an element and is `None` raises `TypeError`.
-- **Operations** need the SysML Toolkit (a payload raises for every one) and take the
+- **Errors:** `NotImplementedInToolkit`, `UnresolvedReference`, `InvalidModel` (a reference to an
+  element of the wrong metaclass), `Gone` (from `sysml`, base `SdkError`). An operation argument that must be an element and is `None` raises `TypeError`.
+- **Operations** need a backend that computes them, the SysML Toolkit or the
+  Pilot Implementation (a payload raises for every one) and take the
   specification's parameters in order; `sysml/classes.pyi` in the wheel has every signature
-  (`inheritedMemberships(excludedNamespaces, excludedTypes, excludeImplied)`). The SysML Toolkit has
-  a body for about a third of them and answers a call only where its evidence for the model is
-  complete. Answered on a typical model: `effectiveName()` (not on every unnamed feature),
-  `effectiveShortName()`, `resolveGlobal`, `supertypes(True)` (the argument is `excludeImplied`),
-  `evaluate(target)` (target: the element to evaluate in, such as the part usage, never `None`; it
-  returns elements, such as the literal a feature is bound to), `modelLevelEvaluable`. Refused
-  there: `resolve`, `resolveLocal`, `resolveVisible`, `visibleMemberships`, `namesOf`,
-  `inheritedMemberships`, `supertypes(False)`. No body at all: `isCompatibleWith`, `specializes`,
-  `allSupertypes`, `directionOf`, ... Catch the refusal.
+  (`inheritedMemberships(excludedNamespaces, excludedTypes, excludeImplied)`). The SysML Toolkit evaluates every
+  operation the specification declares and refuses a call where its evidence for the model is
+  incomplete (as without the standard library). On a typical model read with the standard library all of these
+  answer, on both backends: `effectiveName()` (not on
+  every unnamed feature), `effectiveShortName()`, `resolve`, `resolveGlobal`, `resolveLocal`,
+  `resolveVisible`, `visibleMemberships`, `namesOf`, `inheritedMemberships`, `supertypes(True)` (the
+  argument is `excludeImplied`), `allSupertypes()`, `specializes`, `isCompatibleWith`, `directionOf`,
+  `modelLevelEvaluable`, `evaluate(target)` (target: the element to evaluate in, such as the part
+  usage, never `None`; it returns elements, such as the literal a feature is bound to). The answers can
+  differ: `allSupertypes()` includes the type itself on the SysML Toolkit, as the specification
+  says, and leaves it out on the Pilot Implementation. Catch the refusal.
 - `el.get_raw("prop")` is the backend's raw value (unresolved spellings included), for diagnosis.
 
 ## Convenience members
 
-Besides the specification's members, the classes have `find_` members (312), each defined by the SDK
+Besides the specification's members, the classes have `find_` members (318), each defined by the SDK
 over the specification's properties and operations; `sysml/classes.pyi` in the wheel has every
 signature with its definition. Use one wherever it answers: one call instead of a walk.
 
@@ -178,29 +181,31 @@ t.find_lower_bound(), t.find_upper_bound()   # t's own multiplicity; None withou
 
 - The feature kinds (27): `find_attributes`, `find_ports`, `find_items`, `find_actions`,
   `find_states`, `find_connections`, `find_requirements`, `find_constraints`, ... Every list takes
-  `scope`, `visibility` (`VisibilityFilter.PUBLIC`, `PROTECTED`; `ANY` by default) and `library`
-  (`True` keeps what the standard library's types contribute, left out by default). On a namespace:
+  `scope`, `visibility` (`VisibilityFilter.PUBLIC`, `PROTECTED`; `ANY` by default) and `libraries`
+  (`Libraries.USER` by default: a user's library packages are kept, the standard library's
+  contributions left out; `Libraries.NONE`: the model's own elements only; `Libraries.ALL`). On a namespace:
   `find_<kind>_defs()`, `find_<kind>_def(name)`, `find_<kind>_defs_by_name()`, and the usages it has
   through any membership, `find_member_<kinds>()`.
 - Also: `find_subsetted_features()`, `find_redefined_features()`, `find_referenced_feature()`,
-  `find_effective_feature(f)`, `find_unit()` (`1500 [kg]`: `SI::kilogram`), `find_parameters()`,
+  `find_effective_feature(f)`, `find_unit()` (`1500 [kg]`: the reference `kg`, whose `referent` is
+  `SI::kilogram`; `3 [m/s]`: the expression `m/s`), `find_quantity()` (the number and that unit), `find_parameters()`,
   `find_inputs()`, `find_outputs()`, `find_initial_states()`, `find_accepted_types()`,
   `find_is_accepted_type(t)`, `find_result_expression()`, `find_path()`, `find_applied_metadata()`,
+  `find_library_kind()` (`"none"`, `"user"`, or `"standard"`), `find_subject()`, `find_actors()`,
+  `find_stakeholders()`, `find_objective()`,
   `find_doc_text()`.
 - `Refused` (a `NotAnswered`): the member's definition gives no answer for this element
   (`find_literal()` of `2 * x`, or of a value with a unit). `NotAnswered`: the backend cannot answer
   something the member reads, named in the message (`NotImplementedInToolkit` from the SysML
   Toolkit).
 - **On the Pilot Implementation** every member answers.
-- **On the SysML Toolkit**, the members answer: every list, lookup and exact list in the owned scope;
-  the definition lists and name maps of a package; the types, supertypes, subsettings and
-  redefinitions as written; values, unsigned literals and own bounds; paths, metadata and
-  documentation. They are refused, with the reason: the inherited scope and `Scope.ALL` of feature
-  and member lists and the semantic lists (`specializes()`), `find_effective_feature`, the implied
-  supertypes, `find_parameters`, `find_inputs` and `find_outputs` (`directionOf()`), the accepted
-  types (`payloadParameter`), `find_initial_states`, `find_result_expression`, and a literal with a
-  sign or a unit (`argument`). For those, use the helpers below: `features_with_inherited`,
-  `accepted_types`, `initial_states`, `number`.
+- **On the SysML Toolkit** (`v0.13.0`), the members answer on the SDK's examples, every scope included,
+  except where the toolkit refuses a property they read, named in the refusal: the semantic lists and
+  tests of actions, states, calculations, cases, flows, allocations, and attributes (the `type` of
+  behavioral usages and enumeration values); `find_applied_metadata` and `find_member_metadata` (a metadata usage's
+  `metaclass`); the inherited scope and `Scope.ALL` of a type whose supertype imports into its body
+  (`inheritedMembership`, `membership`); and `find_type_argument` (an operator expression's
+  `ownedFeature`).
 - `find_lower_bound()`/`find_upper_bound()` read the type's own multiplicity only; for SysML's
   default and the multiplicity a usage takes from what it redefines, use `multiplicity_of` below.
 - Outside the owned scope, a member or definition list is in the backend's order: the specification
@@ -636,6 +641,41 @@ above cover the simple cases.
 - A payload answers what its writer wrote: stand-ins where the writer had no value (null, `false`,
   `[]`), and `UnresolvedReference` for references into the standard
   library unless it was given the library JSON.
+
+## Editing a model
+
+The SysML Toolkit and the Pilot Implementation backends edit; a payload raises `ReadOnly`. An edit
+collects changes and commits all or none; in a `with` block it commits at the end and aborts if the
+block raises. Values are data (int, float, Decimal, bool, str, None, `Quantity(number, unit)`, a
+feature), never text: the backend writes its own notation.
+
+```python
+from sysml import Libraries, NotAnswered, Refused, remove_referrer, remove_referring_member
+from sysml.classes import AttributeUsage, FeatureTyping
+
+with model.edit() as edit:                                 # model.edit(libraries="user"): a user's library packages too
+    edit.create_value(ctx, feature, 1500)                  # feature's value in ctx (its own, or a redefining member's)
+    edit.clear_value(ctx, feature)
+    element.declaredName = "Truck"                         # setters work inside an edit; edit.set(e, "prop", v) by name
+    a = edit.create_member(namespace, AttributeUsage, declaredName="trim")    # member + its membership
+    t = edit.new_owned_relationship(a, FeatureTyping, type=some_definition)    # what an element owns
+    edit.remove(element, cleanup=remove_referring_member)  # with what refers to it; remove_referrer: the relationship only
+    report = edit.check()                                  # what the commit would do; nothing changes
+report = edit.report                                       # text_edits, created, removed (ids), findings, moved
+```
+
+- New elements are pending until the commit (later changes may use them; reading one raises
+  `Pending`). After a commit, an element held before it is the same element, or raises `Gone`.
+- `Refused`: the contract does not allow the change (a library element, a name another member has, an
+  owner of the wrong type for a relationship's source end, a removal of something referred to
+  without a cleanup). `NotAnswered`: the backend cannot make it (the SysML Toolkit writes text and
+  does not write everything yet). Either leaves the model unchanged. `findings` lists the validation
+  rules the change newly breaks: reported, not refused.
+- The SysML Toolkit writes text: `report.text_edits` (file, byte offsets into the text before the
+  commit, new text) are what to apply to the files, the last offset first. The Pilot Implementation
+  changes its model in memory only: no text edits.
+- Libraries are read-only unless the edit says otherwise: `libraries="user"` edits a user's library
+  packages, `"all"` the standard library too.
 
 ## Verify
 

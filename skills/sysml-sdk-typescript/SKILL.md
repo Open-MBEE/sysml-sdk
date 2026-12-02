@@ -26,7 +26,7 @@ described below, or report them.
 ## Setup
 
 ```sh
-npm install ./sysml-0.2.0.tgz    # carries the WebAssembly module and the standard library models
+npm install ./sysml-0.3.0.tgz    # carries the WebAssembly module and the standard library models
 ```
 
 ES modules only: name files `.mjs`, or set `"type": "module"` in `package.json`. Node 20+.
@@ -47,7 +47,7 @@ const libraryJson = await standardLibraryJson();   // the library as JSON, for a
 `standardLibraryJson()` downloads the JSON from the SDK's GitHub release on its first call (checked
 against the SHA-256 GitHub states, kept in the user cache; later calls read the cache) and throws
 `LibraryUnavailable` with instructions when it cannot. Offline, `SYSML_LIBRARY_JSON` names a copy
-(the `sysml.library.full.json` of the release's `sysml_library-0.2.0.zip`). Call only the one the
+(the `sysml.library.full.json` of the release's `sysml_library-0.3.0.zip`). Call only the one the
 chosen backend needs. In a browser neither works (no file system): fetch the library's files for
 `librarySources`, and a library JSON you host.
 
@@ -146,30 +146,35 @@ pilot.close();
   can key a `Map` or `Set` (within one model). The same element read through two models (the
   SysML Toolkit's and its export's) is two objects: compare their `$id`s. Runtime members start with
   `$`: `$id` (element id), `$handle`, `$metaclass`, `$raw(prop)`.
-- **Errors:** `NotImplementedInToolkit`, `UnresolvedReference`, `Gone`, `ToolkitError`. Elements are
-  read-only; assignment throws `TypeError`. An operation argument that must be an element and is
+- **Errors:** `NotImplementedInToolkit`, `UnresolvedReference`, `InvalidModel` (a reference to an
+  element of the wrong metaclass), `Gone`, `ToolkitError`. Elements change only through an edit
+  (see Editing a model): outside one, assigning a property the edit contract sets throws
+  `NoOpenEdit` (`ReadOnly` on a payload), and assigning any other property `TypeError`. An operation argument that must be an element and is
   not throws `TypeError`. Reading a name that is not a member of the element's metaclass (a
   misspelling such as `ownedParts`, or a member of another metaclass) gives `undefined`, not an
   error: check names against `classes.d.ts`, or write TypeScript. `"name" in el` tells whether the
   metaclass has a member of that name.
-- **Operations** need the SysML Toolkit (a payload throws for every one) and take the
+- **Operations** need a backend that computes them, the SysML Toolkit or the
+  Pilot Implementation (a payload throws for every one) and take the
   specification's parameters in order; `classes.d.ts` in the package has every signature
-  (`inheritedMemberships(excludedNamespaces, excludedTypes, excludeImplied)`). The SysML Toolkit has
-  a body for about a third of them and answers a call only where its evidence for the model is
-  complete. Answered on a typical model: `effectiveName()` (not on every unnamed feature),
-  `effectiveShortName()`, `resolveGlobal`, `supertypes(true)` (the argument is `excludeImplied`),
-  `evaluate(target)` (target: the element to evaluate in, such as the part usage, never null; it
-  returns elements, such as the literal a feature is bound to), `modelLevelEvaluable`. Refused
-  there: `resolve`, `resolveLocal`, `resolveVisible`, `visibleMemberships`, `namesOf`,
-  `inheritedMemberships`, `supertypes(false)`. No body at all: `isCompatibleWith`, `specializes`,
-  `allSupertypes`, `directionOf`, ... Catch the refusal.
+  (`inheritedMemberships(excludedNamespaces, excludedTypes, excludeImplied)`). The SysML Toolkit evaluates every
+  operation the specification declares and refuses a call where its evidence for the model is
+  incomplete (as without the standard library). On a typical model read with the standard library all of these
+  answer, on both backends: `effectiveName()` (not on
+  every unnamed feature), `effectiveShortName()`, `resolve`, `resolveGlobal`, `resolveLocal`,
+  `resolveVisible`, `visibleMemberships`, `namesOf`, `inheritedMemberships`, `supertypes(true)` (the
+  argument is `excludeImplied`), `allSupertypes()`, `specializes`, `isCompatibleWith`, `directionOf`,
+  `modelLevelEvaluable`, `evaluate(target)` (target: the element to evaluate in, such as the part
+  usage, never null; it returns elements, such as the literal a feature is bound to). The answers can
+  differ: `allSupertypes()` includes the type itself on the SysML Toolkit, as the specification
+  says, and leaves it out on the Pilot Implementation. Catch the refusal.
 - TypeScript: `index.d.ts` and `classes.d.ts` type every metaclass; `AnyElement` is any element,
   `TypeMap` maps metaclass names to interfaces. `resolve` returns `AnyElement | null`: narrow it
   with `is(...)` before use.
 
 ## Convenience members
 
-Besides the specification's members, the classes have `find` members (312), each defined by the SDK
+Besides the specification's members, the classes have `find` members (318), each defined by the SDK
 over the specification's properties and operations; `classes.d.ts` has every signature with its
 definition. Use one wherever it answers: one call instead of a walk.
 
@@ -192,29 +197,31 @@ t.findLowerBound(); t.findUpperBound();   // t's own multiplicity; null without 
 
 - The feature kinds (27): `findAttributes`, `findPorts`, `findItems`, `findActions`, `findStates`,
   `findConnections`, `findRequirements`, `findConstraints`, ... Every list takes `scope`,
-  `visibility` (`VisibilityFilter.PUBLIC`, `PROTECTED`; `ANY` by default) and `library` (`true`
-  keeps what the standard library's types contribute, left out by default). On a namespace:
+  `visibility` (`VisibilityFilter.PUBLIC`, `PROTECTED`; `ANY` by default) and `libraries`
+  (`Libraries.USER`, `"user"`, by default: a user's library packages are kept, the standard
+  library's contributions left out; `Libraries.NONE`: the model's own elements only;
+  `Libraries.ALL`). On a namespace:
   `find<Kind>Defs()`, `find<Kind>Def(name)`, `find<Kind>DefsByName()`, and the usages it has through
   any membership, `findMember<Kinds>()`.
 - Also: `findSubsettedFeatures()`, `findRedefinedFeatures()`, `findReferencedFeature()`,
-  `findEffectiveFeature(f)`, `findUnit()` (`1500 [kg]`: `SI::kilogram`), `findParameters()`,
+  `findEffectiveFeature(f)`, `findUnit()` (`1500 [kg]`: the reference `kg`, whose `referent` is
+  `SI::kilogram`; `3 [m/s]`: the expression `m/s`), `findQuantity()` (the number and that unit), `findParameters()`,
   `findInputs()`, `findOutputs()`, `findInitialStates()`, `findAcceptedTypes()`,
   `findIsAcceptedType(t)`, `findResultExpression()`, `findPath()`, `findAppliedMetadata()`,
-  `findDocText()`.
+  `findLibraryKind()` (`"none"`, `"user"`, or `"standard"`), `findSubject()`, `findActors()`,
+  `findStakeholders()`, `findObjective()`, `findDocText()`.
 - `Refused` (a `NotAnswered`): the member's definition gives no answer for this element
   (`findLiteral()` of `2 * x`, or of a value with a unit). `NotAnswered`: the backend cannot answer
   something the member reads, named in the message (`NotImplementedInToolkit` from the SysML
   Toolkit).
 - **On the Pilot Implementation** every member answers.
-- **On the SysML Toolkit**, the members answer: every list, lookup and exact list in the owned scope;
-  the definition lists and name maps of a package; the types, supertypes, subsettings and
-  redefinitions as written; values, unsigned literals and own bounds; paths, metadata and
-  documentation. They are refused, with the reason: the inherited scope and `Scope.ALL` of feature
-  and member lists and the semantic lists (`specializes()`), `findEffectiveFeature`, the implied
-  supertypes, `findParameters`, `findInputs` and `findOutputs` (`directionOf()`), the accepted types
-  (`payloadParameter`), `findInitialStates`, `findResultExpression`, and a literal with a sign or a
-  unit (`argument`). For those, use the helpers below: `featuresWithInherited`, `acceptedTypes`,
-  `initialStates`, `number`.
+- **On the SysML Toolkit** (`v0.13.0`), the members answer on the SDK's examples, every scope included,
+  except where the toolkit refuses a property they read, named in the refusal: the semantic lists and
+  tests of actions, states, calculations, cases, flows, allocations, and attributes (the `type` of
+  behavioral usages and enumeration values); `findAppliedMetadata` and `findMemberMetadata` (a metadata usage's
+  `metaclass`); the inherited scope and `Scope.ALL` of a type whose supertype imports into its body
+  (`inheritedMembership`, `membership`); and `findTypeArgument` (an operator expression's
+  `ownedFeature`).
 - `findLowerBound()`/`findUpperBound()` read the type's own multiplicity only; for SysML's default
   and the multiplicity a usage takes from what it redefines, use `multiplicityOf` below.
 - Outside the owned scope, a member or definition list is in the backend's order: the specification
@@ -604,6 +611,46 @@ above cover the simple cases.
 - A payload answers what its writer wrote: stand-ins where the writer had no value (null, `false`,
   `[]`), and `UnresolvedReference` for references into the standard
   library unless it was given the library JSON.
+
+## Editing a model
+
+The SysML Toolkit and the Pilot Implementation backends edit; a payload throws `ReadOnly`. An edit
+collects changes and commits all or none. Values are data (a number: a whole one is an integer,
+any other a real; a `bigint`; `new Real("0.5")` for exact decimal text; a boolean, a string, `null`,
+`new Quantity(number, unit)`, a feature), never text: the backend writes its own notation.
+Metaclasses are given by name.
+
+```js
+import { Libraries, NotAnswered, Refused, removeReferrer, removeReferringMember } from "sysml";
+
+const report = model.edit((edit) => {                     // commits when the body returns, aborts if it throws
+  edit.createValue(ctx, feature, 1500);                   // feature's value in ctx (its own, or a redefining member's)
+  edit.clearValue(ctx, feature);
+  element.declaredName = "Truck";                         // setters work inside an edit; edit.set(e, "prop", v) by name
+  const a = edit.createMember(namespace, "AttributeUsage", { properties: { declaredName: "trim" } });  // member + membership
+  edit.newOwnedRelationship(a, "FeatureTyping", { type: someDefinition });    // what an element owns
+  edit.remove(element, removeReferringMember);            // with what refers to it; removeReferrer: the relationship only
+  const preview = edit.check();                           // what the commit would do; nothing changes
+}, { libraries: Libraries.NONE });                        // "user": a user's library packages too; "all": the standard library too
+// report: textEdits, created, removed (ids), findings, moved
+
+const edit = model.edit();                                // or open one and finish it yourself
+ctx.createValue(feature, 1800);                           // each change is also a method of its element, into the open edit
+edit.commit();                                            // or edit.abort(); a refused commit leaves the edit open
+```
+
+- One edit is open per model; reads during it see the model as before. A change called on an
+  element with no edit open throws `NoOpenEdit` (or pass `{ edit }`).
+- New elements are pending until the commit (later changes may use them; reading one throws
+  `Pending`). After a commit, an element held before it is the same element, or throws `Gone`.
+- `Refused`: the contract does not allow the change (a library element the edit's `libraries` does
+  not cover, a name another member has, an owner of the wrong type for a relationship's source end,
+  a removal of something referred to without a cleanup). `NotAnswered`: the backend cannot make it
+  (the SysML Toolkit writes text and does not write everything yet). Either leaves the model
+  unchanged. `findings` lists the validation rules the change newly breaks: reported, not refused.
+- The SysML Toolkit writes text: `report.textEdits` (`file`, UTF-8 byte offsets `start` and `end`
+  into the text before the commit, new `text`) are what to apply to the files, the last offset
+  first. The Pilot Implementation changes its model in memory only: no text edits.
 
 ## Verify
 

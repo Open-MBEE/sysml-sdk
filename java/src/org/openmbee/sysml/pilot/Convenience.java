@@ -32,6 +32,8 @@ final class Convenience {
 
     enum Visibility { ANY, PROTECTED, PUBLIC }
 
+    enum Libraries { NONE, USER, ALL }
+
     private final PilotEngine engine;
 
     Convenience(PilotEngine engine) {
@@ -57,6 +59,16 @@ final class Convenience {
             case "protected": return Visibility.PROTECTED;
             case "public": return Visibility.PUBLIC;
             default: throw new PilotException("badRequest", name + " " + v + ": any, protected or public");
+        }
+    }
+
+    static Libraries libraries(Map<?, ?> args, String name, String fallback) {
+        String v = literalArgument(args, name, fallback);
+        switch (v) {
+            case "none": return Libraries.NONE;
+            case "user": return Libraries.USER;
+            case "all": return Libraries.ALL;
+            default: throw new PilotException("badRequest", name + " " + v + ": none, user, or all");
         }
     }
 
@@ -292,14 +304,22 @@ final class Convenience {
         }
     }
 
-    /** The {@code reject} of the scope helpers: without {@code library}, the memberships of standard
-     *  library namespaces leave, unless the element is itself in the standard library. */
-    private List<Object> dropLibrary(Object e, List<Object> ms, boolean library) throws ReflectiveOperationException {
-        if (library || isStandardLibraryElement(e)) return ms;
+    /** Whether {@code libraries} leaves out what comes from {@code x} (a namespace a membership comes from, or a
+     *  member) to {@code e}: below all, the standard library's, unless e is in it; with none, any library's,
+     *  unless e is in a library. */
+    private boolean leavesOut(Object e, Object x, Libraries libraries) throws ReflectiveOperationException {
+        if (libraries == Libraries.ALL) return false;
+        if (!isStandardLibraryElement(e) && isStandardLibraryElement(x)) return true;
+        return libraries == Libraries.NONE && !flag(e, "isLibraryElement") && flag(x, "isLibraryElement");
+    }
+
+    /** The {@code reject}s of the scope helpers over memberships: by the namespace each comes from. */
+    private List<Object> dropLibrary(Object e, List<Object> ms, Libraries libraries) throws ReflectiveOperationException {
+        if (libraries == Libraries.ALL) return ms;
         List<Object> out = new ArrayList<>(ms.size());
         for (Object m : ms) {
             Object ns = elem(m, "membershipOwningNamespace");
-            if (ns == null || !isStandardLibraryElement(ns)) out.add(m);
+            if (ns == null || !leavesOut(e, ns, libraries)) out.add(m);
         }
         return out;
     }
@@ -318,7 +338,7 @@ final class Convenience {
     }
 
     /** {@code scopedFeatureMemberships(scope, visibility, library)}. */
-    private List<Object> scopedFeatureMemberships(Object e, Scope scope, Visibility vis, boolean library) throws ReflectiveOperationException {
+    private List<Object> scopedFeatureMemberships(Object e, Scope scope, Visibility vis, Libraries libraries) throws ReflectiveOperationException {
         List<Object> ms;
         switch (scope) {
             case OWNED: ms = elems(e, "ownedFeatureMembership"); break;
@@ -337,21 +357,21 @@ final class Convenience {
             String v = text(m, "visibility");
             if (keeps(vis, v == null ? "" : v.toLowerCase(java.util.Locale.ROOT))) visible.add(m);
         }
-        return dropLibrary(e, visible, library);
+        return dropLibrary(e, visible, libraries);
     }
 
-    private List<Object> scopedFeatures(Object e, Scope scope, Visibility vis, boolean library) throws ReflectiveOperationException {
+    private List<Object> scopedFeatures(Object e, Scope scope, Visibility vis, Libraries libraries) throws ReflectiveOperationException {
         List<Object> out = new ArrayList<>();
-        for (Object m : scopedFeatureMemberships(e, scope, vis, library)) {
+        for (Object m : scopedFeatureMemberships(e, scope, vis, libraries)) {
             Object f = elem(m, "ownedMemberFeature");
             if (f != null) out.add(f);
         }
         return out;
     }
 
-    /** {@code scopedMemberships(scope, visibility, library)}: outside the owned scope, {@code membership}
+    /** {@code scopedMemberships(scope, visibility, libraries)}: outside the owned scope, {@code membership}
      *  in the Pilot's order. */
-    private List<Object> scopedMemberships(Object e, Scope scope, Visibility vis, boolean library) throws ReflectiveOperationException {
+    private List<Object> scopedMemberships(Object e, Scope scope, Visibility vis, Libraries libraries) throws ReflectiveOperationException {
         List<Object> ms;
         if (scope == Scope.OWNED) {
             ms = elems(e, "ownedMembership");
@@ -366,18 +386,29 @@ final class Convenience {
         for (Object m : ms) {
             if (vis == Visibility.ANY || keeps(vis, visibilityOf(e, m))) visible.add(m);
         }
-        return dropLibrary(e, visible, library);
+        return dropLibrary(e, visible, libraries);
     }
 
-    /** {@code scopedMembers(scope)}: outside the owned scope, {@code member} in the Pilot's order. */
-    private List<Object> scopedMembers(Object e, Scope scope) throws ReflectiveOperationException {
-        if (scope == Scope.OWNED) return elems(e, "ownedMember");
-        // Each element once: member is a set.
-        List<Object> all = distinct(elems(e, "member"));
-        if (scope == Scope.ALL) return all;
-        List<Object> owned = elems(e, "ownedMember");
-        List<Object> out = new ArrayList<>(all.size());
-        for (Object x : all) if (!containsSame(owned, x)) out.add(x);
+    /** {@code scopedMembers(scope, libraries)}: outside the owned scope, {@code member} in the Pilot's order; what a
+     *  library gives left out as {@code libraries} says, by the member itself. */
+    private List<Object> scopedMembers(Object e, Scope scope, Libraries libraries) throws ReflectiveOperationException {
+        List<Object> members;
+        if (scope == Scope.OWNED) {
+            members = elems(e, "ownedMember");
+        } else {
+            // Each element once: member is a set.
+            List<Object> all = distinct(elems(e, "member"));
+            if (scope == Scope.ALL) {
+                members = all;
+            } else {
+                List<Object> owned = elems(e, "ownedMember");
+                members = new ArrayList<>(all.size());
+                for (Object x : all) if (!containsSame(owned, x)) members.add(x);
+            }
+        }
+        if (libraries == Libraries.ALL) return members;
+        List<Object> out = new ArrayList<>(members.size());
+        for (Object x : members) if (!leavesOut(e, x, libraries)) out.add(x);
         return out;
     }
 
@@ -389,21 +420,21 @@ final class Convenience {
     // -- the families ----------------------------------------------------------------------------
 
     /** Kind lists: {@code scopedFeatureMemberships(...).ownedMemberFeature->selectByKind(M)}. */
-    List<Object> kindList(Object e, Scope scope, Visibility vis, boolean library, String metaclass) throws ReflectiveOperationException {
-        return kinds(scopedFeatures(e, scope, vis, library), metaclass);
+    List<Object> kindList(Object e, Scope scope, Visibility vis, Libraries libraries, String metaclass) throws ReflectiveOperationException {
+        return kinds(scopedFeatures(e, scope, vis, libraries), metaclass);
     }
 
     /** {@code ...->select(oclIsTypeOf(X))}. */
-    List<Object> kindExact(Object e, Scope scope, Visibility vis, boolean library, String metaclass) throws ReflectiveOperationException {
+    List<Object> kindExact(Object e, Scope scope, Visibility vis, Libraries libraries, String metaclass) throws ReflectiveOperationException {
         List<Object> out = new ArrayList<>();
-        for (Object f : scopedFeatures(e, scope, vis, library)) if (isType(f, metaclass)) out.add(f);
+        for (Object f : scopedFeatures(e, scope, vis, libraries)) if (isType(f, metaclass)) out.add(f);
         return out;
     }
 
     /** The features whose type conforms to the library type; refused when the library has none. */
-    List<Object> kindSemantic(Object e, Scope scope, Visibility vis, boolean library, String libType) throws ReflectiveOperationException {
+    List<Object> kindSemantic(Object e, Scope scope, Visibility vis, Libraries libraries, String libType) throws ReflectiveOperationException {
         Object general = requiredLibraryType(e, libType);
-        List<Object> fs = scopedFeatures(e, scope, vis, library);
+        List<Object> fs = scopedFeatures(e, scope, vis, libraries);
         List<Object> out = new ArrayList<>();
         for (Object f : fs) if (conformsTo(f, general)) out.add(f);
         return out;
@@ -414,15 +445,15 @@ final class Convenience {
         return conformsTo(e, requiredLibraryType(e, libType));
     }
 
-    Object kindByName(Object e, String name, Scope scope, Visibility vis, boolean library, String metaclass) throws ReflectiveOperationException {
-        for (Object f : kindList(e, scope, vis, library, metaclass)) if (name.equals(nameOf(f))) return f;
+    Object kindByName(Object e, String name, Scope scope, Visibility vis, Libraries libraries, String metaclass) throws ReflectiveOperationException {
+        for (Object f : kindList(e, scope, vis, libraries, metaclass)) if (name.equals(nameOf(f))) return f;
         return null;
     }
 
     /** Member lists: {@code scopedMemberships(...).memberElement->selectByKind(M)}, each once. */
-    List<Object> memberList(Object e, Scope scope, Visibility vis, boolean library, String metaclass) throws ReflectiveOperationException {
+    List<Object> memberList(Object e, Scope scope, Visibility vis, Libraries libraries, String metaclass) throws ReflectiveOperationException {
         List<Object> out = new ArrayList<>();
-        for (Object m : scopedMemberships(e, scope, vis, library)) {
+        for (Object m : scopedMemberships(e, scope, vis, libraries)) {
             Object x = elem(m, "memberElement");
             if (x != null && isKind(x, metaclass)) out.add(x);
         }
@@ -430,8 +461,8 @@ final class Convenience {
     }
 
     /** The member under {@code name} (a membership's {@code memberName}, an alias's included). */
-    Object memberByName(Object e, String name, Scope scope, Visibility vis, boolean library, String metaclass) throws ReflectiveOperationException {
-        for (Object m : scopedMemberships(e, scope, vis, library)) {
+    Object memberByName(Object e, String name, Scope scope, Visibility vis, Libraries libraries, String metaclass) throws ReflectiveOperationException {
+        for (Object m : scopedMemberships(e, scope, vis, libraries)) {
             if (!name.equals(text(m, "memberName"))) continue;
             Object x = elem(m, "memberElement");
             if (x != null && isKind(x, metaclass)) return x;
@@ -440,26 +471,26 @@ final class Convenience {
     }
 
     /** Definition lists: {@code scopedMembers(scope)->selectByKind(MD)}. */
-    List<Object> defList(Object e, Scope scope, String metaclass) throws ReflectiveOperationException {
-        return kinds(scopedMembers(e, scope), metaclass);
+    List<Object> defList(Object e, Scope scope, Libraries libraries, String metaclass) throws ReflectiveOperationException {
+        return kinds(scopedMembers(e, scope, libraries), metaclass);
     }
 
-    List<Object> defExact(Object e, Scope scope, String metaclass) throws ReflectiveOperationException {
+    List<Object> defExact(Object e, Scope scope, Libraries libraries, String metaclass) throws ReflectiveOperationException {
         List<Object> out = new ArrayList<>();
-        for (Object x : scopedMembers(e, scope)) if (isType(x, metaclass)) out.add(x);
+        for (Object x : scopedMembers(e, scope, libraries)) if (isType(x, metaclass)) out.add(x);
         return out;
     }
 
-    List<Object> defSemantic(Object e, Scope scope, String libType) throws ReflectiveOperationException {
+    List<Object> defSemantic(Object e, Scope scope, Libraries libraries, String libType) throws ReflectiveOperationException {
         Object general = requiredLibraryType(e, libType);
-        List<Object> types = kinds(scopedMembers(e, scope), "Type");
+        List<Object> types = kinds(scopedMembers(e, scope, libraries), "Type");
         List<Object> out = new ArrayList<>();
         for (Object t : types) if (specializes(t, general)) out.add(t);
         return out;
     }
 
-    Object defByName(Object e, String name, Scope scope, String metaclass) throws ReflectiveOperationException {
-        for (Object d : defList(e, scope, metaclass)) if (name.equals(nameOf(d))) return d;
+    Object defByName(Object e, String name, Scope scope, Libraries libraries, String metaclass) throws ReflectiveOperationException {
+        for (Object d : defList(e, scope, libraries, metaclass)) if (name.equals(nameOf(d))) return d;
         return null;
     }
 
@@ -469,8 +500,8 @@ final class Convenience {
      * it), in the Pilot's order, as pairs of a name and an element. Refused where one name names two
      * different elements, naming both.
      */
-    List<Object> defNameMap(Object e, Scope scope, String metaclass) throws ReflectiveOperationException {
-        List<Object> ds = defList(e, scope, metaclass);
+    List<Object> defNameMap(Object e, Scope scope, Libraries libraries, String metaclass) throws ReflectiveOperationException {
+        List<Object> ds = defList(e, scope, libraries, metaclass);
         List<Object> ms = elems(e, "membership");
         Map<String, Object> byName = new LinkedHashMap<>();
         for (Object m : ms) {
@@ -660,6 +691,12 @@ final class Convenience {
         return u != x && isNumberLiteral(u);
     }
 
+    /** {@code findLibraryKind()}: none, user, or standard, as a literal holding the name. */
+    Map<String, Object> findLibraryKind(Object e) throws ReflectiveOperationException {
+        String kind = !flag(e, "isLibraryElement") ? "none" : isStandardLibraryElement(e) ? "standard" : "user";
+        return Map.of("string", kind);
+    }
+
     Map<String, Object> findLiteral(Object x) throws ReflectiveOperationException {
         if (!findIsLiteral(x)) return refuse("the value is not a literal (a value with a unit, an expression or a reference)");
         if (isKind(x, "LiteralInteger")) {
@@ -687,25 +724,37 @@ final class Convenience {
         return r != null ? literal("real", negative ? -r : r) : refuse("the rational literal has no value");
     }
 
-    /** The parts of {@code <number> [<unit reference>]} (a sign allowed): the number and the
-     *  reference, or null. */
-    private Object[] numberWithUnit(Object x) throws ReflectiveOperationException {
-        if (!findHasUnit(x)) return null;
-        List<Object> parts = operands(unsigned(x));
-        if (parts.size() != 2) return null;
-        Object first = unsigned(parts.get(0));
-        if (isNumberLiteral(first) && isKind(parts.get(1), "FeatureReferenceExpression"))
-            return new Object[] {parts.get(0), parts.get(1)};
-        return null;
-    }
-
+    /** The unit as written: the expression in the brackets of {@code <value> [<unit>]}, a sign allowed. */
     Object findUnit(Object x) throws ReflectiveOperationException {
         if (!findHasUnit(x)) {
-            return isKind(unsigned(x), "LiteralExpression") ? null : refuse("the value is not a literal: its unit needs evaluation");
+            return isKind(unsigned(x), "LiteralExpression") ? null : refuse("the value has no unit written, and is not a literal");
         }
-        Object[] parts = numberWithUnit(x);
-        if (parts == null) return refuse("the unit is not a single unit reference on a number: it needs evaluation");
-        return elem(parts[1], "referent");
+        List<Object> parts = operands(unsigned(x));
+        return parts.isEmpty() ? refuse("the expression with a unit has no operands") : parts.get(parts.size() - 1);
+    }
+
+    /** A number with the unit it is written in: {"number": the number as a tagged literal, "unit": the
+     *  unit expression or null}. */
+    Map<String, Object> findQuantity(Object x) throws ReflectiveOperationException {
+        boolean hasUnit = findHasUnit(x);
+        Object n = x;
+        if (hasUnit) {
+            List<Object> parts = operands(unsigned(x));
+            if (parts.isEmpty()) return refuse("the expression with a unit has no operands");
+            n = parts.get(0);
+        }
+        if (!(findIsLiteral(n) && isNumberLiteral(unsigned(n))))
+            return refuse("the value is not a number literal (an expression, a reference or another literal)");
+        Map<String, Object> number = findLiteral(n);
+        // -5 [kg] is -(5 [kg]): the sign outside the unit belongs to the number.
+        if (hasUnit && unsigned(x) != x && "-".equals(operator(x))) {
+            Map.Entry<String, Object> v = number.entrySet().iterator().next();
+            number = literal(v.getKey(), v.getValue() instanceof Long i ? (Object) (-i) : (Object) (-(Double) v.getValue()));
+        }
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("number", number);
+        out.put("unit", findUnit(x));
+        return out;
     }
 
     // -- multiplicity and order ------------------------------------------------------------------
@@ -808,16 +857,16 @@ final class Convenience {
         return engine.invoke(t, "directionOf", f) != null;
     }
 
-    List<Object> findParameters(Object e, Scope scope, Visibility vis, boolean library) throws ReflectiveOperationException {
+    List<Object> findParameters(Object e, Scope scope, Visibility vis, Libraries libraries) throws ReflectiveOperationException {
         List<Object> out = new ArrayList<>();
-        for (Object f : scopedFeatures(e, scope, vis, library)) if (hasDirection(e, f)) out.add(f);
+        for (Object f : scopedFeatures(e, scope, vis, libraries)) if (hasDirection(e, f)) out.add(f);
         return out;
     }
 
     /** The scoped features whose direction relative to {@code e} is {@code one} or inout. */
-    private List<Object> directed(Object e, Scope scope, Visibility vis, boolean library, String one) throws ReflectiveOperationException {
+    private List<Object> directed(Object e, Scope scope, Visibility vis, Libraries libraries, String one) throws ReflectiveOperationException {
         List<Object> out = new ArrayList<>();
-        for (Object f : scopedFeatures(e, scope, vis, library)) {
+        for (Object f : scopedFeatures(e, scope, vis, libraries)) {
             Object d = engine.invoke(e, "directionOf", f);
             if (d == null) continue;
             if (!engine.isEnumerator(d)) throw new PilotException("failed", "directionOf(): a direction was expected, not " + d);
@@ -827,23 +876,58 @@ final class Convenience {
         return out;
     }
 
-    List<Object> findInputs(Object e, Scope scope, Visibility vis, boolean library) throws ReflectiveOperationException {
-        return directed(e, scope, vis, library, "in");
+    List<Object> findInputs(Object e, Scope scope, Visibility vis, Libraries libraries) throws ReflectiveOperationException {
+        return directed(e, scope, vis, libraries, "in");
     }
 
-    List<Object> findOutputs(Object e, Scope scope, Visibility vis, boolean library) throws ReflectiveOperationException {
-        return directed(e, scope, vis, library, "out");
+    List<Object> findOutputs(Object e, Scope scope, Visibility vis, Libraries libraries) throws ReflectiveOperationException {
+        return directed(e, scope, vis, libraries, "out");
     }
 
-    List<Object> findSubsettingFeaturesOf(Object e, Object feature, Scope scope, Visibility vis, boolean library) throws ReflectiveOperationException {
+    List<Object> findSubsettingFeaturesOf(Object e, Object feature, Scope scope, Visibility vis, Libraries libraries) throws ReflectiveOperationException {
         List<Object> out = new ArrayList<>();
-        for (Object f : scopedFeatures(e, scope, vis, library)) if (specializes(f, feature)) out.add(f);
+        for (Object f : scopedFeatures(e, scope, vis, libraries)) if (specializes(f, feature)) out.add(f);
         return out;
     }
 
     Object findResultExpression(Object e) throws ReflectiveOperationException {
         List<Object> ms = kinds(elems(e, "featureMembership"), "ResultExpressionMembership");
         return ms.isEmpty() ? null : elem(ms.get(0), "ownedResultExpression");
+    }
+
+    // -- cases and requirements --------------------------------------------------------------------
+
+    /** The owned element of the first feature membership of {@code metaclass} (owned or inherited), through {@code end}. */
+    private Object firstMemberOf(Object e, String metaclass, String end) throws ReflectiveOperationException {
+        List<Object> ms = kinds(elems(e, "featureMembership"), metaclass);
+        return ms.isEmpty() ? null : elem(ms.get(0), end);
+    }
+
+    /** The owned elements of the scoped feature memberships of {@code metaclass}, through {@code end}. */
+    private List<Object> scopedMembersOf(Object e, Scope scope, Visibility vis, Libraries libraries, String metaclass, String end)
+        throws ReflectiveOperationException {
+        List<Object> out = new ArrayList<>();
+        for (Object m : kinds(scopedFeatureMemberships(e, scope, vis, libraries), metaclass)) {
+            Object p = elem(m, end);
+            if (p != null) out.add(p);
+        }
+        return out;
+    }
+
+    Object findSubject(Object e) throws ReflectiveOperationException {
+        return firstMemberOf(e, "SubjectMembership", "ownedSubjectParameter");
+    }
+
+    Object findObjective(Object e) throws ReflectiveOperationException {
+        return firstMemberOf(e, "ObjectiveMembership", "ownedObjectiveRequirement");
+    }
+
+    List<Object> findActors(Object e, Scope scope, Visibility vis, Libraries libraries) throws ReflectiveOperationException {
+        return scopedMembersOf(e, scope, vis, libraries, "ActorMembership", "ownedActorParameter");
+    }
+
+    List<Object> findStakeholders(Object e, Scope scope, Visibility vis, Libraries libraries) throws ReflectiveOperationException {
+        return scopedMembersOf(e, scope, vis, libraries, "StakeholderMembership", "ownedStakeholderParameter");
     }
 
     private static final List<String> TYPE_OPERATORS = List.of("istype", "hastype", "@", "@@", "as", "meta");

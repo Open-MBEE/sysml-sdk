@@ -25,7 +25,9 @@ ENGINE = textwrap.dedent('''
         def err(kind, msg):
             print(json.dumps({"id": rid, "error": {"kind": kind, "message": msg}}), flush=True)
         h = req.get("h")
-        if cmd == "open":
+        if cmd not in ("open", "close", "allHandles", "resolve", "metaclass", "elementId", "get", "call", "find", "findEach"):
+            err("badRequest", "unknown command " + cmd)
+        elif cmd == "open":
             ok({"sources": sorted(req["sources"]), "elaborate": req["elaborate"]})
         elif cmd == "close":
             ok(None)
@@ -125,6 +127,14 @@ def test_an_engine_that_is_not_ready(tmp_path):
 def test_a_missing_engine(tmp_path):
     with pytest.raises(BackendError, match="cannot start"):
         EngineBackend.start([str(tmp_path / "no-such-engine")])
+
+
+def test_an_engine_that_does_not_edit(engine):
+    """An engine without the edit requests answers the first as one it does not define: ReadOnly."""
+    from sysml import ReadOnly
+
+    with pytest.raises(ReadOnly):
+        Model(engine).edit()
 
 
 def test_a_closed_backend(tmp_path_factory):

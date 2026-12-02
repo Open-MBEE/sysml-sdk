@@ -1,6 +1,6 @@
 {
   "name": "sysml",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "license": "(Apache-2.0 AND EPL-2.0)",
   "description": "Spec-shaped SysML v2 SDK: generated metaclass surface over the SysML Toolkit, or over interchange payloads",
   "type": "module",
@@ -10,12 +10,19 @@
     ".": {
       "types": "./index.d.ts",
       "default": "./index.mjs"
+    },
+    "./json": {
+      "types": "./json.d.ts",
+      "default": "./json.mjs"
     }
   },
   "files": [
     "index.mjs",
     "index.d.ts",
+    "json.mjs",
+    "json.d.ts",
     "runtime.mjs",
+    "edit.mjs",
     "meta.mjs",
     "classes.d.ts",
     "toolkit.mjs",

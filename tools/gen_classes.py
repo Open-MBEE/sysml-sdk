@@ -15,11 +15,17 @@ import sys
 
 import json
 
-from naming import MM, ROOT, as_meta, convenience_doc, convenience_runtime, op_key, op_member, spelling, wrap
+from naming import (MM, ROOT, as_meta, convenience_doc, convenience_runtime, op_key, op_member, ref_target, spelling,
+                    unlimited_result, wrap)
 
 HERE = ROOT  # repository root
 
 PY_KEYWORDS = {"import", "class", "def", "return", "in", "for", "if", "else"}
+
+
+# The edit contract's changes on a namespace, a feature and a relationship (sysml.edit): mixins of the
+# runtime, added to the bases of those three generated classes.
+EDIT_MIXINS = {"Namespace": ["NamespaceEdits"], "Feature": ["FeatureEdits"], "Relationship": ["RelationshipEdits"]}
 
 
 def check_collisions():
@@ -33,14 +39,19 @@ def check_collisions():
     accessor on MetadataFeature/MetadataUsage).
     """
     sys.path.insert(0, str(HERE / "python"))
-    from sysml.base import Element as RuntimeElement, Find, Op, P
+    from sysml.base import Element as RuntimeElement, Find, Op, P, FeatureEdits, NamespaceEdits, RelationshipEdits
 
     # Spec operations of Element itself are attached to the runtime base by this
     # generator; they are descriptors, not runtime members, and are excluded here.
     runtime_public = {n for n in dir(RuntimeElement) if not n.startswith("_")
                       and not isinstance(getattr(RuntimeElement, n), (Find, Op, P))}
+    # The edit mixins of Namespace and Relationship follow the same rule.
+    runtime_public |= {n for mixin in (NamespaceEdits, FeatureEdits, RelationshipEdits) for n in dir(mixin) if not n.startswith("_")}
+    # The edit contract's `remove` keeps its name in every language (edit.toml); a specification name that
+    # equals it is still a collision, caught below.
+    UNDERSCORE_EXCEPTIONS = {"remove"}
     bad = [f"runtime member Element.{n} lacks an underscore"
-           for n in runtime_public if "_" not in n]
+           for n in runtime_public if "_" not in n and n not in UNDERSCORE_EXCEPTIONS]
     for cls, info in MM.items():
         for nm in list(info["props"]) + [o["name"] for o in info["ops"] if o["name"]]:
             if "_" in nm:
@@ -145,6 +156,7 @@ def main():
         '"""',
         "",
         "from .base import Element, ElementList, Find, Op, P  # noqa: F401 (ElementList: re-exported, typed in the stub)",
+        "from .base import FeatureEdits, NamespaceEdits, RelationshipEdits",
         "",
     ]
     n_props = n_ops = n_finds = 0
@@ -165,7 +177,7 @@ def main():
             lines.append("# operations are attached at the end of this module.")
             lines.append("")
             continue
-        base_list = ", ".join(b if b != "Element" else "Element" for b in bases)
+        base_list = ", ".join([b if b != "Element" else "Element" for b in bases] + EDIT_MIXINS.get(name, []))
         kind = "abstract" if info["abstract"] else "concrete"
         layer = {"kerml": "KerML", "sysml": "SysML"}[info["language"]]
         lines.append(f"class {name}({base_list}):")
@@ -175,8 +187,10 @@ def main():
             if p in PY_KEYWORDS or not p.isidentifier():
                 continue  # none expected; guard for exotic names
             sym, code, _ = resolve_symbol(KT, name, p)
+            target = ref_target(meta)
             lines.append(
-                f'    {p} = P("{p}", "{meta["shape"]}", {meta["derived"]}, "{sym}", "{code}")'
+                f'    {p} = P("{p}", "{meta["shape"]}", {meta["derived"]}, "{sym}", "{code}"'
+                + (f', "{target}")' if target else ")")
             )
             n_props += 1
         for op in info["ops"]:
@@ -185,7 +199,8 @@ def main():
                 continue
             sym, code, params = resolve_symbol(KT, name, op_key(oname))
             member = op_member(oname, "python")
-            lines.append(f'    {member} = Op("{oname}", {op["params"]!r}, "{sym}", "{code}", {params!r})')
+            unl = ", unlimited=True" if unlimited_result(op) else ""
+            lines.append(f'    {member} = Op("{oname}", {op["params"]!r}, "{sym}", "{code}", {params!r}{unl})')
             n_ops += 1
         for m in CONV_ON.get(name, []):
             lines.append(f'    {spelling(m["name"], "python")} = {find_line(m)}')
@@ -195,7 +210,9 @@ def main():
     # Every element has the members of the metaclass Element, whatever its class.
     for p, meta in sorted(MM["Element"]["props"].items()):
         sym, code, _ = resolve_symbol(KT, "Element", p)
-        lines.append(f'Element.{p} = P("{p}", "{meta["shape"]}", {meta["derived"]}, "{sym}", "{code}")')
+        target = ref_target(meta)
+        lines.append(f'Element.{p} = P("{p}", "{meta["shape"]}", {meta["derived"]}, "{sym}", "{code}"'
+                     + (f', "{target}")' if target else ")"))
         n_props += 1
     for op in MM["Element"]["ops"]:
         oname = op["name"]
@@ -203,7 +220,8 @@ def main():
             continue
         sym, code, params = resolve_symbol(KT, "Element", op_key(oname))
         member = op_member(oname, "python")
-        lines.append(f'Element.{member} = Op("{oname}", {op["params"]!r}, "{sym}", "{code}", {params!r})')
+        unl = ", unlimited=True" if unlimited_result(op) else ""
+        lines.append(f'Element.{member} = Op("{oname}", {op["params"]!r}, "{sym}", "{code}", {params!r}{unl})')
         n_ops += 1
     for m in CONV_ON.get("Element", []):
         lines.append(f'Element.{spelling(m["name"], "python")} = {find_line(m)}')
@@ -258,6 +276,10 @@ def find_stub_result(m: dict) -> str:
         return f"ElementList[{r['type']}]" if r["many"] else f"{r['type']} | None"
     if r["kind"] == "literal":
         return "int | float | bool | str"
+    if r["kind"] == "enum":  # an enumeration literal's name
+        return "str"
+    if r["kind"] == "quantity":
+        return "Quantity"
     if r["type"] == "String":
         return "list[str]"
     base = {"Boolean": "bool", "Integer": "int", "UnlimitedNatural": "int | float", "Real": "float"}[r["type"]]
@@ -316,7 +338,7 @@ def write_stub(order, topo_index, concrete):
         "",
         "from typing import TypeVar, overload",
         "",
-        "from .base import Element as _RuntimeElement, Scope, VisibilityFilter",
+        "from .base import Element as _RuntimeElement, FeatureEdits, NamespaceEdits, Quantity, RelationshipEdits, Scope, VisibilityFilter",
         "",
     ]
     for name in order:
@@ -327,7 +349,7 @@ def write_stub(order, topo_index, concrete):
         else:
             bases = pruned_bases(name) or ["Element"]
             bases.sort(key=lambda b: -topo_index[b])
-            lines.append(f"class {name}({', '.join(bases)}):")
+            lines.append(f"class {name}({', '.join(bases + EDIT_MIXINS.get(name, []))}):")
         body = []
         for p, meta in sorted(info["props"].items()):
             if p in PY_KEYWORDS or not p.isidentifier():
@@ -339,7 +361,8 @@ def write_stub(order, topo_index, concrete):
                 continue
             args = "".join(f", {a}: {py_type(as_meta(tr))}"
                            for a, tr in zip(op["params"], op["paramTypes"]))
-            ret = py_type(as_meta(op["returns"])) if op["returns"] else "object"
+            ret = ("int | float | None" if unlimited_result(op)
+                   else py_type(as_meta(op["returns"])) if op["returns"] else "object")
             body.append(f"    def {op_member(oname, 'python')}(self{args}) -> {ret}: ...")
         for m in CONV_ON.get(name, []):
             body.append(f"    def {spelling(m['name'], 'python')}(self{find_stub_args(m)}) -> {find_stub_result(m)}:")

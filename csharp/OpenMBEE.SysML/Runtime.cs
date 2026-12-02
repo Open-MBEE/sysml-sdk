@@ -83,11 +83,19 @@ public enum Scope { Owned, Inherited, All }
 /// only.</summary>
 public enum VisibilityFilter { Any, Protected, Public }
 
+/// <summary>Which libraries count. For a convenience list, whose contributions it keeps: none (the
+/// model's own elements only), user (a user's library packages too; the default), or all (the
+/// standard library too); asked of a library element itself, its own library's contributions are
+/// kept. For an edit (<see cref="Model.Edit(Libraries)"/>), which library elements it may change:
+/// none (the default), user (those of a user's library packages), or all (the standard library's
+/// too). The literals' names are <c>none</c>, <c>user</c>, and <c>all</c>.</summary>
+public enum Libraries { None, User, All }
+
 /// <summary>A convenience member as the generated interfaces call it (tools/naming.py,
 /// convenience_runtime): its name, its binding library symbol suffix, its parameters' names and
-/// kinds (scope, visibility, bool, str, element), and its result (elements, element, bool, int,
-/// unlimited, real, strings, literal). The int, unlimited and literal results answer a
-/// <see cref="Literal"/>.</summary>
+/// kinds (scope, visibility, libraries, bool, str, element), and its result (elements, element,
+/// bool, int, unlimited, real, strings, literal, enum). The int, unlimited, and literal results
+/// answer a <see cref="Literal"/>; an enum result, the enumeration literal's name.</summary>
 public sealed record Find(string Name, string Symbol, string[] ParamNames, string[] ParamKinds, string Result);
 
 /// <summary>A literal's value, as <c>FindLiteral()</c> answers it (and the bounds,
@@ -176,6 +184,28 @@ public sealed class GoneException : SdkException
     public GoneException(string message) : base(message) { }
 }
 
+/// <summary>A read of an element that the open edit creates: it is read after the edit commits.
+/// Within the edit, changes may name it: set its properties, create elements in it, refer to
+/// it.</summary>
+public sealed class PendingException : SdkException
+{
+    public PendingException(string message) : base(message) { }
+}
+
+/// <summary>A change on a model whose backend does not edit (a payload model, the Pilot
+/// Implementation, an engine). Nothing is collected.</summary>
+public sealed class ReadOnlyException : SdkException
+{
+    public ReadOnlyException(string message) : base(message) { }
+}
+
+/// <summary>A change called on an element without an edit, while the element's model has no edit
+/// open (<see cref="Model.Edit(Libraries)"/>). Nothing is collected.</summary>
+public sealed class NoOpenEditException : SdkException
+{
+    public NoOpenEditException(string message) : base(message) { }
+}
+
 /// <summary>A reference that did not resolve — a SysML Toolkit @ref
 /// spelling passthrough (non-standard, best-effort) or a dangling @id.
 /// Typed navigation throws: the SDK requires resolved models. GetRaw()
@@ -183,6 +213,52 @@ public sealed class GoneException : SdkException
 public sealed class UnresolvedReferenceException : SdkException
 {
     public UnresolvedReferenceException(string message) : base(message) { }
+}
+
+/// <summary>A number with a unit. <c>Edit.CreateValue</c> writes it: the unit an element of the library
+/// (<c>SI::kilogram</c>), or a unit as <c>FindQuantity</c> reads it, written by the backend in its notation
+/// (<c>1500 [kg]</c>); without a unit, the number alone. <c>FindQuantity</c> reads it: the number and the unit
+/// as written, the expression <c>kg</c> (a reference whose referent is <c>SI::kilogram</c>) or <c>m/s</c>;
+/// null for a number without a unit.</summary>
+public sealed record Quantity
+{
+    /// <summary>An integer with its unit.</summary>
+    /// <param name="number">The number.</param>
+    /// <param name="unit">The unit: an element of the library, or a unit as written; null for none.</param>
+    public Quantity(long number, IElement? unit) : this((object)number, unit) { }
+
+    /// <summary>A real with its unit, written as the double's shortest round-trip text.</summary>
+    /// <param name="number">The number.</param>
+    /// <param name="unit">The unit: an element of the library, or a unit as written; null for none.</param>
+    public Quantity(double number, IElement? unit) : this((object)number, unit) { }
+
+    /// <summary>A real with its unit, written exactly as the decimal's text.</summary>
+    /// <param name="number">The number.</param>
+    /// <param name="unit">The unit: an element of the library, or a unit as written; null for none.</param>
+    public Quantity(decimal number, IElement? unit) : this((object)number, unit) { }
+
+    private Quantity(object number, IElement? unit)
+    {
+        Number = number;
+        Unit = unit;
+    }
+
+    /// <summary>The number: a <see cref="long"/>, a <see cref="double"/> or a <see cref="decimal"/>.</summary>
+    public object Number { get; }
+
+    /// <summary>The unit: an element of the library, or the unit as written, an expression; null where the
+    /// number has none.</summary>
+    public IElement? Unit { get; }
+}
+
+/// <summary>The model breaks the metamodel where a value is read: a reference to an element of the
+/// wrong metaclass, such as a specialization whose general type is a package. The message names the
+/// property and the reason. Every backend throws it alike: the SysML Toolkit refuses such a
+/// reference, and a typed read checks that a reference is to an element of the property's
+/// type.</summary>
+public sealed class InvalidModelException : SdkException
+{
+    public InvalidModelException(string message) : base(message) { }
 }
 
 /// <summary>The backend contract: everything the generated surface
@@ -221,6 +297,12 @@ public interface IBackend
             outp.Add(Find(h, member, args));
         return outp;
     }
+
+    /// <summary>Whether the backend gives each element one handle, the same across edits: elements then
+    /// compare and hash by their handles, since a commit may give an element a new elementId (a rename
+    /// gives its descendants new derived ids), and an element an edit creates has none until the commit.
+    /// Otherwise (by default) elements compare by their elementIds.</summary>
+    bool HandlesAreIdentity => false;
 }
 
 /// <summary>A standard library read from a full-form interchange element array, such as the
@@ -362,19 +444,35 @@ public abstract class El : IElement
     public Model Model => _model;
     public JsonElement? GetRaw(string prop) => _model.Backend.Get(_handle, prop);
 
+    // The handle where the backend gives one per element, kept across edits; else the element id.
+    private string Identity => _model.Backend.HandlesAreIdentity ? _handle : ElementId;
+
     public override bool Equals(object? obj) =>
         obj is El other && ReferenceEquals(other._model, _model)
-            && other.ElementId == ElementId;
+            && other.Identity == Identity;
 
-    public override int GetHashCode() => ElementId.GetHashCode();
+    public override int GetHashCode() => Identity.GetHashCode();
 
+    /// <summary>The metaclass and the qualified name (else the element id); an element the open edit
+    /// creates, or one gone, says so instead.</summary>
     public override string ToString()
     {
-        var qn = _model.Backend.Get(_handle, "qualifiedName");
-        var label = qn is { ValueKind: JsonValueKind.String } q
-            ? q.GetString()
-            : ElementId;
-        return $"<{MetaclassName} {label}>";
+        try
+        {
+            var qn = _model.Backend.Get(_handle, "qualifiedName");
+            var label = qn is { ValueKind: JsonValueKind.String } q
+                ? q.GetString()
+                : ElementId;
+            return $"<{MetaclassName} {label}>";
+        }
+        catch (PendingException)
+        {
+            return $"<{MetaclassName} pending>";
+        }
+        catch (GoneException)
+        {
+            return $"<element {_handle} gone>";
+        }
     }
 }
 
@@ -415,6 +513,65 @@ public sealed class Model
             : new UnknownEl(this, handle);
         _cache[handle] = w;
         return w;
+    }
+
+    /// <summary>The edit open on this model, if any: the edit a change called on one of its elements
+    /// goes into when none is given.</summary>
+    internal Edit? OpenEdit { get; set; }
+
+    /// <summary>Open an edit on this model: collect changes, then <see cref="OpenMBEE.SysML.Edit.Check"/> or
+    /// <see cref="OpenMBEE.SysML.Edit.Commit"/> them, all or none, or <see cref="OpenMBEE.SysML.Edit.Abort"/>. One edit is open per
+    /// model at a time; reads during it see the model as it was before it. While it is open, a change
+    /// called on an element of the model without an edit (a setter, <c>ctx.CreateValue(...)</c>) goes
+    /// into it. Use <see cref="Edit(Action{Edit}, Libraries)"/> to commit when a block of changes ends.</summary>
+    /// <param name="libraries">Which libraries the edit may change: <see cref="Libraries.None"/>, the
+    /// model's own elements only (the default); <see cref="Libraries.User"/>, the elements of a user's
+    /// library packages too; <see cref="Libraries.All"/>, the standard library's too. A change to any
+    /// other library element is refused (<see cref="RefusedException"/>).</param>
+    /// <returns>The open edit.</returns>
+    /// <exception cref="ReadOnlyException">The backend does not edit (a payload model).</exception>
+    /// <exception cref="RefusedException">Another edit is open on the model.</exception>
+    public Edit Edit(Libraries libraries = Libraries.None) => new(this, libraries);
+
+    /// <summary>Make <paramref name="changes"/> in an edit of this model, then commit them: the scoped
+    /// form of <see cref="Edit(Libraries)"/>. When <paramref name="changes"/> throws, the edit is aborted and the
+    /// exception propagates; when the commit is refused, the edit is aborted too, the refusal propagates,
+    /// and the model is unchanged. <paramref name="changes"/> may also commit or abort the edit itself.</summary>
+    /// <param name="changes">The changes, made on the edit it is given, or on the elements (their setters
+    /// and the changes of <see cref="ElementEdits"/>), which go into the model's open edit.</param>
+    /// <param name="libraries">Which libraries the edit may change (<see cref="Edit(Libraries)"/>); the
+    /// default, none.</param>
+    /// <returns>What the commit did; when <paramref name="changes"/> aborted the edit, an empty
+    /// report.</returns>
+    /// <exception cref="ReadOnlyException">The backend does not edit (a payload model).</exception>
+    /// <exception cref="RefusedException">The contract refuses the commit (the message says why), or
+    /// another edit is open on the model.</exception>
+    /// <exception cref="NotAnsweredException">The backend cannot make the changes, though the contract
+    /// allows them.</exception>
+    public EditReport Edit(Action<Edit> changes, Libraries libraries = Libraries.None)
+    {
+        ArgumentNullException.ThrowIfNull(changes);
+        var edit = Edit(libraries);
+        try
+        {
+            changes(edit);
+        }
+        catch
+        {
+            edit.Abort();
+            throw;
+        }
+        if (!edit.IsOpen)
+            return edit.Report ?? EditReport.Empty;
+        try
+        {
+            return edit.Commit();
+        }
+        catch
+        {
+            edit.Abort();
+            throw;
+        }
     }
 
     /// <summary>Name resolution, with visibility (KerML 8.2.3.5), from the root: the backend's
@@ -565,6 +722,19 @@ public sealed class Model
         return Wrap(raw, $"{el.MetaclassName}.{prop} (element {el.Handle})");
     }
 
+    /// <summary><see cref="Read(IElement, string)"/> for a property whose type is the metaclass
+    /// <paramref name="kind"/>: a reference to an element of another metaclass throws
+    /// <see cref="InvalidModelException"/>, the one answer a read second-guesses.</summary>
+    public object? Read(IElement el, string prop, System.Type kind)
+    {
+        var v = Read(el, prop);
+        foreach (var x in v is List<object?> l ? l : new List<object?> { v })
+            if (x is IElement e && !kind.IsInstanceOfType(e))
+                throw new InvalidModelException($"{el.MetaclassName}.{prop} (element {el.Handle}): the model is "
+                    + $"ill-typed: expected {kind.Name}, found {e.MetaclassName} (element {e.Handle})");
+        return v;
+    }
+
     /// <summary>Every generated operation routes through here: the backend evaluates it (the
     /// SysML Toolkit answers or refuses; a payload refuses), and the result is wrapped like a
     /// property value.</summary>
@@ -626,9 +796,23 @@ public sealed class Model
                 : new Literal.IntegerValue(Convert.ToInt64(v)),
             "int" => v is null ? null : new Literal.IntegerValue(Convert.ToInt64(v)),
             "literal" => DecodeLiteral(v),
+            "enum" => v is null ? null : DecodeLiteral(v), // an enumeration literal travels as a literal holding its name
             "real" => v is null ? null : Convert.ToDouble(v),
             "map" => v ?? new List<object?>(),
+            "quantity" => v is JsonElement q ? AsQuantity(q, at) : null,
             _ => v,
+        };
+    }
+
+    /// <summary>A quantity from its JSON: {"number": a tagged literal, "unit": an element or null}.</summary>
+    private Quantity AsQuantity(JsonElement q, string at)
+    {
+        var unit = q.TryGetProperty("unit", out var u) && u.ValueKind != JsonValueKind.Null ? (IElement?)Wrap(u, at) : null;
+        return DecodeLiteral(q.GetProperty("number")) switch
+        {
+            Literal.IntegerValue(var n) => new Quantity(n, unit),
+            Literal.RealValue(var d) => new Quantity(d, unit),
+            var other => throw new SdkException($"{at}: a quantity's number was expected, not {other}"),
         };
     }
 
@@ -676,6 +860,16 @@ public sealed class Model
 
     public static T? AsRef<T>(object? v) where T : class, IElement => (T?)v;
 
+    /// <summary>An enumeration literal a convenience member answers (<c>FindLibraryKind()</c>): its name,
+    /// such as <c>"user"</c>. The backend gives it as a literal holding the name (<c>{"string": "user"}</c>).</summary>
+    public static string AsEnum(object? v) => v switch
+    {
+        Literal.StringValue(var name) => name,
+        null => throw new SdkException("an enumeration literal was expected, the backend gave none"),
+        Literal other => throw new SdkException($"an enumeration literal's name was expected, not {other}"),
+        _ => DecodeLiteral(v).AsString(),
+    };
+
     /// <summary>A name-keyed map from a convenience member's pairs of a name and an element, in
     /// their order.</summary>
     public static IReadOnlyDictionary<string, T> AsMap<T>(object? v) where T : class, IElement
@@ -695,6 +889,12 @@ public sealed class Model
     public static string? AsString(object? v) => (string?)v;
 
     public static long? AsInt(object? v) => v is null ? null : Convert.ToInt64(v);
+
+    /// <summary>An UnlimitedNatural operation result, as the convenience members' bounds: <c>*</c>
+    /// (the binding library's long.MaxValue, an engine's "*") is <see cref="Literal.Unbounded"/>.</summary>
+    public static Literal? AsUnlimited(object? v) => v is null ? null
+        : v is "*" || (v is long l && l == long.MaxValue) ? new Literal.Unbounded()
+        : new Literal.IntegerValue(Convert.ToInt64(v));
 
     public static double? AsReal(object? v) => v is null ? null : Convert.ToDouble(v);
 

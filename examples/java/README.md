@@ -19,7 +19,7 @@ A model is read through one of three backends, with the same interfaces over all
 
 JDK 21 or newer; the jar has no dependencies. Download from the release:
 
-- `sysml-sdk-0.2.0.jar`, to put on the class path. It carries the binding library
+- `sysml-sdk-0.3.0.jar`, to put on the class path. It carries the binding library
   for Windows x64, Linux x64, and macOS on Apple silicon and on Intel, and copies the one for your
   platform into the temporary directory on first use. It also carries the standard library models.
 
@@ -28,8 +28,8 @@ Compile and run against the jar. On JDK 21 the foreign function API is a preview
 `--enable-native-access=ALL-UNNAMED` silences the JDK's warning about native access.
 
 ```sh
-javac --enable-preview --release 21 -cp sysml-sdk-0.2.0.jar ReadModel.java
-java --enable-preview --enable-native-access=ALL-UNNAMED -cp sysml-sdk-0.2.0.jar:. ReadModel    # ; instead of : on Windows
+javac --enable-preview --release 21 -cp sysml-sdk-0.3.0.jar ReadModel.java
+java --enable-preview --enable-native-access=ALL-UNNAMED -cp sysml-sdk-0.3.0.jar:. ReadModel    # ; instead of : on Windows
 ```
 
 ## First: the standard library
@@ -49,7 +49,7 @@ Path libraryJson = StandardLibrary.json();       // the library as JSON, for pay
   first call, checks it against the SHA-256 GitHub states for the file, and keeps it in your user
   cache (`SYSML_CACHE_DIR` moves it); later calls, from any SDK language, read the cache. Nothing is
   downloaded unless you call it.
-- Without access to GitHub, download `sysml_library-0.2.0.zip` from the release, unpack it, and set
+- Without access to GitHub, download `sysml_library-0.3.0.zip` from the release, unpack it, and set
   `SYSML_LIBRARY_JSON` to the `sysml.library.full.json` it holds. Its `sysml.library/` directory is
   the same models the jar carries.
 - The library is under the Eclipse Public License 2.0: see the LICENSE and NOTICE beside it.
@@ -227,8 +227,10 @@ try {
 }
 ```
 
-A reference that does not resolve throws `UnresolvedReferenceException`, and an element that is no
-longer there `GoneException`. All three derive from `SdkException`, an unchecked exception.
+A reference that does not resolve throws `UnresolvedReferenceException`, a reference to an element
+of the wrong metaclass (a model that breaks the metamodel, such as a specialization of a package)
+`InvalidModelException`, and an element that is no longer there `GoneException`. All four derive
+from `SdkException`, an unchecked exception.
 
 ## Convenience members
 
@@ -279,9 +281,12 @@ try {
 ```
 
 - Every list takes `scope`, `visibility` (`VisibilityFilter.PUBLIC`, `VisibilityFilter.PROTECTED`
-  for public and protected; `VisibilityFilter.ANY` by default) and `library` (`true` keeps the
-  features the standard library's types contribute, which are left out by default); the shorter
-  overloads leave the rest at their defaults.
+  for public and protected; `VisibilityFilter.ANY` by default) and `libraries`: what the libraries
+  contribute, `Libraries.USER` by default (a user's library packages are kept, the standard
+  library's types and packages left out), `Libraries.NONE` (the model's own elements only), or
+  `Libraries.ALL`; the shorter overloads leave the rest at their defaults.
+  `element.findLibraryKind()` says which kind of library an element is in: `"none"`, `"user"`, or
+  `"standard"`.
 - A list of elements is a typed list (`PartUsageList`, a `List<PartUsage>`) that carries the members
   its elements have, so calls chain and your IDE offers only those.
 - For each of 27 kinds of feature: `findParts()`, `findPart(name)`, `findPartsSemantic()` (the
@@ -295,7 +300,7 @@ try {
 - Where a member's definition gives no answer, it throws `RefusedException`: `findLiteral()` of an
   expression that is not a literal (`2 * x`, a value with a unit). Where the backend cannot answer
   something the member reads, it throws `NotAnsweredException`, naming what. Today the SysML Toolkit
-  answers 430 of the members' 456 examples; it does not answer `type` on action, state and other
+  answers 465 of the members' 491 examples; it does not answer `type` on action, state, and other
   behavioral usages and on enumeration values (which the semantic lists of those kinds read), a
   metadata usage's `metaclass`, nor the member lists of a definition with a public import in its
   body.
@@ -307,12 +312,13 @@ try {
 ## Operations
 
 The specification's operations are methods under their own names, with the specification's
-parameter and result types. The SysML Toolkit has a body for a part of them (`effectiveName()`,
-`resolve`, `resolveGlobal`, `resolveLocal`, `visibleMemberships`, `supertypes`, `evaluate`, ...),
-and answers a call only where its evidence for your model is complete; otherwise, and for the
-operations it has no body for (`isCompatibleWith`, `specializes`, `allSupertypes`, ...), the call
-raises `NotImplementedInToolkitException`, as a property read does. Whether `resolve` is answered,
-for example, depends on the names in your model: catch the refusal where your code can go on.
+parameter and result types (`effectiveName()`, `resolve`, `resolveGlobal`, `visibleMemberships`,
+`supertypes`, `allSupertypes()`, `specializes`, `isCompatibleWith`, `directionOf`, `evaluate`, ...).
+The SysML Toolkit evaluates every one of them, and answers a call only where its evidence for your
+model is complete; otherwise the call throws `NotImplementedInToolkitException`, as a property read
+does: catch the refusal where your code can go on. The backends' answers can differ:
+`allSupertypes()` includes the type itself on the SysML Toolkit, as the specification says, and
+leaves it out on the Pilot Implementation.
 
 <!-- test: queries toolkit -->
 ```java
@@ -332,10 +338,111 @@ tool does):
 Files.writeString(Path.of("model.full.json"), toolkit.fullJson());
 ```
 
+## Edit a model
+
+The SysML Toolkit and the Pilot Implementation backends edit their model. An edit collects changes
+and applies all of them or none: `model.edit()` opens one, `check()` says what committing would do,
+`commit()` applies the changes, and `abort()` drops them. Values are data, never text: the backend
+writes its own notation, and spells each reference where it writes it.
+
+<!-- test: queries toolkit -->
+```java
+// vehicle and sports are the elements found above.
+PartUsage myCar = (PartUsage) model.resolve("Vehicles::myCar");
+Feature vehicleMass = (Feature) model.resolve("Vehicles::Vehicle::mass");
+PartUsage spoiler = (PartUsage) model.resolve("Vehicles::SportsCar::spoiler");
+
+Edit edit = model.edit();
+edit.createValue(myCar, vehicleMass, 1500);                  // myCar's mass, which it redefines: 1500 now
+spoiler.setDeclaredName("wing");                              // a setter, into the model's open edit
+AttributeUsage trim = edit.createMember(sports, AttributeUsage.class, java.util.Map.of("declaredName", "trim"));
+edit.remove(model.resolve("Vehicles::Vehicle::tank"), Cleanup::removeReferringMember);   // and its connection
+EditReport preview = edit.check();                            // what the commit will do; nothing changes yet
+EditReport report = edit.commit();                            // what the commit did
+
+System.out.println(myCar.findAttribute("mass", Scope.ALL).findValue().findLiteral(Long.class)
+    + " " + spoiler.getDeclaredName());                       // 1500 wing
+System.out.println(trim.getQualifiedName() + " " + vehicle.findParts().stream().map(nameOf).toList());
+// Vehicles::SportsCar::trim [wheels, engine]
+System.out.println(report.created().size() + " created, " + report.removed().size() + " removed, "
+    + report.findings().size() + " findings, " + report.moved().size() + " moved");
+
+// The SysML Toolkit changed the model's text: apply its edits to your files, the last offset first
+// (UTF-8 byte offsets into each file's text before the commit).
+byte[] source = Files.readAllBytes(Path.of("model.sysml"));
+List<TextEdit> textEdits = report.textEdits().stream().filter(t -> t.file().equals("model.sysml"))
+    .sorted(java.util.Comparator.comparingLong(TextEdit::start).reversed()).toList();
+for (TextEdit t : textEdits) {
+    java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+    out.write(source, 0, (int) t.start());
+    out.writeBytes(t.text().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    out.write(source, (int) t.end(), source.length - (int) t.end());
+    source = out.toByteArray();
+}
+String edited = new String(source, java.nio.charset.StandardCharsets.UTF_8);
+System.out.println(edited.contains("part wing;") + " " + edited.contains("attribute trim;"));   // true true
+
+Element real = model.resolve("ScalarValues::Real");
+System.out.println(real.findLibraryKind());                   // standard
+try {
+    model.edit(e -> real.setDeclaredName("Number"));          // commits when the lambda returns, aborts if it throws
+} catch (RefusedException refusal) {                          // the standard library is not edited
+    System.out.println(refusal.getMessage());
+}
+```
+
+- **Changes.** `edit.createValue(context, feature, value)` and `edit.clearValue(context, feature)`
+  set or clear a feature's value: its own in its owner, or, in a definition or usage that has the
+  feature, the value of its member that redefines it (added when there is none). A value is an
+  integer (`Integer`, `Long`, `BigInteger`), a real (`Double`, `BigDecimal`), a `Boolean`, a
+  `String`, null, a `Quantity(number, unit)`, or a feature. A property's setter (`setDeclaredName`,
+  `setIsAbstract`, a typing's `setType`) sets it in the model's open edit;
+  `edit.set(element, "declaredName", value)` does the same by name.
+  `edit.newOwnedRelationship(owner, metaclass, properties)` and
+  `edit.newOwnedRelatedElement(relationship, metaclass, properties)` create what an element owns;
+  `edit.createMember(namespace, metaclass, properties)` creates a member with its membership
+  (`properties` is a `Map` from property name to value). `edit.remove(element, cleanup)` removes an
+  element with what it owns; the cleanup is called for each element that refers to a removed one:
+  `Cleanup::removeReferrer` removes the referring relationship (`part car : Vehicle` becomes
+  `part car`), `Cleanup::removeReferringMember` the member declaration that holds the reference, and
+  a lambda `(edit, referrer, property, removed) -> ...` can do anything else. Without a cleanup,
+  removing an element something refers to is refused.
+- **On the element.** Each change is also a method of the element it is called on, into the model's
+  open edit (`ctx.createValue(feature, value)`, `element.remove(Cleanup::removeReferrer)`,
+  `namespace.createMember(AttributeUsage.class)`), or into an edit passed as the last argument.
+- **The lambda form.** `model.edit(e -> ...)` opens an edit, runs the lambda, and commits when it
+  returns; when it throws, or the commit is refused, the edit is aborted and the exception
+  propagates. It returns the commit's report.
+- **New elements are pending** until the commit: later changes in the same edit may use them, and
+  reading one throws `PendingException`. After the commit, every element held before it is the same
+  element, or throws `GoneException` when the commit removed it.
+- **The report** (`EditReport`, from `check()`, `commit()`, or `edit.report()` after the commit):
+  `textEdits()` (each a `TextEdit`: the file, the start and end byte offsets, the new text),
+  `created()` (the elements created), `removed()` (the ids of the elements removed), `findings()`
+  (the validation rules the changed model breaks that it did not break before: reported, not
+  refused), and `moved()` (the references the commit moved: a redefinition that comes to redefine a
+  new redefining member).
+- **Errors.** `RefusedException`: the edit contract does not allow the change, and the message says
+  why. `NotAnsweredException`: the backend cannot make a change the contract allows (the SysML
+  Toolkit writes text, and does not write everything yet; the message says what). A refused or not
+  answered commit leaves the model unchanged and the edit open. `RefusedException` is a
+  `NotAnsweredException`: catch it first. `PendingException` and `GoneException` are above;
+  `ReadOnlyException`: the backend does not edit (a payload); `NoOpenEditException`: a change called
+  on an element while no edit is open; `IllegalArgumentException`: an argument of the wrong kind (a
+  property the metaclass does not set, a value of the wrong type, an element of another model).
+- **Libraries.** An edit changes the model's own elements only. `model.edit(Libraries.USER)` edits a
+  user's library packages too, and `model.edit(Libraries.ALL)` the standard library too
+  (`model.edit(Libraries.USER, e -> ...)` in the lambda form).
+- **The backends.** The SysML Toolkit writes the model's text (the report's text edits) and reads it
+  back. The Pilot Implementation changes its model in memory: its report has no text edits, and
+  nothing is written to your files.
+
 ## Next
 
 - [Tutorial.java](Tutorial.java), a runnable walk through the example model with both backends; its
   header has the commands.
+- [EditModel.java](EditModel.java), a runnable edit of a small model held as a string: a value, a
+  rename, a new member, and a removal, its report, and the text the edits give.
 - [../queries/](../queries/README.md): parametric queries over whole models (reachable states,
   bills of materials, connectivity, requirements), the same in every language.
 - The names of every class and member are the specification's; see

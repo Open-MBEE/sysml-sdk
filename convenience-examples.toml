@@ -236,6 +236,7 @@ package Values {
         attribute mass = 1500 [kg];
         attribute drag = -5 [kg];
         attribute speed = 3 [m/s];
+        attribute scaled = count [kg];
         attribute twice = 2 * count;
         attribute other = count;
         attribute none;
@@ -312,6 +313,49 @@ package Structure {
          * It has six wheels.
          */
     }
+}
+'''
+
+[models.Missions]
+doc = "Cases and requirements with subjects, actors, stakeholders and objectives: declared, inherited, redefined, and from the library."
+text = '''
+package Missions {
+    part def Lander;
+    part def Crew;
+    part def Agency;
+    analysis def Descent {
+        subject lander : Lander;
+        actor pilot : Crew;
+        objective goal { doc /* Land within the target ellipse. */ }
+    }
+    analysis def Rehearsal :> Descent;
+    analysis def Plain;
+    analysis descent : Descent {
+        subject flown :>> lander;
+    }
+    requirement def Touchdown {
+        subject craft : Lander;
+        actor crew : Crew;
+        stakeholder agency : Agency;
+    }
+    requirement def Soft :> Touchdown {
+        stakeholder operator : Agency;
+    }
+    requirement def Bare;
+}
+'''
+
+[models.Libraries]
+doc = "A user's library package beside the model, which imports it and the standard library, and a definition that specializes one of the library's."
+text = '''
+library package Kit {
+    part def Bus { part slot; }
+    part def Widget;
+}
+package LibUse {
+    private import Kit::*;
+    private import Parts::*;
+    part def Craft :> Bus { part extra; }
 }
 '''
 
@@ -794,7 +838,7 @@ expect = ["Scopes::Derived::d", "Scopes::Derived::a", "Scopes::Base::b"]
 member = "findParts"
 model = "Scopes"
 at = "Scopes::Derived"
-args = { scope = "inherited", library = true }
+args = { scope = "inherited", libraries = "all" }
 includes = ["Scopes::Base::b", "Parts::Part::start", "Items::Item::subparts"]
 excludes = ["Scopes::Base::a"]
 note = "With the standard library's members: those Derived inherits through Parts::Part."
@@ -1428,7 +1472,7 @@ model = "Values"
 at = "Values::Settings::mass"
 via = ["ownedMembership[FeatureValue]", "value"]
 refused = true
-note = "A unit is never dropped: findUnit gives it."
+note = "A unit is never dropped: findQuantity gives the number with its unit."
 
 [[example]]
 member = "findLiteral"
@@ -1449,15 +1493,32 @@ member = "findUnit"
 model = "Values"
 at = "Values::Settings::mass"
 via = ["ownedMembership[FeatureValue]", "value"]
-expect = "SI::kilogram"
-note = "kg is an alias of SI::kilogram."
+expect = { "@type" = "FeatureReferenceExpression", referent = "SI::kilogram" }
+note = "The unit as written, a reference; kg is an alias of SI::kilogram."
 
 [[example]]
 member = "findUnit"
 model = "Values"
 at = "Values::Settings::drag"
 via = ["ownedMembership[FeatureValue]", "value"]
-expect = "SI::kilogram"
+expect = { "@type" = "FeatureReferenceExpression", referent = "SI::kilogram" }
+note = "-5 [kg] is -(5 [kg]): the sign is taken off first."
+
+[[example]]
+member = "findUnit"
+model = "Values"
+at = "Values::Settings::speed"
+via = ["ownedMembership[FeatureValue]", "value"]
+expect = { "@type" = "OperatorExpression", operator = "/" }
+note = "A unit of units, as written: the expression m/s."
+
+[[example]]
+member = "findUnit"
+model = "Values"
+at = "Values::Settings::scaled"
+via = ["ownedMembership[FeatureValue]", "value"]
+expect = { "@type" = "FeatureReferenceExpression", referent = "SI::kilogram" }
+note = "The unit as written, whatever the value it is written on."
 
 [[example]]
 member = "findUnit"
@@ -1470,17 +1531,69 @@ note = "A literal without a unit."
 [[example]]
 member = "findUnit"
 model = "Values"
-at = "Values::Settings::speed"
+at = "Values::Settings::twice"
 via = ["ownedMembership[FeatureValue]", "value"]
 refused = true
-note = "The unit m/s is an expression."
 
 [[example]]
-member = "findUnit"
+member = "findQuantity"
+model = "Values"
+at = "Values::Settings::mass"
+via = ["ownedMembership[FeatureValue]", "value"]
+expect = { number = 1500, unit = { "@type" = "FeatureReferenceExpression", referent = "SI::kilogram" } }
+
+[[example]]
+member = "findQuantity"
+model = "Values"
+at = "Values::Settings::drag"
+via = ["ownedMembership[FeatureValue]", "value"]
+expect = { number = -5, unit = { "@type" = "FeatureReferenceExpression", referent = "SI::kilogram" } }
+note = "-5 [kg] is -(5 [kg]): the sign is folded into the number."
+
+[[example]]
+member = "findQuantity"
+model = "Values"
+at = "Values::Settings::speed"
+via = ["ownedMembership[FeatureValue]", "value"]
+expect = { number = 3, unit = { "@type" = "OperatorExpression", operator = "/" } }
+
+[[example]]
+member = "findQuantity"
+model = "Values"
+at = "Values::Settings::ratio"
+via = ["ownedMembership[FeatureValue]", "value"]
+expect = { number = 0.5 }
+note = "A number without a unit has none."
+
+[[example]]
+member = "findQuantity"
+model = "Values"
+at = "Values::Settings::offset"
+via = ["ownedMembership[FeatureValue]", "value"]
+expect = { number = -5 }
+
+[[example]]
+member = "findQuantity"
+model = "Values"
+at = "Values::Settings::scaled"
+via = ["ownedMembership[FeatureValue]", "value"]
+refused = true
+note = "A unit on a value that is not a number literal."
+
+[[example]]
+member = "findQuantity"
 model = "Values"
 at = "Values::Settings::twice"
 via = ["ownedMembership[FeatureValue]", "value"]
 refused = true
+
+[[example]]
+member = "findQuantity"
+model = "Values"
+at = "Values::Settings::label"
+via = ["ownedMembership[FeatureValue]", "value"]
+refused = true
+note = "A string is not a number."
 
 [[example]]
 member = "findTypeArgument"
@@ -1739,6 +1852,127 @@ expect = { "@type" = "OperatorExpression", operator = "/" }
 note = "On a calculation usage."
 
 [[example]]
+member = "findSubject"
+model = "Missions"
+at = "Missions::Descent"
+expect = "Missions::Descent::lander"
+
+[[example]]
+member = "findSubject"
+model = "Missions"
+at = "Missions::Rehearsal"
+expect = "Missions::Descent::lander"
+note = "Inherited from Descent."
+
+[[example]]
+member = "findSubject"
+model = "Missions"
+at = "Missions::descent"
+expect = "Missions::descent::flown"
+note = "The usage's own subject, which redefines its definition's."
+
+[[example]]
+member = "findSubject"
+model = "Missions"
+at = "Missions::Plain"
+expect = "AnalysisCases::AnalysisCase::subj"
+note = "No subject of its own: the library's, which the analysis definition inherits."
+
+[[example]]
+member = "findSubject"
+model = "Missions"
+at = "Missions::Touchdown"
+expect = "Missions::Touchdown::craft"
+
+[[example]]
+member = "findSubject"
+model = "Missions"
+at = "Missions::Bare"
+expect = "Requirements::RequirementCheck::subj"
+note = "No subject of its own: the library's."
+
+[[example]]
+member = "findActors"
+model = "Missions"
+at = "Missions::Descent"
+expect = ["Missions::Descent::pilot"]
+
+[[example]]
+member = "findActors"
+model = "Missions"
+at = "Missions::Rehearsal"
+expect = []
+note = "Owned only, by default: Rehearsal declares no actor."
+
+[[example]]
+member = "findActors"
+model = "Missions"
+at = "Missions::Rehearsal"
+args = { scope = "all" }
+expect = ["Missions::Descent::pilot"]
+
+[[example]]
+member = "findActors"
+model = "Missions"
+at = "Missions::descent"
+args = { scope = "all" }
+expect = ["Missions::Descent::pilot"]
+note = "The usage inherits its definition's actor."
+
+[[example]]
+member = "findActors"
+model = "Missions"
+at = "Missions::Touchdown"
+expect = ["Missions::Touchdown::crew"]
+
+[[example]]
+member = "findActors"
+model = "Missions"
+at = "Missions::Plain"
+args = { scope = "all", libraries = "all" }
+expect = []
+note = "The library declares no actors: Case::actors is a reference, not an actor parameter."
+
+[[example]]
+member = "findStakeholders"
+model = "Missions"
+at = "Missions::Touchdown"
+expect = ["Missions::Touchdown::agency"]
+
+[[example]]
+member = "findStakeholders"
+model = "Missions"
+at = "Missions::Soft"
+expect = ["Missions::Soft::operator"]
+
+[[example]]
+member = "findStakeholders"
+model = "Missions"
+at = "Missions::Soft"
+args = { scope = "all" }
+expect = ["Missions::Soft::operator", "Missions::Touchdown::agency"]
+
+[[example]]
+member = "findObjective"
+model = "Missions"
+at = "Missions::Descent"
+expect = "Missions::Descent::goal"
+
+[[example]]
+member = "findObjective"
+model = "Missions"
+at = "Missions::Rehearsal"
+expect = "Missions::Descent::goal"
+note = "Inherited from Descent."
+
+[[example]]
+member = "findObjective"
+model = "Missions"
+at = "Missions::Plain"
+expect = "Cases::Case::obj"
+note = "No objective of its own: the library's."
+
+[[example]]
 member = "findInitialStates"
 model = "Behaviour"
 at = "Behaviour::Machine"
@@ -1874,3 +2108,60 @@ member = "findDocText"
 model = "Structure"
 at = "Structure::Brake"
 expect = []
+
+[[example]]
+member = "findLibraryKind"
+model = "Libraries"
+at = "LibUse::Craft"
+expect = "none"
+
+[[example]]
+member = "findLibraryKind"
+model = "Libraries"
+at = "Kit::Bus"
+expect = "user"
+
+[[example]]
+member = "findLibraryKind"
+model = "Libraries"
+at = "ScalarValues::Real"
+expect = "standard"
+
+[[example]]
+member = "findParts"
+model = "Libraries"
+at = "LibUse::Craft"
+args = { scope = "all" }
+expect = ["LibUse::Craft::extra", "Kit::Bus::slot"]
+note = "By default the user's library packages are kept: slot comes from Kit::Bus."
+
+[[example]]
+member = "findParts"
+model = "Libraries"
+at = "LibUse::Craft"
+args = { scope = "all", libraries = "none" }
+expect = ["LibUse::Craft::extra"]
+note = "The model's own only: what comes from a library package, a user's too, is left out."
+
+[[example]]
+member = "findPartDefs"
+model = "Libraries"
+at = "LibUse"
+args = { scope = "all" }
+expect = ["LibUse::Craft", "Kit::Bus", "Kit::Widget"]
+note = "The definitions imported from the user's library package are kept by default; Parts::Part, imported from the standard library, is left out."
+
+[[example]]
+member = "findPartDefs"
+model = "Libraries"
+at = "LibUse"
+args = { scope = "all", libraries = "none" }
+expect = ["LibUse::Craft"]
+
+[[example]]
+member = "findPartDefs"
+model = "Libraries"
+at = "LibUse"
+args = { scope = "all", libraries = "all" }
+includes = ["LibUse::Craft", "Kit::Bus", "Parts::Part"]
+note = "All: the standard library's part definitions, imported from Parts, too."

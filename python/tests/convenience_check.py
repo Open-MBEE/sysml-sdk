@@ -4,7 +4,7 @@ Each example's member is called on its element with its arguments, and the answe
 example's: elements by identity (an expected element given by qualified name is looked up as the
 example test does, one given as {"@type": metaclass, property: value} matches an element of exactly that
 metaclass with those values), numbers, Booleans and strings by value, `*` as math.inf, a name-keyed map
-as its [name, element] pairs in order. A member that
+as its [name, element] pairs in order, a quantity as {number, unit} (no unit where it has none). A member that
 refuses (NotAnswered) agrees with an example that expects a refusal only when the refusal is the
 contract's, `Refused` (the backend's own refusals, the other NotAnswered errors, say that it cannot answer,
 not what the answer is).
@@ -22,7 +22,7 @@ from pathlib import Path
 
 import re
 
-from sysml import Element, NotAnswered, Refused
+from sysml import Element, NotAnswered, Quantity, Refused
 
 ROOT = Path(__file__).resolve().parents[2]
 TABLE = json.loads((ROOT / "convenience.json").read_text(encoding="utf-8"))
@@ -59,6 +59,10 @@ def walk(el, via: list[str]):
 
 def matches(model, expected, actual) -> bool:
     """Whether one expected value (an example's encoding) is the actual answer."""
+    if isinstance(actual, Quantity):
+        return (isinstance(expected, dict) and "@type" not in expected
+                and matches(model, expected.get("number"), actual.number)
+                and (actual.unit is None if "unit" not in expected else matches(model, expected["unit"], actual.unit)))
     if isinstance(expected, dict) and "@type" in expected:
         if not isinstance(actual, Element) or actual.metaclass_name != expected["@type"]:
             return False
@@ -164,6 +168,8 @@ def describe(answer) -> str:
         return "{" + ", ".join(f"{k}: {describe(v)}" for k, v in answer.items()) + "}"
     if isinstance(answer, Element):
         return answer.qualifiedName or f"<{answer.metaclass_name}>"
+    if isinstance(answer, Quantity):
+        return f"Quantity({describe(answer.number)}, {describe(answer.unit)})"
     return repr(answer)
 
 

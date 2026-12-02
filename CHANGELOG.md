@@ -1,5 +1,200 @@
 # Changelog
 
+## 0.3.0
+
+On the SysML Toolkit `v0.13.0` (0.2.0 was on `v0.12.0`) and the Pilot Implementation 0.63.1 (0.2.0 was on
+0.62.0).
+
+### Added
+
+- Edits, in every language, on the SysML Toolkit backend. `model.edit()` opens an edit (one per
+  model; reads during it see the model as it was before it); `check()` reports what a commit would do,
+  `commit()` applies every change or none, `abort()` drops them; a scoped form commits when its block
+  ends and aborts when it fails. The report gives the text edits, the elements created, the ids of the
+  elements removed, and the validation rules the changed model breaks that it did not break before.
+  After a commit, every element held before it is the same element, or raises `Gone`. A payload model
+  raises `ReadOnly`; a change called on an element while no edit is open raises `NoOpenEdit`.
+- Feature values as data: `create_value(ctx, feature, value)` and `clear_value(ctx, feature)` (`createValue`
+  in Java and JavaScript, `CreateValue` in C#), also called on the context or, with `In`, on the
+  feature. In the feature's owner, the feature's own value; in a definition or usage that inherits it,
+  the value of its member that redefines the feature, added when there is none. Values are integers,
+  reals (as exact decimal text), Booleans, strings, null, quantities (a number and a unit element) and
+  references to features; bound, default or initial. A quantity's unit is a unit element, or a unit as
+  `find_quantity()` reads it (a reference to a unit, or an expression of units such as `m / s`, written
+  again); a quantity without a unit writes its number, so what `find_quantity()` reads is written back.
+- The metamodel layer of edits: a setter for every property the specification stores and an edit can
+  set, and for every relationship end (`vehicle.declaredName = "Truck"`, `typing.type = engine`;
+  `setDeclaredName` in Java and C++); `new_owned_relationship` on every element and
+  `new_owned_related_element` on a relationship (`newOwnedRelationship` in Java, JavaScript and C++),
+  each with the new element's properties; and `create_member` on a namespace, which creates a member
+  and its membership. A new element is pending until the commit: changes may name it, and reading it
+  raises `Pending`. What each metaclass sets and creates is `edit-metamodel.json`, generated from
+  `metamodel.json`.
+- Edits on the Pilot Implementation backend, in every language: the same calls, made on the Pilot's model
+  itself (its objects, not text). The Pilot writes no SysML text, so a commit's report has no text edits
+  and the model changes in memory only. What a change touches is elaborated again as the Pilot elaborates
+  a model (its implied relationships), new elements are completed as the Pilot's parser completes the
+  elements it reads (a usage's composite default, a default multiplicity), elements keep their ids, and the
+  findings are the Pilot validator's rules (`validateFeatureValueOverriding`). Every property an edit can
+  set is set, and every kind of value (bound, default, initial) is written. The engine protocol gains the edit requests (`editBegin` to
+  `editAbort`) and the error kind `pending`; an engine without them answers the first as a request it does
+  not define, and the model raises `ReadOnly`.
+- Removing elements, in every language and on both editing backends: `element.remove(cleanup=...)` or
+  `edit.remove(element, cleanup)` (`remove` in Java, JavaScript and C++, `Remove` in C#) takes the element
+  out with everything it owns and the membership that declares it. A cleanup is called for each element that
+  refers to a removed one, the references to what the element owns first: a function of the edit, the
+  referrer (the relationship that carries the reference), the property it feeds and the removed element,
+  which removes the referrer, removes what holds it, or changes it. Two come with the SDK:
+  `remove_referrer` (the typing, specialization, redefinition or import goes, the declaration stays) and
+  `remove_referring_member` (the member declaration holding the reference goes). Without a cleanup, a
+  removal of an element that is referred to is refused at the commit ("still referred to"); `check` shows
+  what a removal would take with it. The engine protocol gains `editRemove` and `referencesTo`.
+- The edit contract as data: `edit.toml` (the changes, their pre- and post-conditions in OCL), with
+  `edit-examples.toml` (33 examples and 51 scripts, each a model, changes, and what follows), exported for
+  the other languages as `edit.json`. Every language runs them on every backend that edits, and decides by
+  reading the model back: the contract's postconditions for the examples, each script's reads (among them
+  `{ valueOf, in, is }`, the value a feature has in a place), the elements a removal takes with it, and that
+  every owning membership owns one element. The text lines an example or script lists are what a backend
+  that writes text writes; they are checked there as documentation, which a mismatch marks as out of date.
+- `tools/edit_sweep.py`: sets every property the edit layer sets, and every relationship end to an element
+  of every metaclass its type allows, on an element of every concrete metaclass (the models in
+  `data/edit-suite`, one SysML and one KerML file), each case on a model opened afresh, and sorts the
+  outcomes: applied (read back equal), refused, not answered (with the backend's reason), wrong, failed.
+  It counts coverage by metaclass and property, value, multiplicity and target. It runs by hand, not in
+  the tests. `tools/edit_sweep_structure.py` does the same for creating and removing: every rule of the
+  ownership typing (which elements may own which relationships, what a membership must own) at its most
+  general concrete metaclasses, each concrete metaclass created where the models have one, and every
+  metaclass, every kind of reference, and an owner of a referenced element removed, each without a cleanup
+  and with each standard one. Both need the specification's `KerML.xmi` and `SysML.xmi` (`SYSML_SPEC_REFS`). A run can stop and go on later: each case is
+  recorded as it finishes, and the same command goes on where a stopped run left off (`--hours` bounds a sitting,
+  `--fresh` starts over); on the Pilot Implementation a run keeps one engine.
+- The commit report's `moved` (`MovedReference`: the referrer, the property, and the old and the new target): the
+  references a commit moved to another element. References stay on the elements they refer to; the one
+  exception is a redefinition. When an edit creates a redefinition, so that a type owns a feature redefining a
+  feature F, a redefinition of F by a feature of a type that specializes it, where F is no longer inherited,
+  comes to redefine the new feature (redefinition takes the redefined feature out of what is inherited, KerML
+  8.3.3.3.8). The Pilot Implementation moves it; the SysML Toolkit answers `NotAnswered` for such a change.
+- Convenience members for cases and requirements: `findSubject()` and `findObjective()` (the subject, or the
+  objective, owned or inherited, from the library at the latest: the specification's `subjectParameter` and
+  `objectiveRequirement`), and `findActors()` and `findStakeholders()`, scoped like the kind lists (with
+  scope all and libraries all, `actorParameter` and `stakeholderParameter`); `find_subject` and so on in Python
+  and C++, `FindSubject` in C#. They read the memberships that declare them, which both backends answer: on
+  the SysML Toolkit they answer where it refuses the specification's `objectiveRequirement`, `actorParameter`,
+  and `stakeholderParameter`. 18 examples, on a model of cases and requirements.
+- The edit contract refuses a new relationship whose owner would be its source end and is not of that end's type in
+  the relationship's metaclass: a type that owns a specialization is its specific, so a subclassification owned by a
+  feature is refused (its subclassifier is a classifier). `edit-metamodel.json` gives each relationship's source
+  end (`sourceEnd`). A port definition's conjugate (`ConjugatedPortDefinition`, `PortConjugation`) is not created:
+  it is implied and comes with its port definition (`notCreated`).
+- On the Pilot Implementation, a feature takes at most one value: a second `FeatureValue` is refused, as on the
+  SysML Toolkit.
+- `findLibraryKind()` (`find_library_kind` in Python and C++, `FindLibraryKind` in C#) on every element: which
+  kind of library package it is in, `none` (the model's own), `user` (a user's library package), or `standard`, as
+  a string. It is the first convenience member that answers an enumeration literal.
+- An edit's libraries: `model.edit(libraries=...)` (`Libraries`: `none` by default, the model's own elements
+  only; `user`, a user's library packages too; `all`, the standard library too). A change to a library element
+  the edit's setting does not cover is refused, naming the setting that would allow it. The binding library
+  gains `sysmlv2_edit_set_libraries`, and the engine protocol's `editBegin` the field `libraries`.
+- The engine protocol gains `unload` (optional): the engine drops its model and waits for another `open`. The
+  Pilot engine keeps its standard library loaded for the next model, so a client that reads model after model
+  (the edit sweeps, case after case) starts one engine, not one per model.
+- Java: the jar is an OSGi bundle, `org.openmbee.sysml`: it exports its three packages (`org.openmbee.sysml`,
+  `org.openmbee.sysml.classes`, `org.openmbee.sysml.pilot`), imports nothing outside the JDK, and needs Java 21.
+  Checked in an OSGi framework (Apache Felix 7.0.5): the bundle starts, and both the SysML Toolkit backend and the
+  Pilot backend open and read a model through it.
+- JavaScript: the entry point `sysml/json`, for an application that only reads models from interchange JSON:
+  the runtime and the generated tables, without the SysML Toolkit backend, the standard library loader, the
+  engine and the Pilot. Those reach Node's modules where they run in Node, and a browser bundler warns about
+  them even when they are never called; `sysml` itself is unchanged and still runs the SysML Toolkit in a
+  browser.
+- `InvalidModel` (`InvalidModelException` in Java and C#, `invalid_model` in C++): a reference to an
+  element of the wrong metaclass, such as a specialization of a package or a typing by one, raises it on
+  every backend, naming the property and the reason. The SysML Toolkit refuses such a reference, which
+  raised `NotImplementedInToolkit` as if the read were not implemented; the binding library now reports
+  it with its own status, 11. A typed read checks that a reference is to an element of the property's
+  type, so a payload raises it too, where it returned the element (Python and JavaScript), threw a cast
+  error (Java and C#), or threw `wrong_kind` (C++).
+- `findQuantity()` (`find_quantity` in Python and C++, `FindQuantity` in C#), a convenience member on an
+  expression: a number with the unit it is written in, as a `Quantity` of the number and the unit as
+  `findUnit` gives it. `1500 [kg]` gives 1500 and the reference `kg`; `-5 [kg]` gives -5 (the sign is
+  folded into the number); `3 [m/s]` gives 3 and the expression `m/s`; a number without a unit (`0.5`)
+  gives no unit. It refuses anything that is not a number literal (`2 * x`, `count [kg]`, a string). The
+  number is an `int` or `float` in Python, a `number` in JavaScript, a `Long` or `Double` in Java, a
+  `long` or `double` in C#, and a `Literal` in C++. The engine protocol carries it as
+  `{"number": <a literal>, "unit": <an element or null>}`.
+
+### Changed
+
+- The convenience lists' `library` argument (a Boolean) is `libraries` (`Libraries`: `none`, `user`, `all`):
+  `library=True` is `libraries="all"`, and `library=False`, the default, is `libraries="user"`; `none` is new,
+  the model's own elements only, leaving out what a user's library packages contribute too. The definition
+  lists (`find_part_defs()` and their kin) take it as well, and by default now leave out the standard
+  library's definitions a namespace imports, as the other lists leave out what the standard library's types
+  contribute: `libraries="all"` brings them back.
+- A user's library package is not edited by default on the SysML Toolkit either, as the edit contract says
+  and the Pilot Implementation did: `model.edit(libraries="user")` edits it.
+- Built and tested against the SysML Toolkit's release `v0.13.0` (was `v0.12.0`). Nothing the SDK
+  reads changed: the Annex A reads by outcome and the operations the SysML Toolkit runs are the same.
+
+- The Pilot Implementation backend runs the Pilot's release `2026-09.1`, version 0.63.1 (was `2026-08`,
+  0.62.0): the SDK downloads `jupyter-sysml-kernel-0.63.1.zip` into the user's cache on first use, beside
+  any 0.62.0 copy there.
+
+- `findUnit()` gives the unit as written: the expression in the brackets, where it gave the element a
+  single unit reference names. `1500 [kg]` gives the reference `kg`, whose `referent` is `SI::kilogram`
+  (the old answer); `3 [m/s]` gives the expression `m/s`, where it refused; and a unit written on a
+  value that is not a number literal (`count [kg]`) is given too. A value without a unit answers as
+  before: none for a literal, refused for anything else. Its type is an `Expression` in every language.
+
+- In Java, C# and C++, `MultiplicityRange::valueOf` returns a `Literal`, as `findUpperBound` does, so
+  that it can answer `*`: `Literal.Unbounded` (`Unbounded` in C++), else the bound's integer. It
+  returned a `Long`, a `long?` and a `std::optional<std::int64_t>`.
+
+- `setDeclaredName` (and the `declaredName` setter) accepts an empty name (`''` is a name, KerML 8.2.2.3) and
+  no name (`declaredName` is `[0..1]`), where it refused both. The SysML Toolkit answers `NotAnswered` for them.
+- On the SysML Toolkit, an edit the toolkit cannot write is not answered (`NotAnswered`), where it was
+  refused as if the contract forbade it: a reference to an element without a name, a change to an element
+  the text does not write so as to allow it, an empty name, a comment body holding `*/`, text the toolkit
+  writes for a value, type or redefined feature that it does not parse back, and a reference the toolkit
+  cannot spell so that it reaches its target, or that the change would make another reference's name
+  resolve to another element in the text (the model itself is consistent). A removal that would leave an
+  element referring to a removed one is still refused.
+
+### Fixed
+
+- `remove_referring_member` (`removeReferringMember`) removes the declaration that refers: an alias, not
+  the package around it; a dependency or a specialization declared on its own, where it failed with "no
+  member declaration holds"; the usage that subsets or redefines a feature chain (`part x :> y.z`), not the
+  chain alone; and a connector whose end refers (`connection c connect a to b`), not the end alone.
+- On the Pilot Implementation: a removal's cleanup gets each reference once, by the property an edit sets
+  (a typing's `type`, not `target` or `general`), and only the references the specification stores: the
+  Pilot keeps some derived values in stored fields (a connection definition's `source` and `target`, from
+  its ends' types), which made `remove_referring_member` take a whole connection definition with an end
+  typed by the removed element; setting an enumeration attribute that had no value (a
+  `direction`, a `portionKind`) works, where the commit failed, and so does creating a parameter or an
+  expression, whose direction the Pilot sets as it completes it; removing a relationship declared as a member
+  (a dependency, a specialization declared on its own) removes its membership too; and a commit that fails
+  reports the original error.
+- `MultiplicityRange::valueOf` answers on the SysML Toolkit, where every call failed with an internal
+  error, and gives `*` on the Pilot Implementation, where it answered -1 for `*` and -2 for no value.
+  `*` is `math.inf` in Python and `Infinity` in JavaScript, as in the convenience members' bounds.
+- `evaluate(target)` raises `NotImplementedInToolkit`, naming the values, where the SysML Toolkit gives
+  its result as values rather than as the literal expressions the specification describes; it failed
+  with an internal error.
+- The known limitations are current, in `STATUS.md`, rechecked on the SysML Toolkit `v0.13.0`; the
+  README pointed to the list in this changelog, which describes `v0.10.0`.
+
+### The SysML Toolkit backend, for now
+
+- The toolkit edits text through a few operations. Until it takes values and members as data, the
+  binding library builds them as the toolkit's own syntax, has its printer write them, and inserts the
+  text; after the commit it reads every new element back, and answers `NotAnswered` where the toolkit
+  wrote something else. Until the toolkit reports a complete change map, the binding library pairs the
+  elements before and after a commit by their declarations' places in the text.
+- On an element of the model, the toolkit sets the declared name, a comment's body and a relationship
+  end written as a name; setting another property answers `NotAnswered`. A body it sets reads back with
+  white space after it (`NotAnswered`), and member text for a KerML file is not taken (`NotAnswered`).
+
 ## 0.2.0
 
 On the SysML Toolkit `v0.12.0` (0.1.1 was on `v0.10.2`).

@@ -21,6 +21,15 @@ public interface Backend {
     Iterable<String> allHandles();
 
     /**
+     * Whether a handle denotes one element for the model's whole life, the same across edits: elements then
+     * compare and hash by their handles, since a commit may give an element a new element id (a rename
+     * gives its descendants new derived ids). Otherwise they compare by their element ids.
+     */
+    default boolean handlesAreIdentity() {
+        return false;
+    }
+
+    /**
      * A specification operation on the element {@code handle}, by its specification name, with
      * its arguments in order (elements as wrappers, collections as lists). A backend that cannot
      * evaluate the operation throws {@link NotImplementedInToolkitException}.

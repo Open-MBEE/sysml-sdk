@@ -19,6 +19,8 @@ from __future__ import annotations
 import enum
 import json
 import math
+from dataclasses import dataclass
+from decimal import Decimal
 from typing import Any, Iterable, Optional
 
 
@@ -66,6 +68,11 @@ class Gone(SdkError):
     """The element no longer exists in the backend's current state."""
 
 
+class Pending(SdkError):
+    """A read of an element the open edit creates: it is read after the edit commits. Within the edit,
+    changes may name it: set its properties, create elements in it, refer to it."""
+
+
 class UnresolvedReference(SdkError):
     """A reference that did not resolve — a SysML Toolkit `@ref`
     spelling passthrough (non-standard, best-effort) or a dangling `@id`.
@@ -75,6 +82,13 @@ class UnresolvedReference(SdkError):
     message carries everything known about the reference; `get_raw()`
     still exposes the raw value for forensics.
     """
+
+
+class InvalidModel(SdkError):
+    """The model breaks the metamodel where a value is read: a reference to an element of the wrong
+    metaclass, such as a specialization whose general type is a package. The message names the
+    property and the reason. Every backend raises it alike: the SysML Toolkit refuses such a
+    reference, and a typed read checks that a reference is to an element of the property's type."""
 
 
 def _is_id_ref(v: Any) -> bool:
@@ -87,11 +101,13 @@ class P:
     shape: A=array, B=boolean, N=nullable, R=required ref, S/E=scalar.
     derived: the XMI derived flag (spec information, not a promise
     about what any particular backend computes).
+    target: the metaclass a reference must be an instance of, for a
+    property whose type is a metaclass other than Element; else "".
     """
 
-    __slots__ = ("name", "shape", "derived", "symbol", "code")
+    __slots__ = ("name", "shape", "derived", "symbol", "code", "target")
 
-    def __init__(self, name: str, shape: str, derived: bool, symbol: str = "", code: str = ""):
+    def __init__(self, name: str, shape: str, derived: bool, symbol: str = "", code: str = "", target: str = ""):
         self.name = name
         self.shape = shape
         self.derived = derived
@@ -100,6 +116,7 @@ class P:
         # that routes by name (the payload one) ignores them.
         self.symbol = symbol
         self.code = code
+        self.target = target
 
     def __set_name__(self, owner: type, attr: str) -> None:
         if attr != self.name:  # generated code always matches; guard anyway
@@ -112,13 +129,39 @@ class P:
         raw = model._backend.read(obj._handle, self)
         if raw is None and self.shape == "A":
             return []  # absent arrays normalize to empty (typed-surface rule)
-        return _wrap(model, raw, obj, self.name)
+        value = _wrap(model, raw, obj, self.name)
+        if self.target and value is not None:
+            _check_kind(value, self.target, obj, self.name)
+        return value
 
     def __set__(self, obj: "Element", value: Any) -> None:
-        raise ReadOnly(
-            f"{type(obj).__name__}.{self.name}: property assignment requires an "
-            f"edit transaction on a live backend (payload models are read-only)"
-        )
+        # The edit contract's setters: an assignment goes into the model's open edit (NoOpenEdit when
+        # there is none; ReadOnly on a backend that does not edit).
+        from .edit import edit_for, settable
+
+        mc = type(obj).__name__
+        if not settable(mc, self.name):
+            what = "derived" if self.derived else "not set through an edit (edit-metamodel.json)"
+            raise AttributeError(f"{mc}.{self.name} is {what}")
+        edit_for(obj, None, self.name).set(obj, self.name, value)
+
+
+_KINDS: dict = {}
+
+
+def _check_kind(value: Any, target: str, owner: "Element", prop: str) -> None:
+    """Raise InvalidModel unless every element of `value` is an instance of the metaclass `target`: a
+    read never second-guesses the backend's answer, except that a reference must be to an element of
+    the property's type."""
+    kind = _KINDS.get(target)
+    if kind is None:
+        from . import classes
+        kind = _KINDS[target] = getattr(classes, target)
+    for v in value if isinstance(value, list) else (value,):
+        if not isinstance(v, kind):
+            raise InvalidModel(
+                f"{type(owner).__name__}.{prop} (element {owner._handle}): the model is ill-typed: "
+                f"expected {target}, found {v.metaclass_name} (element {v._handle})")
 
 
 def _wrap(model: "Model", raw: Any, owner: "Element" = None, prop: str = "?"):
@@ -150,15 +193,17 @@ class Op:
     """A spec operation. Carries the same static dispatch data as `P` plus the
     parameter list; the backend decides whether it can be called."""
 
-    __slots__ = ("name", "params", "symbol", "code", "param_types")
+    __slots__ = ("name", "params", "symbol", "code", "param_types", "unlimited")
 
     def __init__(self, name: str, params: list[str], symbol: str = "", code: str = "",
-                 param_types: tuple = ()):
+                 param_types: tuple = (), unlimited: bool = False):
         self.name = name
         self.params = params
         self.symbol = symbol
         self.code = code
         self.param_types = param_types
+        # The result is an UnlimitedNatural: `*` is math.inf, as in the convenience members.
+        self.unlimited = unlimited
 
     def __get__(self, obj, objtype=None):
         if obj is None:
@@ -170,6 +215,8 @@ class Op:
             raw = model._backend.call(obj._handle, op, args)
             if raw is None and op.code == "H":
                 return []
+            if op.unlimited and raw is not None:
+                return math.inf if raw in ("*", _UNBOUNDED_INT) else raw
             return _wrap(model, raw, obj, op.name)
 
         _call.__name__ = self.name
@@ -194,8 +241,30 @@ class VisibilityFilter(str, enum.Enum):
     PUBLIC = "public"
 
 
-_ENUMS = {"scope": Scope, "visibility": VisibilityFilter}
+class Libraries(str, enum.Enum):
+    """Which libraries count: for a convenience list, whose contributions it keeps (none, the model's own
+    elements only; user, a user's library packages too, the default; all, the standard library too); for
+    an edit (`Model.edit(libraries=...)`), which it may change (none, the default; user; all)."""
+
+    NONE = "none"
+    USER = "user"
+    ALL = "all"
+
+
+_ENUMS = {"scope": Scope, "visibility": VisibilityFilter, "libraries": Libraries}
 _UNBOUNDED_INT = 2**63 - 1  # the binding library's `*`
+
+
+@dataclass(frozen=True)
+class Quantity:
+    """A number with a unit. `create_value()` writes it: the unit an element of the library (SI::kilogram),
+    or a unit as `find_quantity()` reads it, written by the backend in its notation (1500 [kg]); without a
+    unit, the number alone. `find_quantity()` reads it: the number and the unit as written, the expression
+    `kg` (a reference whose referent is SI::kilogram) or `m/s`; None for a number without a unit. The
+    number is an int, a float, or (for writing a real exactly) a Decimal."""
+
+    number: int | float | Decimal
+    unit: Optional["Element"]
 
 
 def decode_literal(raw: Any) -> Any:
@@ -306,8 +375,11 @@ class Find:
             return [] if r == "strings" else None
         if r == "unlimited":
             return math.inf if raw in ("*", _UNBOUNDED_INT) else raw
-        if r == "literal":
+        if r in ("literal", "enum"):  # an enumeration literal travels as a literal holding its name
             return decode_literal(raw)
+        if r == "quantity":  # {"number": a tagged literal, "unit": an element or null}
+            unit = raw.get("unit")
+            return Quantity(decode_literal(raw["number"]), None if unit is None else _wrap(model, unit, owner, self.name))
         if r == "real":
             return float(raw)
         return raw
@@ -440,15 +512,42 @@ class Element:
         """Escape hatch: the property's raw backend value, unwrapped."""
         return self._model._backend.get(self._handle, prop)
 
+    # ---- edits (sysml.edit), called on the element as extension methods: into `edit`, or the
+    # ---- model's open edit (NoOpenEdit when there is none). The changes on a namespace, a feature and
+    # ---- a relationship are the mixins below.
+
+    def new_owned_relationship(self, metaclass: "type | str", *, edit=None, **properties: Any) -> "Element":
+        """Create a relationship this element owns (its new last ownedRelationship), with these
+        properties: `Edit.new_owned_relationship(self, metaclass, **properties)`. The new element is
+        pending until the edit commits."""
+        from .edit import edit_for
+
+        return edit_for(self, edit, "new_owned_relationship").new_owned_relationship(self, metaclass, **properties)
+
+    def remove(self, *, cleanup: Any = None, edit=None) -> None:
+        """Remove this element, with everything it owns: `Edit.remove(self, cleanup)`. `cleanup` is called
+        for each element that refers to a removed one (`sysml.remove_referrer`,
+        `sysml.remove_referring_member`, or a function of your own); without one, a removal of an element
+        that is referred to is refused at the commit."""
+        from .edit import edit_for
+
+        edit_for(self, edit, "remove").remove(self, cleanup=cleanup)
+
+    def _identity(self) -> Any:
+        # The handle, where the backend gives one handle per element that edits keep; else the id.
+        if getattr(self._model._backend, "handles_are_identity", False):
+            return self._handle
+        return self.element_id
+
     def __eq__(self, other: object) -> bool:
         return (
             isinstance(other, Element)
             and other._model is self._model
-            and other.element_id == self.element_id
+            and other._identity() == self._identity()
         )
 
     def __hash__(self) -> int:
-        return hash(self.element_id)
+        return hash(self._identity())
 
     def __repr__(self) -> str:
         qn = self._model._backend.get(self._handle, "qualifiedName")
@@ -545,6 +644,63 @@ class PayloadBackend:
         return self._by_id.keys()
 
 
+class NamespaceEdits:
+    """The edit contract's changes on a namespace (sysml.edit), as methods of the generated classes."""
+
+    __slots__ = ()
+
+    def create_value(self, feature: "Element", value: Any, *, edit=None, is_default: Optional[bool] = None,
+                     is_initial: Optional[bool] = None) -> None:
+        """In this namespace (the context), give `feature` the value: `Edit.create_value(self, feature, value)`."""
+        from .edit import edit_for
+
+        edit_for(self, edit, "create_value").create_value(self, feature, value, is_default=is_default, is_initial=is_initial)
+
+    def clear_value(self, feature: "Element", *, edit=None) -> None:
+        """In this namespace (the context), remove `feature`'s value: `Edit.clear_value(self, feature)`."""
+        from .edit import edit_for
+
+        edit_for(self, edit, "clear_value").clear_value(self, feature)
+
+    def create_member(self, metaclass: "type | str", *, membership: "type | str | None" = None,
+                      visibility: Optional[str] = None, edit=None, **properties: Any) -> "Element":
+        """Create a member of this namespace, with these properties: `Edit.create_member(self, ...)`.
+        Returns the member, pending until the edit commits."""
+        from .edit import edit_for
+
+        return edit_for(self, edit, "create_member").create_member(
+            self, metaclass, membership=membership, visibility=visibility, **properties)
+
+
+class FeatureEdits:
+    """The edit contract's changes called on a feature (sysml.edit), as methods of the generated classes."""
+
+    __slots__ = ()
+
+    def create_value_in(self, ctx: "Element", value: Any, *, edit=None, is_default: Optional[bool] = None,
+                        is_initial: Optional[bool] = None) -> None:
+        """Give this feature the value in `ctx`: `ctx.create_value(self, value)`."""
+        ctx.create_value(self, value, edit=edit, is_default=is_default, is_initial=is_initial)
+
+    def clear_value_in(self, ctx: "Element", *, edit=None) -> None:
+        """Remove this feature's value in `ctx`: `ctx.clear_value(self)`."""
+        ctx.clear_value(self, edit=edit)
+
+
+class RelationshipEdits:
+    """The edit contract's changes on a relationship (sysml.edit), as methods of the generated classes."""
+
+    __slots__ = ()
+
+    def new_owned_related_element(self, metaclass: "type | str", *, edit=None, **properties: Any) -> "Element":
+        """Create an element this relationship owns (its new last ownedRelatedElement), with these
+        properties: `Edit.new_owned_related_element(self, metaclass, **properties)`. The new element is
+        pending until the edit commits."""
+        from .edit import edit_for
+
+        return edit_for(self, edit, "new_owned_related_element").new_owned_related_element(self, metaclass, **properties)
+
+
 class Model:
     """Entry point: wraps a backend and mints typed wrappers by metaclass."""
 
@@ -554,6 +710,7 @@ class Model:
         self._backend = backend
         self._registry: dict[str, type] = classes.REGISTRY
         self._cache: dict[str, Element] = {}
+        self._open_edit = None  # the sysml.edit.Edit open on this model, if any
 
     @classmethod
     def from_full_json(cls, elements: list[dict], library: Optional[PayloadLibrary] = None) -> "Model":
@@ -586,6 +743,16 @@ class Model:
             w = klass(self, handle)
             self._cache[handle] = w
         return w
+
+    def edit(self, libraries: "Libraries | str" = "none") -> "Edit":
+        """Open an edit on this model (`sysml.edit`): collect changes, then `check()` or `commit()` them,
+        all or none. Use it with `with`: the edit commits when the block ends, and aborts if it raises.
+        `libraries` says which libraries the edit may change: none (the model's own elements only), user (a
+        user's library packages too) or all (the standard library too); a change to any other library
+        element is refused. Raises ReadOnly on a backend that does not edit (a payload model)."""
+        from .edit import Edit  # deferred: avoids an import cycle
+
+        return Edit(self, Libraries(libraries))
 
     def resolve(self, name: str, context: Optional[Element] = None) -> Optional[Element]:
         """Name resolution, with visibility (KerML 8.2.3.5). With a `context` namespace: the

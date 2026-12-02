@@ -1,7 +1,7 @@
 // Node smoke test for the TS/JS SDK backend — mirrors ../demo.py.
 import { readFileSync } from "node:fs";
-import { ElementList, Model, NotAnswered, PayloadLibrary, Refused, Scope, UnresolvedReference, VisibilityFilter, elementsOfType, is }
-  from "./runtime.mjs";
+import { ElementList, Libraries, Model, NotAnswered, PayloadLibrary, ReadOnly, Refused, Scope, UnresolvedReference, VisibilityFilter,
+  elementsOfType, is } from "./runtime.mjs";
 
 const payload = JSON.parse(
   readFileSync(new URL("../data/bigger.full.json", import.meta.url), "utf-8"));
@@ -37,9 +37,14 @@ for (const p of ["ownedPart", "inheritedFeature"]) {
 }
 console.log("unimplemented derivations -> [] (backend value, no second-guessing)");
 
+// A payload model does not edit: a property an edit sets throws ReadOnly when assigned; any other
+// property is not assigned on any model (TypeError).
 try { vehicle.declaredName = "X"; throw new Error("expected throw"); }
+catch (e) { if (!(e instanceof ReadOnly)) throw e; }
+try { vehicle.qualifiedName = "X"; throw new Error("expected throw"); }
 catch (e) { if (!(e instanceof TypeError)) throw e; }
-console.log("assignment -> TypeError (read-only, as designed)");
+if (vehicle.declaredName !== "Vehicle") throw new Error("the payload is unchanged");
+console.log("assignment -> ReadOnly, or TypeError for a derived property (as designed)");
 
 const parts = elementsOfType(m, "PartUsage");
 const usages = elementsOfType(m, "Usage");
@@ -57,7 +62,7 @@ console.log("K.input -> [x] OK");
 for (const [member, call] of [
   ["findPartDefs", () => m.resolve("Demo").findPartDefs()],
   ["findPartDef", () => m.resolve("Demo").findPartDef("Vehicle", Scope.ALL)],
-  ["findParts", () => vehicle.findParts(Scope.ALL, VisibilityFilter.PUBLIC, true)],
+  ["findParts", () => vehicle.findParts(Scope.ALL, VisibilityFilter.PUBLIC, Libraries.ALL)],
   ["findDocText", () => vehicle.findDocText()],
   ["findParts", () => ElementList.from([vehicle, m.resolve("Demo::Base")]).findParts()],
 ]) {

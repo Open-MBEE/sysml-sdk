@@ -123,6 +123,54 @@ int main() {
     check(sizes.elements_of_type<PartDefinition>().size() == 1, "elements_of_type");
     std::unordered_set<Element> keys{owner, sizes.resolve("Sizes").value()};
     check(keys.size() == 1, "elements hash as they compare");
+
+    // A reference to the wrong kind of element (a specialization of a package, a typing by a package,
+    // a redefinition of a definition) throws invalid_model, naming the property, through the SysML
+    // Toolkit and from its export alike.
+    auto ill_typed = ToolkitBackend::open_sources(
+        {{"p.sysml", "package P { part def A :> P; part x : P; part def B { part z :>> A; } }"}});
+    const std::string exported = ill_typed->full_json();
+    std::vector<Model> ill_models;
+    ill_models.push_back(Model::from_backend(std::move(ill_typed)));
+    ill_models.push_back(Model::from_full_json(exported));
+    for (const Model& model : ill_models) {
+        const std::pair<std::string, std::function<void()>> reads[] = {
+            {"superclassifier", [&] { model.resolve("P::A").value().as<PartDefinition>().getOwnedSubclassification().at(0).getSuperclassifier(); }},
+            {"type", [&] { model.resolve("P::x").value().as<PartUsage>().getOwnedTyping().at(0).getType(); }},
+            {"redefinedFeature", [&] { model.resolve("P::B::z").value().as<PartUsage>().getOwnedRedefinition().at(0).getRedefinedFeature(); }},
+        };
+        for (const auto& [prop, read] : reads) {
+            std::string error;
+            try {
+                read();
+            } catch (const invalid_model& e) {
+                error = e.what();
+            }
+            check(error.find(prop) != std::string::npos, ("an ill-typed " + prop + " throws invalid_model: " + error).c_str());
+        }
+    }
+
+    // MultiplicityRange::valueOf answers an UnlimitedNatural: a bound's number, `*` unbounded.
+    Model bounds = Model::from_backend(ToolkitBackend::open_sources({{"bounds.sysml", "package Bounds { part a[2..*]; part b[3]; }"}}));
+    auto range_of = [&](const char* name) {
+        for (const Element& e : bounds.resolve(name).value().getOwnedElement())
+            if (e.is_a<MultiplicityRange>())
+                return e.as<MultiplicityRange>();
+        throw std::runtime_error(std::string("no multiplicity range in ") + name);
+    };
+    MultiplicityRange ra = range_of("Bounds::a"), rb = range_of("Bounds::b");
+    const std::optional<Literal> lower = ra.valueOf(ra.getLowerBound()), star = ra.valueOf(ra.getUpperBound()),
+                                 upper = rb.valueOf(rb.getUpperBound());
+    check(lower && std::holds_alternative<std::int64_t>(*lower) && std::get<std::int64_t>(*lower) == 2, "valueOf a lower bound");
+    check(star && std::holds_alternative<Unbounded>(*star), "valueOf `*` is unbounded");
+    check(upper && std::holds_alternative<std::int64_t>(*upper) && std::get<std::int64_t>(*upper) == 3, "valueOf an upper bound");
+
+    // A convenience member that answers an enumeration literal answers its name: which kind of library
+    // package an element is in.
+    Model shelf = Model::from_backend(ToolkitBackend::open_sources({{"shelf.sysml",
+        "library package Shelf { part def Crate; } package Store { part c : Shelf::Crate; }"}}));
+    check(shelf.resolve("Shelf::Crate").value().find_library_kind() == "user", "find_library_kind: a user's library package");
+    check(shelf.resolve("Store::c").value().find_library_kind() == "none", "find_library_kind: the model's own element");
     std::cout << "ALL C++ SYSML TOOLKIT CHECKS PASSED\n";
     return 0;
 }

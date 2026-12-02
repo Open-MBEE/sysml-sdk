@@ -8,14 +8,18 @@ SysML Toolkit is always noticed.
 """
 
 REFUSED = "refused"  # the read raises NotImplementedInToolkit
+INVALID = "invalid"  # the read raises InvalidModel
 
 # The specification's Annex A model with the standard library (test_annex_a.py).
 # (element id prefix, member) -> (expected answer, why). A member is a
 # property; a member ending in "()" is an operation called without arguments.
 TOOLKIT_GAPS = {
     # Reads of every property of every user element, by outcome.
-    ("*", "reads"): ({"value": 173532, "empty": 214069, "refused": 14601, "unresolved": 83},
-                     "the properties the SysML Toolkit's checked reader does not answer yet"),
+    ("*", "reads"): ({"value": 173532, "empty": 214069, "refused": 14598, "unresolved": 83, "invalid": 3},
+                     "the properties the SysML Toolkit's checked reader does not answer yet; and the "
+                     "three it finds ill-typed: the SysML Toolkit reads `#refinement dependency` as a "
+                     "metadata usage in an OwningMembership of the dependency, which is no namespace "
+                     "(the grammar's PrefixMetadataAnnotation is an Annotation)"),
 }
 
 # Tests of what the SDK should answer that meet a SysML Toolkit refusal first: test id (relative
@@ -58,7 +62,7 @@ TOOLKIT_REPORT_REFUSALS = {
         ],
         "Requirements": ("satisfyingFeature", "requirement parameters"),
     },
-    # With the standard library (v0.12.0) every section of report.txt completes.
+    # With the standard library (v0.13.0) every section of report.txt completes.
     "report.txt --library": {},
     "annex-a.txt": {
         "Reachable states: SimpleVehicleModel::Definitions::PartDefinitions::Vehicle::vehicleStates": [

@@ -18,11 +18,13 @@ A model is read through one of three backends, with the same elements over all o
 Node 20 or newer, or a browser. Download the package from the release and install it:
 
 ```sh
-npm install ./sysml-0.2.0.tgz
+npm install ./sysml-0.3.0.tgz
 ```
 
 The package carries the SysML Toolkit as WebAssembly and the standard library models; nothing else
-is needed. Type declarations are included. The code below is plain JavaScript (`.mjs`); in
+is needed. Type declarations are included. An application that only reads payloads can import from
+`sysml/json` instead of `sysml`: the same runtime, without the SysML Toolkit, the standard library
+loader and the Pilot, so a browser bundler finds no Node modules to warn about. The code below is plain JavaScript (`.mjs`); in
 TypeScript, narrow what `resolve` returns (an element or `null`) before using it, with
 `is(el, "PartDefinition")` or a non-null assertion.
 
@@ -43,7 +45,7 @@ const libraryJson = await standardLibraryJson();   // the library as JSON, for p
   first call, checks it against the SHA-256 GitHub states for the file, and keeps it in your user
   cache (`SYSML_CACHE_DIR` moves it); later calls, from any SDK language, read the cache. Nothing is
   downloaded unless you call it.
-- Without access to GitHub, download `sysml_library-0.2.0.zip` from the release, unpack it, and set
+- Without access to GitHub, download `sysml_library-0.3.0.zip` from the release, unpack it, and set
   `SYSML_LIBRARY_JSON` to the `sysml.library.full.json` it holds. Its `sysml.library/` directory is
   the same models the package carries.
 - In a browser there is no file system: serve the library's files and pass them as
@@ -191,8 +193,9 @@ try {
 }
 ```
 
-A reference that does not resolve throws `UnresolvedReference`, and an element that is no longer
-there `Gone`.
+A reference that does not resolve throws `UnresolvedReference`, a reference to an element of the
+wrong metaclass (a model that breaks the metamodel, such as a specialization of a package)
+`InvalidModel`, and an element that is no longer there `Gone`.
 
 ## Convenience members
 
@@ -241,8 +244,12 @@ try {
 ```
 
 - Every list takes `scope`, `visibility` (`VisibilityFilter.PUBLIC`, `VisibilityFilter.PROTECTED`
-  for public and protected; `VisibilityFilter.ANY` by default) and `library` (`true` keeps the
-  features the standard library's types contribute, which are left out by default).
+  for public and protected; `VisibilityFilter.ANY` by default) and `libraries`: what the libraries
+  contribute, `Libraries.USER` by default (a user's library packages are kept, the standard
+  library's types and packages left out), `Libraries.NONE` (the model's own elements only), or
+  `Libraries.ALL`; the strings `"user"`, `"none"`, and `"all"` do the same.
+  `element.findLibraryKind()` says which kind of library an element is in: `"none"`, `"user"`, or
+  `"standard"`.
 - For each of 27 kinds of feature: `findParts()`, `findPart(name)`, `findPartsSemantic()` (the
   features typed by a part definition, whatever their metaclass) and, for most, `findPartsExact()`.
   On a namespace, for each kind of definition: `findPartDefs()`, `findPartDef(name)` and
@@ -254,8 +261,8 @@ try {
   documentation.
 - Where a member's definition gives no answer, it throws `Refused`: `findLiteral()` of an expression
   that is not a literal (`2 * x`, a value with a unit). Where the backend cannot answer something
-  the member reads, it throws `NotAnswered`, naming what. Today the SysML Toolkit answers 430 of the
-  members' 456 examples; it does not answer `type` on action, state and other behavioral usages and
+  the member reads, it throws `NotAnswered`, naming what. Today the SysML Toolkit answers 465 of the
+  members' 491 examples; it does not answer `type` on action, state, and other behavioral usages and
   on enumeration values (which the semantic lists of those kinds read), a metadata usage's
   `metaclass`, nor the member lists of a definition with a public import in its body.
 - A member or definition list outside the owned scope is in the backend's order: the specification
@@ -266,13 +273,13 @@ try {
 ## Operations
 
 The specification's operations are methods under their own names, with the specification's
-parameters. The SysML Toolkit has a body for a part of them (`effectiveName()`, `resolve`,
-`resolveGlobal`, `resolveLocal`, `visibleMemberships`, `supertypes`, `evaluate`, ...), and answers
-a call only where its evidence for your model is complete; otherwise, and for the operations it
-has no body for (`isCompatibleWith`, `specializes`, `allSupertypes`, ...), the call raises
-`NotImplementedInToolkit`, as a property read does. Whether `resolve` is answered, for example,
-depends on the names in your model: catch the refusal where your code can go on. Two operation
-names are suffixed so they cannot collide: `instantiatedTypeOp()` and
+parameters (`effectiveName()`, `resolve`, `resolveGlobal`, `visibleMemberships`, `supertypes`,
+`allSupertypes()`, `specializes`, `isCompatibleWith`, `directionOf`, `evaluate`, ...). The SysML
+Toolkit evaluates every one of them, and answers a call only where its evidence for your model is
+complete; otherwise the call throws `NotImplementedInToolkit`, as a property read does: catch the
+refusal where your code can go on. The backends' answers can differ: `allSupertypes()` includes the
+type itself on the SysML Toolkit, as the specification says, and leaves it out on the Pilot
+Implementation. Two operation names are suffixed so they cannot collide: `instantiatedTypeOp()` and
 `MultiplicityRange.valueOfOp()`.
 
 <!-- test: queries toolkit -->
@@ -294,6 +301,98 @@ const backend = await ToolkitBackend.open({ sources: { "model.sysml": readFileSy
 writeFileSync("model.full.json", backend.fullJson());
 const exported = new Model(backend);                            // the same session, as a model
 ```
+
+## Edit a model
+
+The SysML Toolkit and the Pilot Implementation backends edit their model. An edit collects changes
+and applies all of them or none: `model.edit(body)` calls `body(edit)` and commits when it returns
+(when the promise it returns resolves), and drops the changes if it throws. Values are data, never
+text: the backend writes its own notation, and spells each reference where it writes it.
+
+<!-- test: queries toolkit -->
+```js
+import { Refused, removeReferringMember } from "sysml";
+
+const myCar = model.resolve("Vehicles::myCar");
+const vehicleMass = model.resolve("Vehicles::Vehicle::mass");
+const spoiler = model.resolve("Vehicles::SportsCar::spoiler");
+
+let trim, preview;
+const report = model.edit((edit) => {                          // the commit's report
+  edit.createValue(myCar, vehicleMass, 1500);                  // myCar's mass, which it redefines: 1500 now
+  spoiler.declaredName = "wing";                               // a setter, inside an edit
+  trim = edit.createMember(sports, "AttributeUsage", { properties: { declaredName: "trim" } });
+  edit.remove(model.resolve("Vehicles::Vehicle::tank"), removeReferringMember);    // and its connection
+  preview = edit.check();                                      // what the commit will do; nothing changes yet
+});
+
+console.log(myCar.findAttribute("mass", Scope.ALL).findValue().findLiteral(), spoiler.declaredName);    // 1500 wing
+console.log(trim.qualifiedName, vehicle.findParts().map(nameOf));
+// Vehicles::SportsCar::trim [ 'wheels', 'engine' ]
+console.log(report.textEdits.length > 0, report.created.includes(trim), report.removed.length === preview.removed.length);
+// true true true
+
+// The SysML Toolkit changed the model's text: apply its edits to your files, the last offset first
+// (UTF-8 byte offsets into each file's text before the commit).
+function applied(text, edits) {
+  for (const e of [...edits].sort((a, b) => b.start - a.start))
+    text = Buffer.concat([text.subarray(0, e.start), Buffer.from(e.text, "utf8"), text.subarray(e.end)]);
+  return text;
+}
+const edited = applied(readFileSync("model.sysml"), report.textEdits.filter((e) => e.file === "model.sysml")).toString("utf8");
+console.log(edited.includes("part wing;"), edited.includes("attribute trim;"));    // true true
+
+const real = model.resolve("ScalarValues::Real");
+console.log(real.findLibraryKind());                           // standard
+try {
+  model.edit(() => { real.declaredName = "Number"; });
+} catch (refusal) {                                            // the standard library is not edited
+  if (!(refusal instanceof Refused)) throw refusal;
+  console.log(refusal.message);
+}
+```
+
+- **Changes.** `createValue(context, feature, value)` and `clearValue(context, feature)` set or
+  clear a feature's value: its own in its owner, or, in a definition or usage that has the feature,
+  the value of its member that redefines it (added when there is none); `{ isDefault, isInitial }`
+  give the value's kind. A value is a number (a whole one is an integer, any other a real), a
+  `bigint`, a `Real` (exact decimal text), a boolean, a string, `null`, a `Quantity(number, unit)`,
+  or a feature. Assigning a stored property (`declaredName`, `isAbstract`, a typing's `type`) inside
+  an edit sets it; `edit.set(element, "property", value)` does the same by name.
+  `newOwnedRelationship(owner, metaclass, properties)` and `newOwnedRelatedElement(relationship,
+  metaclass, properties)` create what an element owns; `createMember(namespace, metaclass, {
+  properties, membership, visibility })` creates a member with its membership. Metaclasses are given
+  by name. `remove(element, cleanup)` removes an element with what it owns; the cleanup is called for
+  each element that refers to a removed one: `removeReferrer` removes the referring relationship
+  (`part car : Vehicle` becomes `part car`), `removeReferringMember` the member declaration that
+  holds the reference. Without a cleanup, removing an element something refers to is refused.
+- **Each change is also a method of its element** (`myCar.createValue(vehicleMass, 1500)`,
+  `vehicleMass.createValueIn(myCar, 1500)`, `sports.createMember(...)`, `tank.remove({ cleanup })`);
+  it goes into the model's open edit, or the one its `edit` option names. With no edit open, it
+  throws `NoOpenEdit`, as assigning a property does.
+- **Without a body**, `model.edit()` returns the open edit: call `check()`, then `commit()` (all or
+  none; a refused commit leaves the edit open) or `abort()`. One edit is open on a model at a time,
+  and reads during it see the model as it was before it.
+- **New elements are pending** until the commit: later changes in the same edit may use them, and
+  reading one throws `Pending`. After the commit, every element held before it is the same element,
+  or throws `Gone` when the commit removed it.
+- **The report** (`check()`, the commit's result, or `edit.report` after it) gives the text edits
+  (`textEdits`: `file`, `start`, `end`, `text`), the elements created (`created`), the ids of the
+  elements removed (`removed`), the validation rules the changed model breaks that it did not break
+  before (`findings`: reported, not refused), and the references the commit moved (`moved`: a
+  redefinition that comes to redefine a new redefining member).
+- **Refusals.** `Refused`: the edit contract does not allow the change, and the message says why.
+  `NotAnswered`: the backend cannot make a change the contract allows (the SysML Toolkit writes text,
+  and does not write everything yet; the message says what). A refused or not answered commit leaves
+  the model unchanged.
+- **Libraries.** An edit changes the model's own elements only. `model.edit({ libraries: "user" })`
+  (or `model.edit(body, { libraries: "user" })`) edits a user's library packages too, and
+  `libraries: "all"` the standard library too; `Libraries.NONE`, `Libraries.USER` and
+  `Libraries.ALL` name the same settings.
+- **The backends.** The SysML Toolkit writes the model's text (the report's text edits) and reads it
+  back. The Pilot Implementation changes its model in memory: its report has no text edits, and
+  nothing is written to your files.
+- A payload model does not edit: `model.edit()` throws `ReadOnly`.
 
 ## Next
 

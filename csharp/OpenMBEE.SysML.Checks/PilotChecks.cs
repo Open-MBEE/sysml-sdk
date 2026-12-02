@@ -105,6 +105,47 @@ public static class PilotChecks
             try { be.Call(p.Handle, "noSuchOperation", Array.Empty<object?>()); }
             catch (BackendException e) { refused = e.Message.Contains("noSuchOperation"); }
             Check(refused, "an operation the Pilot does not have throws BackendException");
+
+            // Edits, made on the Pilot's model itself: no text edits; values, new members and handles as the
+            // contract has them.
+            var mass = (Feature)m.Resolve("Demo::Car::mass")!;
+            var report = m.Edit(e => e.CreateValue(carDef, mass, 1500L));
+            Check(report.TextEdits.Count == 0, "the Pilot writes no text");
+            Check(mass.ownedRelationship.OfType<FeatureValue>().Any(fv => fv.value is LiteralInteger li && li.value == 1500),
+                "a value given on the Pilot reads back");
+            IElement? made = null;
+            var pendingRead = false;
+            var report2 = m.Edit(e =>
+            {
+                made = e.CreateMember(carDef, typeof(PartUsage), properties: new Dictionary<string, object?> { ["declaredName"] = "spare" });
+                try { _ = ((PartUsage)made).declaredName; }
+                catch (PendingException) { pendingRead = true; }
+            });
+            Check(pendingRead, "a new member reads as Pending until the commit");
+            Check(((PartUsage)made!).declaredName == "spare" && report2.Created.Contains(made), "after the commit the new member is the element created");
+            var open = m.Edit();
+            var dropped = (PartUsage)open.CreateMember(carDef, typeof(PartUsage), properties: new Dictionary<string, object?> { ["declaredName"] = "dropped" });
+            open.Abort();
+            var goneAfterAbort = false;
+            try { _ = dropped.declaredName; }
+            catch (GoneException) { goneAfterAbort = true; }
+            Check(goneAfterAbort, "a member an aborted edit was creating is gone");
+
+            // Removal: refused while something refers to the element; with a cleanup, the member referring to it goes too.
+            var wheel = m.Find("Demo::Wheel")!;
+            var wheels = m.Find("Demo::Car::wheels")!;
+            var refusing = m.Edit();
+            wheel.Remove();
+            var refusedRemoval = false;
+            try { refusing.Commit(); }
+            catch (RefusedException x) { refusedRemoval = x.Message.Contains("still referred to"); }
+            Check(refusedRemoval, "a removal of an element still referred to is refused");
+            refusing.Abort();
+            m.Edit(e => wheel.Remove(Cleanups.RemoveReferringMember));
+            bool wheelGone = false, wheelsGone = false;
+            try { _ = wheel.declaredName; } catch (GoneException) { wheelGone = true; }
+            try { _ = wheels.declaredName; } catch (GoneException) { wheelsGone = true; }
+            Check(wheelGone && wheelsGone, "the removed element and the member referring to it are gone");
         }
         var missing = false;
         try

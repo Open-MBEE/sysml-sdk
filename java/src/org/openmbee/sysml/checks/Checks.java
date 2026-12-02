@@ -8,10 +8,12 @@ import java.util.List;
 import java.util.Map;
 
 import org.openmbee.sysml.Element;
+import org.openmbee.sysml.Libraries;
 import org.openmbee.sysml.Model;
 import org.openmbee.sysml.NotAnsweredException;
 import org.openmbee.sysml.NotImplementedInToolkitException;
 import org.openmbee.sysml.PayloadLibrary;
+import org.openmbee.sysml.ReadOnlyException;
 import org.openmbee.sysml.RefusedException;
 import org.openmbee.sysml.Scope;
 import org.openmbee.sysml.UnresolvedReferenceException;
@@ -115,7 +117,22 @@ public final class Checks {
             System.out.println("Type.specializes() -> NotImplementedInToolkit (as designed)");
         }
 
-        // (read-only guard is compile-time in Java: no setters are generated)
+        // --- a payload model does not edit ----------------------------------
+        // Opening an edit, a setter, and a change called on an element each throw ReadOnlyException.
+        Feature wheelFeature = wheel;
+        List<Map.Entry<String, Runnable>> edits = List.of(
+            Map.entry("edit()", () -> m.edit()),
+            Map.entry("setDeclaredName", () -> ((PartDefinition) vehicle).setDeclaredName("Truck")),
+            Map.entry("createValue", () -> vehicle.createValue(wheelFeature, 1)));
+        for (Map.Entry<String, Runnable> e : edits) {
+            try {
+                e.getValue().run();
+                check(false, e.getKey() + " on a payload model");
+            } catch (ReadOnlyException expected) {
+                // as designed
+            }
+        }
+        System.out.println("edits on a payload model -> ReadOnlyException (as designed)");
 
         // --- model-wide queries --------------------------------------------
         int parts = m.elementsOfType(PartUsage.class).size();
@@ -139,7 +156,7 @@ public final class Checks {
         List<Map.Entry<String, Runnable>> finds = List.of(
             Map.entry("findPartDefs", () -> demo.findPartDefs()),
             Map.entry("findPartDef", () -> demo.findPartDef("Vehicle", Scope.ALL)),
-            Map.entry("findParts", () -> vehicleDef.findParts(Scope.ALL, VisibilityFilter.PUBLIC, true)),
+            Map.entry("findParts", () -> vehicleDef.findParts(Scope.ALL, VisibilityFilter.PUBLIC, Libraries.ALL)),
             Map.entry("findDocText", () -> vehicleDef.findDocText()),
             Map.entry("findParts", () -> new TypeList(List.of(vehicleDef, (Type) baseDef)).findParts()));
         for (Map.Entry<String, Runnable> f : finds) {

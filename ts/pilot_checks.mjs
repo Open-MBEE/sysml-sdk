@@ -6,7 +6,7 @@ import { existsSync, readdirSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { BackendError, Gone, Model, PilotBackend, UnresolvedReference, is } from "./index.mjs";
+import { BackendError, Gone, Model, Pending, PilotBackend, Refused, UnresolvedReference, is, removeReferringMember } from "./index.mjs";
 
 function check(cond, what) { if (!cond) throw new Error(`FAILED: ${what}`); }
 
@@ -84,6 +84,40 @@ try {
   let refused = false;
   try { be.call(p.$handle, "noSuchOperation", []); } catch (e) { refused = e instanceof BackendError && e.message.includes("noSuchOperation"); }
   check(refused, "an operation the Pilot does not have throws BackendError");
+
+  // Edits, made on the Pilot's model itself: no text edits; values, new members and handles as the contract has them.
+  const mass = m.resolve("Demo::Car::mass");
+  const report = m.edit(() => { car.createValue(mass, 1500); });
+  check(report.textEdits.length === 0, "the Pilot writes no text");
+  check(mass.ownedRelationship.some((r) => is(r, "FeatureValue") && r.value.value === 1500), "a value given on the Pilot reads back");
+  let pendingRead = false, created = null;
+  const report2 = m.edit(() => {
+    created = car.createMember("PartUsage", { properties: { declaredName: "spare" } });
+    try { created.declaredName; } catch (e) { pendingRead = e instanceof Pending; }
+  });
+  check(pendingRead, "a new member reads as Pending until the commit");
+  check(created.declaredName === "spare" && report2.created.includes(created), "after the commit the new member is the element created");
+  check(created.owningNamespace === car, "the new member is Car's");
+  const edit = m.edit();
+  const dropped = car.createMember("PartUsage", { properties: { declaredName: "dropped" } });
+  edit.abort();
+  let goneAfterAbort = false;
+  try { dropped.declaredName; } catch (e) { goneAfterAbort = e instanceof Gone; }
+  check(goneAfterAbort, "a member an aborted edit was creating is gone");
+
+  // Removal: refused while something refers to the element; with a cleanup, the member referring to it goes too.
+  const wheel = m.resolve("Demo::Wheel"), wheels = m.resolve("Demo::Car::wheels");
+  const refusing = m.edit();
+  wheel.remove();
+  let refusedRemoval = false;
+  try { refusing.commit(); } catch (e) { refusedRemoval = e instanceof Refused && e.message.includes("still referred to"); }
+  check(refusedRemoval, "a removal of an element still referred to is refused");
+  refusing.abort();
+  m.edit(() => { wheel.remove({ cleanup: removeReferringMember }); });
+  let wheelGone = false, wheelsGone = false;
+  try { wheel.declaredName; } catch (e) { wheelGone = e instanceof Gone; }
+  try { wheels.declaredName; } catch (e) { wheelsGone = e instanceof Gone; }
+  check(wheelGone && wheelsGone, "the removed element and the member referring to it are gone");
 } finally {
   be.close();
 }

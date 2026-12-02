@@ -9,7 +9,7 @@
 // element no longer known throws Gone; a failure inside the engine, an operation the element's
 // metaclass does not have, or an engine that cannot start throws BackendError.
 
-import { BackendError, Gone, NotAnswered, Refused, UnresolvedReference } from "./runtime.mjs";
+import { BackendError, Gone, NotAnswered, Pending, ReadOnly, Refused, UnresolvedReference } from "./runtime.mjs";
 
 export const PROTOCOL = 1;
 
@@ -129,6 +129,7 @@ export class EngineBackend {
     const error = answer.error;
     if (!error) return answer.ok ?? null;
     if (error.kind === "gone") throw new Gone(error.message);
+    if (error.kind === "pending") throw new Pending(error.message);
     if (error.kind === "notApplicable") throw new NotApplicable(error.message);
     if (error.kind === "refused") throw new NotAnswered(`${this.engine}: ${error.message}`);
     if (error.kind === "invalid") throw new Refused(`${this.engine}: ${error.message}`);
@@ -172,6 +173,44 @@ export class EngineBackend {
   resolve(qualifiedName) { return this.#ask("resolve", { name: qualifiedName }); }
 
   allHandles() { return this.#ask("allHandles"); }
+
+  // The edit contract's requests, as the edit layer (edit.mjs) calls them on the SysML Toolkit backend: values,
+  // properties and reports as JSON text. An engine that does not edit answers the first as a command it does
+  // not know.
+
+  editBegin(libraries = "none") {
+    try {
+      // the field only when it differs from the default, so that an engine that predates it opens the edit as before
+      this.#ask("editBegin", libraries === "none" ? {} : { libraries });
+    } catch (e) {
+      // a request the engine does not define (badRequest) is a plain Error: an engine without edits
+      if (e.constructor === Error) throw new ReadOnly(`${this.engine}: this engine does not edit`);
+      throw e;
+    }
+  }
+
+  editCreateValue(handle, value, isDefault, isInitial, place) {
+    this.#ask("editCreateValue", { h: handle, value: JSON.parse(value), isDefault: isDefault ?? null,
+      isInitial: isInitial ?? null, place: place ?? null });
+  }
+
+  editClearValue(handle, place) { this.#ask("editClearValue", { h: handle, place: place ?? null }); }
+
+  editSet(handle, property, value) { this.#ask("editSet", { h: handle, property, value: JSON.parse(value) }); }
+
+  editNewOwned(owner, containment, metaclass, properties) {
+    return this.#ask("editNewOwned", { owner, containment, metaclass, properties: JSON.parse(properties) });
+  }
+
+  editDiscard(handle) { this.#ask("editDiscard", { h: handle }); }
+  editRemove(handle) { this.#ask("editRemove", { h: handle }); }
+  referencesTo(handle) { return JSON.stringify(this.#ask("referencesTo", { h: handle })); }
+
+  editCheck() { return JSON.stringify(this.#ask("editCheck")); }
+
+  editCommit() { return JSON.stringify(this.#ask("editCommit")); }
+
+  editAbort() { this.#ask("editAbort"); }
 
   /** A convenience member, by the protocol's `find`: its name and its arguments by name. */
   find(handle, member, values) {

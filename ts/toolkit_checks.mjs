@@ -4,7 +4,7 @@
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { Model, NotImplementedInToolkit, is } from "./index.mjs";
+import { InvalidModel, Model, NotImplementedInToolkit, is } from "./index.mjs";
 import { ToolkitBackend } from "./toolkit.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -104,6 +104,32 @@ const base = withLibrary.resolve("Lib::Base");
 check(base?.isLibraryElement === true, "a library element from sources reports isLibraryElement");
 check(withLibrary.resolve("M::D").ownedSubclassification[0].superclassifier === base, "the model resolves against it");
 check([...withLibrary.all()].every((e) => !e.isLibraryElement), "library elements are not among the model's");
+
+// A reference to the wrong kind of element (a specialization of a package, a typing by a package, a
+// redefinition of a definition) throws InvalidModel, naming the property, through the SysML Toolkit and
+// from its export alike.
+const illTyped = await ToolkitBackend.open({
+  sources: { "p.sysml": "package P { part def A :> P; part x : P; part def B { part z :>> A; } }" } });
+for (const [label, model] of [["SysML Toolkit", new Model(illTyped)], ["payload", Model.fromFullJson(JSON.parse(illTyped.fullJson()))]]) {
+  const reads = [
+    ["superclassifier", () => model.resolve("P::A").ownedSubclassification[0].superclassifier],
+    ["type", () => model.resolve("P::x").ownedTyping[0].type],
+    ["redefinedFeature", () => model.resolve("P::B::z").ownedRedefinition[0].redefinedFeature],
+  ];
+  for (const [prop, read] of reads) {
+    let error = null;
+    try { read(); } catch (e) { error = e; }
+    check(error instanceof InvalidModel && error.message.includes(prop), `${label}: an ill-typed ${prop} throws InvalidModel (${error})`);
+  }
+}
+illTyped.close();
+
+// MultiplicityRange::valueOf answers an UnlimitedNatural: a bound's number, `*` as Infinity.
+const bounds = new Model(await ToolkitBackend.open({ sources: { "bounds.sysml": "package Bounds { part a[2..*]; part b[3]; }" } }));
+const rangeOf = (name) => bounds.resolve(name).ownedElement.find((e) => e.$metaclass === "MultiplicityRange");
+const [ra, rb] = [rangeOf("Bounds::a"), rangeOf("Bounds::b")];
+check(ra.valueOfOp(ra.lowerBound) === 2 && ra.valueOfOp(ra.upperBound) === Infinity && rb.valueOfOp(rb.upperBound) === 3,
+  `valueOf: ${ra.valueOfOp(ra.lowerBound)}, ${ra.valueOfOp(ra.upperBound)}, ${rb.valueOfOp(rb.upperBound)}`);
 
 // The standard library read from its directory has the ids the native build gives it, so every
 // reference of an export resolves against the model or the library JSON (skipped without them).

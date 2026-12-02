@@ -3,26 +3,26 @@ package org.openmbee.sysml.classes;
 
 /** concrete — SysML 20250201. */
 public interface ViewpointDefinition extends RequirementDefinition {
-    default java.util.List<PartUsage> getActorParameter() { return $list($model().read(this, "actorParameter")); }
+    default java.util.List<PartUsage> getActorParameter() { return $list($model().read(this, "actorParameter", PartUsage.class)); }
     default java.util.List<String> getAliasIds() { return $list($model().read(this, "aliasIds")); }
-    default java.util.List<ConstraintUsage> getAssumedConstraint() { return $list($model().read(this, "assumedConstraint")); }
+    default java.util.List<ConstraintUsage> getAssumedConstraint() { return $list($model().read(this, "assumedConstraint", ConstraintUsage.class)); }
     default String getDeclaredName() { return $string($model().read(this, "declaredName")); }
     default String getDeclaredShortName() { return $string($model().read(this, "declaredShortName")); }
-    default java.util.List<Type> getDifferencingType() { return $list($model().read(this, "differencingType")); }
-    default java.util.List<Feature> getDirectedFeature() { return $list($model().read(this, "directedFeature")); }
-    default java.util.List<Usage> getDirectedUsage() { return $list($model().read(this, "directedUsage")); }
-    default java.util.List<Documentation> getDocumentation() { return $list($model().read(this, "documentation")); }
+    default java.util.List<Type> getDifferencingType() { return $list($model().read(this, "differencingType", Type.class)); }
+    default java.util.List<Feature> getDirectedFeature() { return $list($model().read(this, "directedFeature", Feature.class)); }
+    default java.util.List<Usage> getDirectedUsage() { return $list($model().read(this, "directedUsage", Usage.class)); }
+    default java.util.List<Documentation> getDocumentation() { return $list($model().read(this, "documentation", Documentation.class)); }
     default String getElementId() { return $string($model().read(this, "elementId")); }
-    default java.util.List<Feature> getEndFeature() { return $list($model().read(this, "endFeature")); }
-    default java.util.List<Expression> getExpression() { return $list($model().read(this, "expression")); }
-    default java.util.List<Feature> getFeature() { return $list($model().read(this, "feature")); }
-    default java.util.List<FeatureMembership> getFeatureMembership() { return $list($model().read(this, "featureMembership")); }
-    default java.util.List<ConcernUsage> getFramedConcern() { return $list($model().read(this, "framedConcern")); }
-    default java.util.List<Membership> getImportedMembership() { return $list($model().read(this, "importedMembership")); }
-    default java.util.List<Feature> getInheritedFeature() { return $list($model().read(this, "inheritedFeature")); }
-    default java.util.List<Membership> getInheritedMembership() { return $list($model().read(this, "inheritedMembership")); }
-    default java.util.List<Feature> getInput() { return $list($model().read(this, "input")); }
-    default java.util.List<Type> getIntersectingType() { return $list($model().read(this, "intersectingType")); }
+    default java.util.List<Feature> getEndFeature() { return $list($model().read(this, "endFeature", Feature.class)); }
+    default java.util.List<Expression> getExpression() { return $list($model().read(this, "expression", Expression.class)); }
+    default java.util.List<Feature> getFeature() { return $list($model().read(this, "feature", Feature.class)); }
+    default java.util.List<FeatureMembership> getFeatureMembership() { return $list($model().read(this, "featureMembership", FeatureMembership.class)); }
+    default java.util.List<ConcernUsage> getFramedConcern() { return $list($model().read(this, "framedConcern", ConcernUsage.class)); }
+    default java.util.List<Membership> getImportedMembership() { return $list($model().read(this, "importedMembership", Membership.class)); }
+    default java.util.List<Feature> getInheritedFeature() { return $list($model().read(this, "inheritedFeature", Feature.class)); }
+    default java.util.List<Membership> getInheritedMembership() { return $list($model().read(this, "inheritedMembership", Membership.class)); }
+    default java.util.List<Feature> getInput() { return $list($model().read(this, "input", Feature.class)); }
+    default java.util.List<Type> getIntersectingType() { return $list($model().read(this, "intersectingType", Type.class)); }
     default Boolean getIsAbstract() { return $bool($model().read(this, "isAbstract")); }
     default Boolean getIsConjugated() { return $bool($model().read(this, "isConjugated")); }
     default Boolean getIsImpliedIncluded() { return $bool($model().read(this, "isImpliedIncluded")); }
@@ -32,73 +32,73 @@ public interface ViewpointDefinition extends RequirementDefinition {
     default Boolean getIsSufficient() { return $bool($model().read(this, "isSufficient")); }
     default Boolean getIsVariation() { return $bool($model().read(this, "isVariation")); }
     default java.util.List<org.openmbee.sysml.Element> getMember() { return $list($model().read(this, "member")); }
-    default java.util.List<Membership> getMembership() { return $list($model().read(this, "membership")); }
-    default Multiplicity getMultiplicity() { return $ref($model().read(this, "multiplicity")); }
+    default java.util.List<Membership> getMembership() { return $list($model().read(this, "membership", Membership.class)); }
+    default Multiplicity getMultiplicity() { return $ref($model().read(this, "multiplicity", Multiplicity.class)); }
     default String getName() { return $string($model().read(this, "name")); }
-    default java.util.List<Feature> getOutput() { return $list($model().read(this, "output")); }
-    default java.util.List<ActionUsage> getOwnedAction() { return $list($model().read(this, "ownedAction")); }
-    default java.util.List<AllocationUsage> getOwnedAllocation() { return $list($model().read(this, "ownedAllocation")); }
-    default java.util.List<AnalysisCaseUsage> getOwnedAnalysisCase() { return $list($model().read(this, "ownedAnalysisCase")); }
-    default java.util.List<Annotation> getOwnedAnnotation() { return $list($model().read(this, "ownedAnnotation")); }
-    default java.util.List<AttributeUsage> getOwnedAttribute() { return $list($model().read(this, "ownedAttribute")); }
-    default java.util.List<CalculationUsage> getOwnedCalculation() { return $list($model().read(this, "ownedCalculation")); }
-    default java.util.List<CaseUsage> getOwnedCase() { return $list($model().read(this, "ownedCase")); }
-    default java.util.List<ConcernUsage> getOwnedConcern() { return $list($model().read(this, "ownedConcern")); }
-    default Conjugation getOwnedConjugator() { return $ref($model().read(this, "ownedConjugator")); }
-    default java.util.List<ConnectorAsUsage> getOwnedConnection() { return $list($model().read(this, "ownedConnection")); }
-    default java.util.List<ConstraintUsage> getOwnedConstraint() { return $list($model().read(this, "ownedConstraint")); }
-    default java.util.List<Differencing> getOwnedDifferencing() { return $list($model().read(this, "ownedDifferencing")); }
-    default java.util.List<Disjoining> getOwnedDisjoining() { return $list($model().read(this, "ownedDisjoining")); }
+    default java.util.List<Feature> getOutput() { return $list($model().read(this, "output", Feature.class)); }
+    default java.util.List<ActionUsage> getOwnedAction() { return $list($model().read(this, "ownedAction", ActionUsage.class)); }
+    default java.util.List<AllocationUsage> getOwnedAllocation() { return $list($model().read(this, "ownedAllocation", AllocationUsage.class)); }
+    default java.util.List<AnalysisCaseUsage> getOwnedAnalysisCase() { return $list($model().read(this, "ownedAnalysisCase", AnalysisCaseUsage.class)); }
+    default java.util.List<Annotation> getOwnedAnnotation() { return $list($model().read(this, "ownedAnnotation", Annotation.class)); }
+    default java.util.List<AttributeUsage> getOwnedAttribute() { return $list($model().read(this, "ownedAttribute", AttributeUsage.class)); }
+    default java.util.List<CalculationUsage> getOwnedCalculation() { return $list($model().read(this, "ownedCalculation", CalculationUsage.class)); }
+    default java.util.List<CaseUsage> getOwnedCase() { return $list($model().read(this, "ownedCase", CaseUsage.class)); }
+    default java.util.List<ConcernUsage> getOwnedConcern() { return $list($model().read(this, "ownedConcern", ConcernUsage.class)); }
+    default Conjugation getOwnedConjugator() { return $ref($model().read(this, "ownedConjugator", Conjugation.class)); }
+    default java.util.List<ConnectorAsUsage> getOwnedConnection() { return $list($model().read(this, "ownedConnection", ConnectorAsUsage.class)); }
+    default java.util.List<ConstraintUsage> getOwnedConstraint() { return $list($model().read(this, "ownedConstraint", ConstraintUsage.class)); }
+    default java.util.List<Differencing> getOwnedDifferencing() { return $list($model().read(this, "ownedDifferencing", Differencing.class)); }
+    default java.util.List<Disjoining> getOwnedDisjoining() { return $list($model().read(this, "ownedDisjoining", Disjoining.class)); }
     default java.util.List<org.openmbee.sysml.Element> getOwnedElement() { return $list($model().read(this, "ownedElement")); }
-    default java.util.List<Feature> getOwnedEndFeature() { return $list($model().read(this, "ownedEndFeature")); }
-    default java.util.List<EnumerationUsage> getOwnedEnumeration() { return $list($model().read(this, "ownedEnumeration")); }
-    default java.util.List<Feature> getOwnedFeature() { return $list($model().read(this, "ownedFeature")); }
-    default java.util.List<FeatureMembership> getOwnedFeatureMembership() { return $list($model().read(this, "ownedFeatureMembership")); }
-    default java.util.List<FlowUsage> getOwnedFlow() { return $list($model().read(this, "ownedFlow")); }
-    default java.util.List<Import> getOwnedImport() { return $list($model().read(this, "ownedImport")); }
-    default java.util.List<InterfaceUsage> getOwnedInterface() { return $list($model().read(this, "ownedInterface")); }
-    default java.util.List<Intersecting> getOwnedIntersecting() { return $list($model().read(this, "ownedIntersecting")); }
-    default java.util.List<ItemUsage> getOwnedItem() { return $list($model().read(this, "ownedItem")); }
+    default java.util.List<Feature> getOwnedEndFeature() { return $list($model().read(this, "ownedEndFeature", Feature.class)); }
+    default java.util.List<EnumerationUsage> getOwnedEnumeration() { return $list($model().read(this, "ownedEnumeration", EnumerationUsage.class)); }
+    default java.util.List<Feature> getOwnedFeature() { return $list($model().read(this, "ownedFeature", Feature.class)); }
+    default java.util.List<FeatureMembership> getOwnedFeatureMembership() { return $list($model().read(this, "ownedFeatureMembership", FeatureMembership.class)); }
+    default java.util.List<FlowUsage> getOwnedFlow() { return $list($model().read(this, "ownedFlow", FlowUsage.class)); }
+    default java.util.List<Import> getOwnedImport() { return $list($model().read(this, "ownedImport", Import.class)); }
+    default java.util.List<InterfaceUsage> getOwnedInterface() { return $list($model().read(this, "ownedInterface", InterfaceUsage.class)); }
+    default java.util.List<Intersecting> getOwnedIntersecting() { return $list($model().read(this, "ownedIntersecting", Intersecting.class)); }
+    default java.util.List<ItemUsage> getOwnedItem() { return $list($model().read(this, "ownedItem", ItemUsage.class)); }
     default java.util.List<org.openmbee.sysml.Element> getOwnedMember() { return $list($model().read(this, "ownedMember")); }
-    default java.util.List<Membership> getOwnedMembership() { return $list($model().read(this, "ownedMembership")); }
-    default java.util.List<MetadataUsage> getOwnedMetadata() { return $list($model().read(this, "ownedMetadata")); }
-    default java.util.List<OccurrenceUsage> getOwnedOccurrence() { return $list($model().read(this, "ownedOccurrence")); }
-    default java.util.List<PartUsage> getOwnedPart() { return $list($model().read(this, "ownedPart")); }
-    default java.util.List<PortUsage> getOwnedPort() { return $list($model().read(this, "ownedPort")); }
-    default java.util.List<ReferenceUsage> getOwnedReference() { return $list($model().read(this, "ownedReference")); }
-    default java.util.List<Relationship> getOwnedRelationship() { return $list($model().read(this, "ownedRelationship")); }
-    default java.util.List<RenderingUsage> getOwnedRendering() { return $list($model().read(this, "ownedRendering")); }
-    default java.util.List<RequirementUsage> getOwnedRequirement() { return $list($model().read(this, "ownedRequirement")); }
-    default java.util.List<Specialization> getOwnedSpecialization() { return $list($model().read(this, "ownedSpecialization")); }
-    default java.util.List<StateUsage> getOwnedState() { return $list($model().read(this, "ownedState")); }
-    default java.util.List<Subclassification> getOwnedSubclassification() { return $list($model().read(this, "ownedSubclassification")); }
-    default java.util.List<TransitionUsage> getOwnedTransition() { return $list($model().read(this, "ownedTransition")); }
-    default java.util.List<Unioning> getOwnedUnioning() { return $list($model().read(this, "ownedUnioning")); }
-    default java.util.List<Usage> getOwnedUsage() { return $list($model().read(this, "ownedUsage")); }
-    default java.util.List<UseCaseUsage> getOwnedUseCase() { return $list($model().read(this, "ownedUseCase")); }
-    default java.util.List<VerificationCaseUsage> getOwnedVerificationCase() { return $list($model().read(this, "ownedVerificationCase")); }
-    default java.util.List<ViewUsage> getOwnedView() { return $list($model().read(this, "ownedView")); }
-    default java.util.List<ViewpointUsage> getOwnedViewpoint() { return $list($model().read(this, "ownedViewpoint")); }
+    default java.util.List<Membership> getOwnedMembership() { return $list($model().read(this, "ownedMembership", Membership.class)); }
+    default java.util.List<MetadataUsage> getOwnedMetadata() { return $list($model().read(this, "ownedMetadata", MetadataUsage.class)); }
+    default java.util.List<OccurrenceUsage> getOwnedOccurrence() { return $list($model().read(this, "ownedOccurrence", OccurrenceUsage.class)); }
+    default java.util.List<PartUsage> getOwnedPart() { return $list($model().read(this, "ownedPart", PartUsage.class)); }
+    default java.util.List<PortUsage> getOwnedPort() { return $list($model().read(this, "ownedPort", PortUsage.class)); }
+    default java.util.List<ReferenceUsage> getOwnedReference() { return $list($model().read(this, "ownedReference", ReferenceUsage.class)); }
+    default java.util.List<Relationship> getOwnedRelationship() { return $list($model().read(this, "ownedRelationship", Relationship.class)); }
+    default java.util.List<RenderingUsage> getOwnedRendering() { return $list($model().read(this, "ownedRendering", RenderingUsage.class)); }
+    default java.util.List<RequirementUsage> getOwnedRequirement() { return $list($model().read(this, "ownedRequirement", RequirementUsage.class)); }
+    default java.util.List<Specialization> getOwnedSpecialization() { return $list($model().read(this, "ownedSpecialization", Specialization.class)); }
+    default java.util.List<StateUsage> getOwnedState() { return $list($model().read(this, "ownedState", StateUsage.class)); }
+    default java.util.List<Subclassification> getOwnedSubclassification() { return $list($model().read(this, "ownedSubclassification", Subclassification.class)); }
+    default java.util.List<TransitionUsage> getOwnedTransition() { return $list($model().read(this, "ownedTransition", TransitionUsage.class)); }
+    default java.util.List<Unioning> getOwnedUnioning() { return $list($model().read(this, "ownedUnioning", Unioning.class)); }
+    default java.util.List<Usage> getOwnedUsage() { return $list($model().read(this, "ownedUsage", Usage.class)); }
+    default java.util.List<UseCaseUsage> getOwnedUseCase() { return $list($model().read(this, "ownedUseCase", UseCaseUsage.class)); }
+    default java.util.List<VerificationCaseUsage> getOwnedVerificationCase() { return $list($model().read(this, "ownedVerificationCase", VerificationCaseUsage.class)); }
+    default java.util.List<ViewUsage> getOwnedView() { return $list($model().read(this, "ownedView", ViewUsage.class)); }
+    default java.util.List<ViewpointUsage> getOwnedViewpoint() { return $list($model().read(this, "ownedViewpoint", ViewpointUsage.class)); }
     default org.openmbee.sysml.Element getOwner() { return $ref($model().read(this, "owner")); }
-    default OwningMembership getOwningMembership() { return $ref($model().read(this, "owningMembership")); }
-    default Namespace getOwningNamespace() { return $ref($model().read(this, "owningNamespace")); }
-    default Relationship getOwningRelationship() { return $ref($model().read(this, "owningRelationship")); }
-    default java.util.List<Feature> getParameter() { return $list($model().read(this, "parameter")); }
+    default OwningMembership getOwningMembership() { return $ref($model().read(this, "owningMembership", OwningMembership.class)); }
+    default Namespace getOwningNamespace() { return $ref($model().read(this, "owningNamespace", Namespace.class)); }
+    default Relationship getOwningRelationship() { return $ref($model().read(this, "owningRelationship", Relationship.class)); }
+    default java.util.List<Feature> getParameter() { return $list($model().read(this, "parameter", Feature.class)); }
     default String getQualifiedName() { return $string($model().read(this, "qualifiedName")); }
     default String getReqId() { return $string($model().read(this, "reqId")); }
-    default java.util.List<ConstraintUsage> getRequiredConstraint() { return $list($model().read(this, "requiredConstraint")); }
-    default Feature getResult() { return $ref($model().read(this, "result")); }
+    default java.util.List<ConstraintUsage> getRequiredConstraint() { return $list($model().read(this, "requiredConstraint", ConstraintUsage.class)); }
+    default Feature getResult() { return $ref($model().read(this, "result", Feature.class)); }
     default String getShortName() { return $string($model().read(this, "shortName")); }
-    default java.util.List<PartUsage> getStakeholderParameter() { return $list($model().read(this, "stakeholderParameter")); }
-    default java.util.List<Step> getStep() { return $list($model().read(this, "step")); }
-    default Usage getSubjectParameter() { return $ref($model().read(this, "subjectParameter")); }
+    default java.util.List<PartUsage> getStakeholderParameter() { return $list($model().read(this, "stakeholderParameter", PartUsage.class)); }
+    default java.util.List<Step> getStep() { return $list($model().read(this, "step", Step.class)); }
+    default Usage getSubjectParameter() { return $ref($model().read(this, "subjectParameter", Usage.class)); }
     default java.util.List<String> getText() { return $list($model().read(this, "text")); }
-    default java.util.List<TextualRepresentation> getTextualRepresentation() { return $list($model().read(this, "textualRepresentation")); }
-    default java.util.List<Type> getUnioningType() { return $list($model().read(this, "unioningType")); }
-    default java.util.List<Usage> getUsage() { return $list($model().read(this, "usage")); }
-    default java.util.List<Usage> getVariant() { return $list($model().read(this, "variant")); }
-    default java.util.List<VariantMembership> getVariantMembership() { return $list($model().read(this, "variantMembership")); }
-    default java.util.List<PartUsage> getViewpointStakeholder() { return $list($model().read(this, "viewpointStakeholder")); }
+    default java.util.List<TextualRepresentation> getTextualRepresentation() { return $list($model().read(this, "textualRepresentation", TextualRepresentation.class)); }
+    default java.util.List<Type> getUnioningType() { return $list($model().read(this, "unioningType", Type.class)); }
+    default java.util.List<Usage> getUsage() { return $list($model().read(this, "usage", Usage.class)); }
+    default java.util.List<Usage> getVariant() { return $list($model().read(this, "variant", Usage.class)); }
+    default java.util.List<VariantMembership> getVariantMembership() { return $list($model().read(this, "variantMembership", VariantMembership.class)); }
+    default java.util.List<PartUsage> getViewpointStakeholder() { return $list($model().read(this, "viewpointStakeholder", PartUsage.class)); }
     default java.util.List<Feature> allRedefinedFeaturesOf(Membership membership) { return $list($model().call(this, "allRedefinedFeaturesOf", new Object[] {membership})); }
     default java.util.List<Type> allSupertypes() { return $list($model().call(this, "allSupertypes", new Object[] {})); }
     default String directionOf(Feature feature) { return $string($model().call(this, "directionOf", new Object[] {feature})); }
@@ -128,4 +128,22 @@ public interface ViewpointDefinition extends RequirementDefinition {
     default String unqualifiedNameOf(String qualifiedName) { return $string($model().call(this, "unqualifiedNameOf", new Object[] {qualifiedName})); }
     default String visibilityOf(Membership mem) { return $string($model().call(this, "visibilityOf", new Object[] {mem})); }
     default java.util.List<Membership> visibleMemberships(java.util.List<Namespace> excluded, Boolean isRecursive, Boolean includeAll) { return $list($model().call(this, "visibleMemberships", new Object[] {excluded, isRecursive, includeAll})); }
+    /** Sets {@code aliasIds} in the model's open edit (NoOpenEditException without one). */
+    default void setAliasIds(java.util.List<String> value) { $set("aliasIds", value); }
+    /** Sets {@code declaredName} in the model's open edit (NoOpenEditException without one). */
+    default void setDeclaredName(String value) { $set("declaredName", value); }
+    /**
+     * Sets {@code declaredShortName} in the model's open edit (NoOpenEditException without one).
+     */
+    default void setDeclaredShortName(String value) { $set("declaredShortName", value); }
+    /** Sets {@code isAbstract} in the model's open edit (NoOpenEditException without one). */
+    default void setIsAbstract(boolean value) { $set("isAbstract", value); }
+    /** Sets {@code isIndividual} in the model's open edit (NoOpenEditException without one). */
+    default void setIsIndividual(boolean value) { $set("isIndividual", value); }
+    /** Sets {@code isSufficient} in the model's open edit (NoOpenEditException without one). */
+    default void setIsSufficient(boolean value) { $set("isSufficient", value); }
+    /** Sets {@code isVariation} in the model's open edit (NoOpenEditException without one). */
+    default void setIsVariation(boolean value) { $set("isVariation", value); }
+    /** Sets {@code reqId} in the model's open edit (NoOpenEditException without one). */
+    default void setReqId(String value) { $set("reqId", value); }
 }

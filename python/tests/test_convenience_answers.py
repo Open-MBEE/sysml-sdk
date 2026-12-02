@@ -20,7 +20,7 @@ from sysml import Model
 
 RELEASE_LIBRARY = ROOT.parent / "sysml-toolkit" / "spec-refs" / "SysML-v2-Release" / "sysml.library"
 
-# Examples the SysML Toolkit refuses (v0.12.0): `type` on action, state, calculation, case,
+# Examples the SysML Toolkit refuses (v0.13.0): `type` on action, state, calculation, case,
 # allocation and flow usages and on enumeration values (15), a metadata usage's `metaclass` (4), the
 # member lists of a definition with a public import (6), and an operator expression's `ownedFeature`
 # (1).

@@ -12,7 +12,9 @@
 #
 # Types are written as in OCL: `T`, `T[0..1]`, `Sequence(T)`. `OclAny` is a literal's value (Integer,
 # Real, Boolean, String or the unbounded `*`). `Map(String, T)` is a map from names to elements, in an
-# order: in OCL, a Sequence(Tuple(key : String, entry : T)) whose keys are unique.
+# order: in OCL, a Sequence(Tuple(key : String, entry : T)) whose keys are unique. `Quantity` is a number
+# with the unit it is written in: in OCL, a Tuple(number : Real, unit : Expression[0..1]), the unit as
+# written (a reference to a unit, or an expression of units) and none where the number has no unit.
 
 [meta]
 specRefs = "20250201"
@@ -27,6 +29,14 @@ doc = "Which members a list reads: the type's own, those it inherits, or both. A
 literals = ["any", "protected", "public"]
 doc = "Which visibilities a list keeps: every one, public and protected, or public only."
 
+[enums.Libraries]
+literals = ["none", "user", "all"]
+doc = "Which libraries' contributions a list keeps: none (the model's own elements only), the user's library packages (the standard library left out), or all. Asked of a library element itself, its own library's contributions are kept."
+
+[enums.LibraryKind]
+literals = ["none", "user", "standard"]
+doc = "Which kind of library package an element is in: none (the model's own), a user's library package, or the standard library."
+
 [arguments.scope]
 type = "Scope"
 default = "owned"
@@ -35,17 +45,17 @@ default = "owned"
 type = "VisibilityFilter"
 default = "any"
 
-[arguments.library]
-type = "Boolean"
-default = false
-doc = "Whether members inherited from the standard library's types are kept (a user's library package counts as model)."
+[arguments.libraries]
+type = "Libraries"
+default = "user"
+doc = "Which libraries' contributions are kept: none, the user's library packages, or all (the standard library's types and packages too)."
 
 # ------------------------------------------------------------------ helpers (contract-internal, not members)
 
 [[helper]]
 name = "scopedFeatureMemberships"
 on = "Type"
-params = ["scope", "visibility", "library"]
+params = ["scope", "visibility", "libraries"]
 returns = "Sequence(FeatureMembership)"
 doc = "The inherited feature memberships are those whose owning type this type specializes, as deriveTypeFeatureMembership keeps them since KERML11-191: a feature that a supertype imports is inherited by name (a member list has it) but is not a feature of this type. Scope all is the owned ones followed by the inherited ones."
 basis = "deriveTypeFeature, deriveTypeFeatureMembership (KERML11-191), deriveTypeInheritedFeature, Type::inheritedMemberships (private memberships are not inherited; removeRedefinedFeatures leaves out the features a redefinition replaces)"
@@ -63,8 +73,10 @@ memberships
     ->select(m | visibility = VisibilityFilter::any
                  or m.visibility = VisibilityKind::public
                  or (visibility = VisibilityFilter::protected and m.visibility = VisibilityKind::protected))
-    ->reject(m | not library and not self.isStandardLibraryElement()
+    ->reject(m | libraries <> Libraries::all and not self.isStandardLibraryElement()
                  and m.membershipOwningNamespace.isStandardLibraryElement())
+    ->reject(m | libraries = Libraries::none and not self.isLibraryElement
+                 and m.membershipOwningNamespace.isLibraryElement)
 '''
 
 [[helper]]
@@ -94,7 +106,7 @@ if m = null then null else m.memberElement.oclAsType(Type) endif
 [[helper]]
 name = "scopedMemberships"
 on = "Namespace"
-params = ["scope", "visibility", "library"]
+params = ["scope", "visibility", "libraries"]
 returns = "Sequence(Membership)"
 doc = "Memberships of any kind: owned (aliases included); the others (imported and, on a type, inherited); or all, the specification's membership. Visibility as visibilityOf gives it: an imported membership's is its import's. Outside the owned scope the order is the backend's: the specification does not define the order of membership, the union of the owned, imported and inherited memberships."
 basis = "Namespace::membership, Namespace::ownedMembership, Namespace::visibilityOf"
@@ -107,21 +119,25 @@ memberships
     ->select(m | visibility = VisibilityFilter::any
                  or visibilityOf(m) = VisibilityKind::public
                  or (visibility = VisibilityFilter::protected and visibilityOf(m) = VisibilityKind::protected))
-    ->reject(m | not library and not self.isStandardLibraryElement()
+    ->reject(m | libraries <> Libraries::all and not self.isStandardLibraryElement()
                  and m.membershipOwningNamespace.isStandardLibraryElement())
+    ->reject(m | libraries = Libraries::none and not self.isLibraryElement
+                 and m.membershipOwningNamespace.isLibraryElement)
 '''
 
 [[helper]]
 name = "scopedMembers"
 on = "Namespace"
-params = ["scope"]
+params = ["scope", "libraries"]
 returns = "Sequence(Element)"
 doc = "The owned members; the others (imported and, on a type, inherited); or all, the specification's member. Each element once, as member is a set: an element that is a member through several memberships (an owned definition and an alias for it) is listed once. Outside the owned scope the order is the backend's: the specification does not define the order of membership, which member follows."
 basis = "Namespace::member, Namespace::ownedMember, Namespace::membership"
 ocl = '''
-if scope = Scope::owned then ownedMember
-else if scope = Scope::all then member
-else member->reject(e | ownedMember->includes(e)) endif endif
+(if scope = Scope::owned then ownedMember
+ else if scope = Scope::all then member
+ else member->reject(e | ownedMember->includes(e)) endif endif)
+    ->reject(e | libraries <> Libraries::all and not self.isStandardLibraryElement() and e.isStandardLibraryElement())
+    ->reject(e | libraries = Libraries::none and not self.isLibraryElement and e.isLibraryElement)
 '''
 
 [[helper]]
@@ -231,34 +247,34 @@ kinds = [
 
 [family.kindLists.variants.list]
 name = "find{Ks}"
-params = ["scope", "visibility", "library"]
+params = ["scope", "visibility", "libraries"]
 returns = "Sequence({M})"
 doc = "The {ks} of this type."
 ocl = '''
-scopedFeatureMemberships(scope, visibility, library).ownedMemberFeature->selectByKind({M})
+scopedFeatureMemberships(scope, visibility, libraries).ownedMemberFeature->selectByKind({M})
 '''
 
 [family.kindLists.variants.exact]
 when = "exact"
 name = "find{Ks}Exact"
-params = ["scope", "visibility", "library"]
+params = ["scope", "visibility", "libraries"]
 returns = "Sequence({X})"
 doc = "The {ks} whose metaclass is exactly {X}, its subkinds left out."
 ocl = '''
-scopedFeatureMemberships(scope, visibility, library).ownedMemberFeature->selectByKind({X})
+scopedFeatureMemberships(scope, visibility, libraries).ownedMemberFeature->selectByKind({X})
     ->select(oclIsTypeOf({X}))
 '''
 
 [family.kindLists.variants.semantic]
 when = "library"
 name = "find{Ks}Semantic"
-params = ["scope", "visibility", "library"]
+params = ["scope", "visibility", "libraries"]
 returns = "Sequence(Feature)"
 doc = "The features whose type conforms to {L}, as the Pilot navigation API's semantic{Ks}; refused where the model's library has no {L}."
 ocl = '''
 let lib : Type = libraryType('{L}') in
 if lib = null then invalid
-else scopedFeatureMemberships(scope, visibility, library).ownedMemberFeature
+else scopedFeatureMemberships(scope, visibility, libraries).ownedMemberFeature
          ->select(f | f.type->exists(t | t.specializes(lib)))
 endif
 '''
@@ -276,11 +292,11 @@ if lib = null then invalid else type->exists(t | t.specializes(lib)) endif
 
 [family.kindLists.variants.byName]
 name = "find{K}"
-params = [{ name = "name", type = "String", doc = "The simple name to look for, a feature's effective name." }, "scope", "visibility", "library"]
+params = [{ name = "name", type = "String", doc = "The simple name to look for, a feature's effective name." }, "scope", "visibility", "libraries"]
 returns = "{M}[0..1]"
 doc = "The {k} with this simple (effective) name, or none: part :>> wheels is found as wheels."
 ocl = '''
-find{Ks}(scope, visibility, library)->any(f | f.name = name)
+find{Ks}(scope, visibility, libraries)->any(f | f.name = name)
 '''
 
 # ------------------------------------------------------------------ member lists on namespaces
@@ -296,20 +312,20 @@ kindsFrom = "kindLists"
 
 [family.memberLists.variants.list]
 name = "findMember{Ks}"
-params = ["scope", "visibility", "library"]
+params = ["scope", "visibility", "libraries"]
 returns = "Sequence({M})"
 doc = "The {ks} that are members of this namespace through any membership (owned, aliased, imported, inherited), each once."
 ocl = '''
-scopedMemberships(scope, visibility, library).memberElement->selectByKind({M})->asOrderedSet()->asSequence()
+scopedMemberships(scope, visibility, libraries).memberElement->selectByKind({M})->asOrderedSet()->asSequence()
 '''
 
 [family.memberLists.variants.byName]
 name = "findMember{K}"
-params = [{ name = "name", type = "String", doc = "The member name to look for, an alias's name included." }, "scope", "visibility", "library"]
+params = [{ name = "name", type = "String", doc = "The member name to look for, an alias's name included." }, "scope", "visibility", "libraries"]
 returns = "{M}[0..1]"
 doc = "The {k} that is a member under this simple name (an alias's name included), or none."
 ocl = '''
-let ms : Sequence(Membership) = scopedMemberships(scope, visibility, library)
+let ms : Sequence(Membership) = scopedMemberships(scope, visibility, libraries)
     ->select(m | m.memberName = name and m.memberElement.oclIsKindOf({M})) in
 if ms->isEmpty() then null else ms->first().memberElement.oclAsType({M}) endif
 '''
@@ -351,51 +367,51 @@ kinds = [
 
 [family.definitionLists.variants.list]
 name = "find{Ks}"
-params = ["scope"]
+params = ["scope", "libraries"]
 returns = "Sequence({M})"
 doc = "The {ks} of this namespace: owned, imported (and inherited) only, or both."
 ocl = '''
-scopedMembers(scope)->selectByKind({M})
+scopedMembers(scope, libraries)->selectByKind({M})
 '''
 
 [family.definitionLists.variants.exact]
 when = "exact"
 name = "find{Ks}Exact"
-params = ["scope"]
+params = ["scope", "libraries"]
 returns = "Sequence({X})"
 doc = "The {ks} whose metaclass is exactly {X}, its subkinds left out."
 ocl = '''
-scopedMembers(scope)->selectByKind({X})->select(oclIsTypeOf({X}))
+scopedMembers(scope, libraries)->selectByKind({X})->select(oclIsTypeOf({X}))
 '''
 
 [family.definitionLists.variants.semantic]
 when = "library"
 name = "find{Ks}Semantic"
-params = ["scope"]
+params = ["scope", "libraries"]
 returns = "Sequence(Type)"
 doc = "The types that specialize {L}; refused where the model's library has no {L}."
 ocl = '''
 let lib : Type = libraryType('{L}') in
-if lib = null then invalid else scopedMembers(scope)->selectByKind(Type)->select(t | t.specializes(lib)) endif
+if lib = null then invalid else scopedMembers(scope, libraries)->selectByKind(Type)->select(t | t.specializes(lib)) endif
 '''
 
 [family.definitionLists.variants.byName]
 name = "find{K}"
-params = [{ name = "name", type = "String", doc = "The simple name to look for." }, "scope"]
+params = [{ name = "name", type = "String", doc = "The simple name to look for." }, "scope", "libraries"]
 returns = "{M}[0..1]"
 doc = "The {k} with this simple (effective) name, or none."
 ocl = '''
-find{Ks}(scope)->any(d | d.name = name)
+find{Ks}(scope, libraries)->any(d | d.name = name)
 '''
 
 [family.definitionLists.variants.nameMap]
 name = "find{Ks}ByName"
-params = ["scope"]
+params = ["scope", "libraries"]
 returns = "Map(String, {M})"
 doc = "The {ks} of this namespace by name: each under every name and short name it is a member by (an alias's included). The order is the backend's: the specification does not define the order of membership. Refused where one name names two different {ks}, naming both."
 basis = "Namespace::namesOf, read over the element's memberships as its body means (it binds them as elementMemberships, then reads memberships, which Namespace does not have)"
 ocl = '''
-let ds : Sequence({M}) = find{Ks}(scope) in
+let ds : Sequence({M}) = find{Ks}(scope, libraries) in
 let entries : Sequence(Tuple(key : String, entry : {M})) =
     membership->select(m | ds->includes(m.memberElement))
         ->collect(m | Sequence{m.memberName, m.memberShortName}->reject(n | n = null)
@@ -406,6 +422,18 @@ else entries endif
 '''
 
 # ------------------------------------------------------------------ individual members
+
+[[member]]
+name = "findLibraryKind"
+on = "Element"
+returns = "LibraryKind"
+doc = "Which kind of library package this element is in: none (the model's own), a user's library package, or the standard library. The kind the lists' and the edit's `libraries` setting tell apart."
+basis = "Element::isLibraryElement, Element::libraryNamespace, LibraryPackage::isStandard"
+ocl = '''
+if not isLibraryElement then LibraryKind::none
+else if isStandardLibraryElement() then LibraryKind::standard
+else LibraryKind::user endif endif
+'''
 
 [[member]]
 name = "findPackages"
@@ -570,7 +598,7 @@ or (unsigned() <> self
 name = "findLiteral"
 on = "Expression"
 returns = "OclAny"
-doc = "A literal's value, a sign folded. Refused for anything else: a value with a unit (1500 [kg]; findUnit gives the unit), an expression (2 * x), a reference (= other)."
+doc = "A literal's value, a sign folded. Refused for anything else: a value with a unit (1500 [kg]; findQuantity gives the number with its unit), an expression (2 * x), a reference (= other)."
 ocl = '''
 if not findIsLiteral() then invalid
 else if oclIsKindOf(LiteralInteger) then oclAsType(LiteralInteger).value
@@ -594,18 +622,30 @@ endif endif endif endif endif endif
 [[member]]
 name = "findUnit"
 on = "Expression"
-returns = "Element[0..1]"
-doc = "The unit a number literal is written in (1500 [kg], -5 [kg]: the element the reference names, SI::kilogram); none for a literal without a unit; refused for anything else, whose unit needs evaluation (3 [m/s], 2 * x). On a feature: findValue().findUnit()."
+returns = "Expression[0..1]"
+doc = "The unit a value is written in, as written: the expression in the brackets (1500 [kg], -5 [kg]: the reference to the unit, whose referent is SI::kilogram; 3 [m/s]: the expression m/s). None for a literal without a unit; refused for anything else, which has no unit written (2 * x). On a feature: findValue().findUnit()."
 ocl = '''
 let u : Expression = unsigned() in
 if not findHasUnit() then (if u.oclIsKindOf(LiteralExpression) then null else invalid endif)
-else let parts : Sequence(Expression) = u.oclAsType(OperatorExpression).operands() in
-     if parts->size() = 2
-        and (parts->first().unsigned().oclIsKindOf(LiteralInteger)
-             or parts->first().unsigned().oclIsKindOf(LiteralRational))
-        and parts->last().oclIsKindOf(FeatureReferenceExpression)
-     then parts->last().oclAsType(FeatureReferenceExpression).referent
-     else invalid endif
+else u.oclAsType(OperatorExpression).operands()->last() endif
+'''
+
+[[member]]
+name = "findQuantity"
+on = "Expression"
+returns = "Quantity"
+doc = "A number with the unit it is written in (1500 [kg], -5 [kg], 3 [m/s]): the number, a sign folded, and the unit as findUnit gives it; a number without a unit (4, 0.5) has none. Refused for anything else: a value that is not a number literal (2 * x, count [kg], a reference, a string)."
+ocl = '''
+let n : Expression =
+    if findHasUnit() then unsigned().oclAsType(OperatorExpression).operands()->first() else self endif in
+if not (n.findIsLiteral()
+        and (n.unsigned().oclIsKindOf(LiteralInteger) or n.unsigned().oclIsKindOf(LiteralRational)))
+then invalid
+else Tuple{
+    number = if findHasUnit() and unsigned() <> self
+                and oclAsType(OperatorExpression).operator = '-'
+             then -n.findLiteral() else n.findLiteral() endif,
+    unit = findUnit()}
 endif
 '''
 
@@ -685,22 +725,22 @@ Sequence{self}->closure(f | f.ownedSubsetting.subsettedFeature)->exists(isOrdere
 [[member]]
 name = "findParameters"
 on = ["Behavior", "Step"]
-params = ["scope", "visibility", "library"]
+params = ["scope", "visibility", "libraries"]
 returns = "Sequence(Feature)"
-doc = "The directed features, scoped like the kind lists: those whose direction relative to this behaviour or step, directionOf, is not null. With scope all and library true, the specification's parameter."
+doc = "The directed features, scoped like the kind lists: those whose direction relative to this behaviour or step, directionOf, is not null. With scope all and libraries all, the specification's parameter."
 ocl = '''
-scopedFeatureMemberships(scope, visibility, library).ownedMemberFeature->select(f | directionOf(f) <> null)
+scopedFeatureMemberships(scope, visibility, libraries).ownedMemberFeature->select(f | directionOf(f) <> null)
 '''
 
 [[member]]
 name = "findInputs"
 on = "Type"
-params = ["scope", "visibility", "library"]
+params = ["scope", "visibility", "libraries"]
 returns = "Sequence(Feature)"
-doc = "The features directed in or inout relative to this type, directionOf taking conjugation into account (a conjugated port's out items are its inputs), scoped like the kind lists. With scope all and library true, the specification's input."
+doc = "The features directed in or inout relative to this type, directionOf taking conjugation into account (a conjugated port's out items are its inputs), scoped like the kind lists. With scope all and libraries all, the specification's input."
 basis = "Type::input, deriveTypeInput"
 ocl = '''
-scopedFeatureMemberships(scope, visibility, library).ownedMemberFeature
+scopedFeatureMemberships(scope, visibility, libraries).ownedMemberFeature
     ->select(f | let d : FeatureDirectionKind = directionOf(f) in
                  d = FeatureDirectionKind::_'in' or d = FeatureDirectionKind::inout)
 '''
@@ -708,12 +748,12 @@ scopedFeatureMemberships(scope, visibility, library).ownedMemberFeature
 [[member]]
 name = "findOutputs"
 on = "Type"
-params = ["scope", "visibility", "library"]
+params = ["scope", "visibility", "libraries"]
 returns = "Sequence(Feature)"
-doc = "The features directed out or inout relative to this type, directionOf taking conjugation into account (a conjugated port's in items are its outputs), scoped like the kind lists. With scope all and library true, the specification's output."
+doc = "The features directed out or inout relative to this type, directionOf taking conjugation into account (a conjugated port's in items are its outputs), scoped like the kind lists. With scope all and libraries all, the specification's output."
 basis = "Type::output, deriveTypeOutput"
 ocl = '''
-scopedFeatureMemberships(scope, visibility, library).ownedMemberFeature
+scopedFeatureMemberships(scope, visibility, libraries).ownedMemberFeature
     ->select(f | let d : FeatureDirectionKind = directionOf(f) in
                  d = FeatureDirectionKind::out or d = FeatureDirectionKind::inout)
 '''
@@ -721,11 +761,11 @@ scopedFeatureMemberships(scope, visibility, library).ownedMemberFeature
 [[member]]
 name = "findSubsettingFeaturesOf"
 on = "Type"
-params = [{ name = "feature", type = "Feature", doc = "The feature the answers are or specialize." }, "scope", "visibility", "library"]
+params = [{ name = "feature", type = "Feature", doc = "The feature the answers are or specialize." }, "scope", "visibility", "libraries"]
 returns = "Sequence(Feature)"
 doc = "The features of this type that are, or specialize, feature (the wheels among a vehicle's parts), scoped."
 ocl = '''
-scopedFeatureMemberships(scope, visibility, library).ownedMemberFeature->select(f | f.specializes(feature))
+scopedFeatureMemberships(scope, visibility, libraries).ownedMemberFeature->select(f | f.specializes(feature))
 '''
 
 [[member]]
@@ -736,6 +776,50 @@ doc = "The result expression of a calculation or constraint, owned or inherited;
 ocl = '''
 let rs : Sequence(ResultExpressionMembership) = featureMembership->selectByKind(ResultExpressionMembership) in
 if rs->isEmpty() then null else rs->first().ownedResultExpression endif
+'''
+
+[[member]]
+name = "findSubject"
+on = ["CaseDefinition", "CaseUsage", "RequirementDefinition", "RequirementUsage"]
+returns = "Usage[0..1]"
+doc = "The subject of a case or requirement, owned or inherited: its own where it declares one (which redefines the one it inherits), else the one it inherits, from the library at the latest (a requirement's `RequirementCheck::subj`). The specification's subjectParameter."
+basis = "CaseDefinition, CaseUsage, RequirementDefinition, RequirementUsage::subjectParameter; deriveCaseDefinitionSubjectParameter and the like"
+ocl = '''
+let ss : Sequence(SubjectMembership) = featureMembership->selectByKind(SubjectMembership) in
+if ss->isEmpty() then null else ss->first().ownedSubjectParameter endif
+'''
+
+[[member]]
+name = "findActors"
+on = ["CaseDefinition", "CaseUsage", "RequirementDefinition", "RequirementUsage"]
+params = ["scope", "visibility", "libraries"]
+returns = "Sequence(PartUsage)"
+doc = "The actors of a case or requirement, scoped like the kind lists. With scope all and libraries all, the specification's actorParameter (the library declares no actors: its `actors` are not actor parameters)."
+basis = "CaseDefinition, CaseUsage, RequirementDefinition, RequirementUsage::actorParameter; deriveCaseDefinitionActorParameter and the like"
+ocl = '''
+scopedFeatureMemberships(scope, visibility, libraries)->selectByKind(ActorMembership).ownedActorParameter
+'''
+
+[[member]]
+name = "findStakeholders"
+on = ["RequirementDefinition", "RequirementUsage"]
+params = ["scope", "visibility", "libraries"]
+returns = "Sequence(PartUsage)"
+doc = "The stakeholders of a requirement, scoped like the kind lists. With scope all and libraries all, the specification's stakeholderParameter (the library declares none: its `stakeholders` are not stakeholder parameters)."
+basis = "RequirementDefinition, RequirementUsage::stakeholderParameter; deriveRequirementDefinitionStakeholderParameter and the like"
+ocl = '''
+scopedFeatureMemberships(scope, visibility, libraries)->selectByKind(StakeholderMembership).ownedStakeholderParameter
+'''
+
+[[member]]
+name = "findObjective"
+on = ["CaseDefinition", "CaseUsage"]
+returns = "RequirementUsage[0..1]"
+doc = "The objective of a case, owned or inherited: its own where it declares one (which redefines the one it inherits), else the one it inherits, from the library at the latest (`Cases::Case::obj`). The specification's objectiveRequirement."
+basis = "CaseDefinition, CaseUsage::objectiveRequirement; deriveCaseDefinitionObjectiveRequirement, deriveCaseUsageObjectiveRequirement"
+ocl = '''
+let os : Sequence(ObjectiveMembership) = featureMembership->selectByKind(ObjectiveMembership) in
+if os->isEmpty() then null else os->first().ownedObjectiveRequirement endif
 '''
 
 [[member]]

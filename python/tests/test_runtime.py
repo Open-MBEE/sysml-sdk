@@ -138,12 +138,14 @@ def test_metadata_metaclass_is_the_spec_property(model):
 def test_runtime_members_all_contain_underscore():
     """Runtime members carry an underscore so no spec name can shadow them. Spec
     operations of Element itself are attached to the runtime base by the generator
-    and are descriptors, not runtime members, so they are excluded."""
+    and are descriptors, not runtime members, so they are excluded. The edit
+    contract's `remove` keeps its name in every language; the generator checks that
+    no spec name equals it."""
     from sysml.base import Op, P
 
     public = [n for n in dir(Element) if not n.startswith("_")
               and not isinstance(getattr(Element, n), (Op, P))]
-    assert public and all("_" in n for n in public)
+    assert public and all("_" in n or n == "remove" for n in public)
 
 
 # --- model queries ----------------------------------------------------------
@@ -180,7 +182,7 @@ def test_convenience_members_are_not_answered_on_payload_models(model):
     calls = [
         ("findPartDefs", lambda: pkg.find_part_defs()),
         ("findPartDef", lambda: pkg.find_part_def("x", scope=f.Scope.ALL)),
-        ("findParts", lambda: part.find_parts(f.Scope.ALL, f.VisibilityFilter.PUBLIC, True)),
+        ("findParts", lambda: part.find_parts(f.Scope.ALL, f.VisibilityFilter.PUBLIC, f.Libraries.ALL)),
         ("findDocText", lambda: part.find_doc_text()),
         ("findParts", lambda: f.ElementList([part, model.element("part2")]).find_parts()),
     ]

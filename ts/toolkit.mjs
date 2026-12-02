@@ -11,10 +11,14 @@
 // The wasm module imports three wasm-bindgen glue functions that a SysML Toolkit dependency
 // pulls in; no-op stubs satisfy them. Layouts below are wasm32 (4-byte pointers, 8-byte u64).
 
-import { Gone, NotImplementedInToolkit, Refused, UnresolvedReference } from "./runtime.mjs";
+import { Gone, InvalidModel, NotImplementedInToolkit, Pending, Refused, UnresolvedReference } from "./runtime.mjs";
 import { BASES, CONVENIENCE_DIGEST, FUNCS, NAMES_DIGEST } from "./toolkit_table.mjs";
 
-const OK = 0, NOT_IMPLEMENTED = 1, NOT_APPLICABLE = 2, INVALID_HANDLE = 3, UNRESOLVED = 7, REFUSED = 8;
+const OK = 0, NOT_IMPLEMENTED = 1, NOT_APPLICABLE = 2, INVALID_HANDLE = 3, INVALID_ARG = 4, UNRESOLVED = 7, REFUSED = 8,
+  GONE = 9, PENDING = 10, INVALID_MODEL = 11;
+
+// A libraries setting's literals, by the index the binding library takes (0 none, 1 user, 2 all).
+const LIBRARIES = ["none", "user", "all"];
 
 // Struct sizes and offsets on wasm32 (ABI section 4).
 const STR = { size: 16, ptr: 0, len: 4, present: 8, owner: 12 };
@@ -256,9 +260,11 @@ export class ToolkitBackend {
     if (st === NOT_APPLICABLE) return false;
     const msg = this.#lastError();
     if (st === NOT_IMPLEMENTED) throw new NotImplementedInToolkit(msg || `${where}: not implemented by the SysML Toolkit`);
-    if (st === INVALID_HANDLE) throw new Gone(msg || `${where}: invalid handle`);
+    if (st === INVALID_HANDLE || st === GONE) throw new Gone(msg || `${where}: invalid handle`);
+    if (st === PENDING) throw new Pending(msg || `${where}: the element is created by the open edit; it is read after the commit`);
     if (st === UNRESOLVED) throw new UnresolvedReference(msg || `${where}: a reference did not resolve`);
     if (st === REFUSED) throw new Refused(msg || `${where}: refused`);
+    if (st === INVALID_MODEL) throw new InvalidModel(msg || `${where}: the model is ill-typed`);
     throw new ToolkitError(`${where}: status ${st}: ${msg}`);
   }
 
@@ -269,7 +275,7 @@ export class ToolkitBackend {
   /** Call `symbol` with (session, handle, ...args, out) and unpack the result by `code`. */
   #invoke(symbol, code, handle, args, where) {
     const w = this.lib.w;
-    const size = { H: HANDLES.size, S: STR.size, T: STR.size, M: STR.size, B: BOOL.size }[code] ?? NUM.size;
+    const size = { H: HANDLES.size, S: STR.size, T: STR.size, M: STR.size, Q: STR.size, B: BOOL.size }[code] ?? NUM.size;
     const out = w.sysmlv2_alloc(size);
     try {
       const st = w[symbol](this.s, BigInt(handle), ...args, out);
@@ -286,6 +292,12 @@ export class ToolkitBackend {
         case "M": { // a name-keyed map: JSON pairs of a name and a handle
           const text = this.lib.takeStr(out);
           return text == null ? [] : JSON.parse(text).map(([name, h]) => [name, { "@id": h }]);
+        }
+        case "Q": { // a quantity: JSON {"number": a tagged literal, "unit": a handle or null}
+          const text = this.lib.takeStr(out);
+          if (text == null) return null;
+          const q = JSON.parse(text);
+          return { number: q.number, unit: q.unit == null ? null : { "@id": q.unit } };
         }
         case "B": return v.getUint8(out + BOOL.present) ? v.getUint8(out + BOOL.value) !== 0 : null;
         case "I": return v.getUint8(out + NUM.present) ? Number(v.getBigInt64(out + NUM.value, true)) : null;
@@ -353,8 +365,8 @@ export class ToolkitBackend {
   }
 
   /**
-   * A convenience member, through its binding library function: a scope or visibility filter as the
-   * literal's index, a boolean as a C bool, a string as text, an element as its handle.
+   * A convenience member, through its binding library function: a scope, a visibility filter, or a
+   * libraries setting as the literal's index, a boolean as a C bool, a string as text, an element as its handle.
    */
   find(handle, member, values) {
     this.lib.checkConvenience();
@@ -365,12 +377,13 @@ export class ToolkitBackend {
         const v = values[i];
         if (kind === "scope") return ["owned", "inherited", "all"].indexOf(v);
         if (kind === "visibility") return ["any", "protected", "public"].indexOf(v);
+        if (kind === "libraries") return LIBRARIES.indexOf(v);
         if (kind === "bool") return v ? 1 : 0;
         if (kind === "str") { const s = this.lib.putStr(v); strs.push(s); return s.addr; }
         return BigInt(v.$handle);
       });
       const code = { elements: "H", element: "R", bool: "B", int: "I", unlimited: "U", real: "F",
-                     strings: "T", literal: "S", map: "M" }[result];
+                     strings: "T", literal: "S", enum: "S", map: "M", quantity: "Q" }[result];
       return this.#invoke(`sysmlv2_conv_${symbol}`, code, handle, args, `${this.metaclass(handle)}.${name}()`);
     } finally {
       for (const s of strs) this.lib.dropStr(s);
@@ -472,5 +485,160 @@ export class ToolkitBackend {
     } finally {
       this.lib.w.sysmlv2_dealloc(a, HANDLES.size);
     }
+  }
+
+  // -- edits (Edit, in edit.mjs) ---------------------------------------------------------
+  //
+  // The binding library collects the changes in the session's open edit; a handle it mints for a new
+  // element is pending until the commit. Its Bool and Ref parameters are structs, passed by address.
+
+  /** An edit call's status: a change that does not apply to the element is refused (Refused), a bad
+   * argument is a TypeError, the rest as for every call. */
+  #edited(st, where) {
+    if (st === OK) return;
+    if (st === NOT_APPLICABLE) throw new Refused(this.#lastError() || `${where}: does not apply to this element`);
+    if (st === INVALID_ARG) throw new TypeError(this.#lastError() || `${where}: an argument the binding library does not take`);
+    this.#check(st, where);
+  }
+
+  /** A Ref in module memory: the handle, or absent for null. Caller deallocates REF.size bytes. */
+  #putRef(handle) {
+    const a = this.lib.w.sysmlv2_alloc(REF.size);
+    const v = this.lib.view();
+    new Uint8Array(this.lib.w.memory.buffer, a, REF.size).fill(0);
+    if (handle != null) {
+      v.setUint8(a + REF.present, 1);
+      v.setBigUint64(a + REF.value, BigInt(handle), true);
+    }
+    return a;
+  }
+
+  /** A Bool in module memory: the value, or absent for null. Caller deallocates BOOL.size bytes. */
+  #putBool(value) {
+    const a = this.lib.w.sysmlv2_alloc(BOOL.size);
+    const v = this.lib.view();
+    v.setUint8(a + BOOL.present, value == null ? 0 : 1);
+    v.setUint8(a + BOOL.value, value ? 1 : 0);
+    return a;
+  }
+
+  /** Open an edit on the session, which may change the library elements `libraries` covers ("none", the
+   * default: the model's own elements only; "user": a user's library packages too; "all": the standard
+   * library too); refused while another one is open. */
+  editBegin(libraries = "none") {
+    const index = LIBRARIES.indexOf(libraries);
+    if (index < 0) throw new TypeError(`edit: libraries is one of ${LIBRARIES.join(", ")}, not ${libraries}`);
+    const w = this.lib.w;
+    this.#edited(w.sysmlv2_edit_begin(this.s), "edit");
+    if (index === 0) return;
+    if (typeof w.sysmlv2_edit_set_libraries !== "function") {
+      this.#edited(w.sysmlv2_edit_abort(this.s), "abort");
+      throw new ToolkitError("this binding library predates the edit's libraries setting; use the one this package carries");
+    }
+    try {
+      this.#edited(w.sysmlv2_edit_set_libraries(this.s, index), "edit");
+    } catch (x) {
+      this.#edited(w.sysmlv2_edit_abort(this.s), "abort");
+      throw x;
+    }
+  }
+
+  /** Drop the open edit's changes and close it; the elements it was creating are gone. */
+  editAbort() {
+    this.#edited(this.lib.w.sysmlv2_edit_abort(this.s), "abort");
+  }
+
+  /** Collect a value of the feature `handle` in the context `place`: `value` as the binding library's
+   * JSON; `isDefault` and `isInitial` null to keep the kind of the value replaced. */
+  editCreateValue(handle, value, isDefault, isInitial, place) {
+    const w = this.lib.w;
+    const text = this.lib.putStr(value);
+    const def = this.#putBool(isDefault), init = this.#putBool(isInitial), ref = this.#putRef(place);
+    try {
+      this.#edited(w.sysmlv2_edit_create_value(this.s, BigInt(handle), text.addr, def, init, ref), "createValue");
+    } finally {
+      this.lib.dropStr(text);
+      w.sysmlv2_dealloc(def, BOOL.size);
+      w.sysmlv2_dealloc(init, BOOL.size);
+      w.sysmlv2_dealloc(ref, REF.size);
+    }
+  }
+
+  /** Collect the removal of the value of the feature `handle` in the context `place`. */
+  editClearValue(handle, place) {
+    const ref = this.#putRef(place);
+    try {
+      this.#edited(this.lib.w.sysmlv2_edit_clear_value(this.s, BigInt(handle), ref), "clearValue");
+    } finally {
+      this.lib.w.sysmlv2_dealloc(ref, REF.size);
+    }
+  }
+
+  /** Collect the setting of a property or an end of the element `handle`: `value` as JSON (an element as
+   * {"@id": handle}). */
+  editSet(handle, property, value) {
+    const p = this.lib.putStr(property), v = this.lib.putStr(value);
+    try {
+      this.#edited(this.lib.w.sysmlv2_edit_set(this.s, BigInt(handle), p.addr, v.addr), "set");
+    } finally {
+      this.lib.dropStr(p);
+      this.lib.dropStr(v);
+    }
+  }
+
+  /** Create an element of `metaclass` that `owner` owns through `containment` ("ownedRelationship" or
+   * "ownedRelatedElement"), with `properties` (a JSON object): its handle, pending until the commit. */
+  editNewOwned(owner, containment, metaclass, properties) {
+    const w = this.lib.w;
+    const c = this.lib.putStr(containment), m = this.lib.putStr(metaclass), p = this.lib.putStr(properties);
+    const out = w.sysmlv2_alloc(8);
+    try {
+      this.#edited(w.sysmlv2_edit_new_owned(this.s, BigInt(owner), c.addr, m.addr, p.addr, out), `new ${containment}`);
+      return this.lib.view().getBigUint64(out, true).toString();
+    } finally {
+      for (const s of [c, m, p]) this.lib.dropStr(s);
+      w.sysmlv2_dealloc(out, 8);
+    }
+  }
+
+  /** Take back the element the open edit created last, when nothing in the edit names it. */
+  editDiscard(handle) {
+    this.#edited(this.lib.w.sysmlv2_edit_discard(this.s, BigInt(handle)), "discard");
+  }
+
+  /** Collect the removal of an element of the model. */
+  editRemove(handle) {
+    this.#edited(this.lib.w.sysmlv2_edit_remove(this.s, BigInt(handle)), "remove");
+  }
+
+  /** The references to an element in the model as it is: `[{"referrer": handle, "property": name}]` (JSON). */
+  referencesTo(handle) {
+    const a = this.lib.w.sysmlv2_alloc(STR.size);
+    try {
+      this.#edited(this.lib.w.sysmlv2_references_to(this.s, BigInt(handle), a), "references");
+      return this.lib.takeStr(a) ?? "[]";
+    } finally {
+      this.lib.w.sysmlv2_dealloc(a, STR.size);
+    }
+  }
+
+  #editReport(symbol, where) {
+    const a = this.lib.w.sysmlv2_alloc(STR.size);
+    try {
+      this.#edited(this.lib.w[symbol](this.s, a), where);
+      return this.lib.takeStr(a) ?? "{}";
+    } finally {
+      this.lib.w.sysmlv2_dealloc(a, STR.size);
+    }
+  }
+
+  /** What committing the open edit would do, as the commit's report (JSON); the edit stays open. */
+  editCheck() {
+    return this.#editReport("sysmlv2_edit_check", "check");
+  }
+
+  /** Commit the open edit, every change or none: the report (JSON). On a refusal the edit stays open. */
+  editCommit() {
+    return this.#editReport("sysmlv2_edit_commit", "commit");
   }
 }

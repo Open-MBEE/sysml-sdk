@@ -100,6 +100,57 @@ public final class PilotChecks {
                 refused = e.getMessage().contains("noSuchOperation");
             }
             check(refused, "an operation the Pilot does not have raises BackendException");
+
+            // Edits, made on the Pilot's model itself: no text edits; values, new members and handles as the
+            // contract has them.
+            Feature mass = (Feature) m.resolve("Demo::Car::mass");
+            org.openmbee.sysml.EditReport report = m.edit(e -> e.createValue(carDef, mass, 1500L));
+            check(report.textEdits().isEmpty(), "the Pilot writes no text");
+            boolean valued = false;
+            for (Object r : mass.getOwnedRelationship())
+                if (r instanceof org.openmbee.sysml.classes.FeatureValue fv && fv.getValue() instanceof org.openmbee.sysml.classes.LiteralInteger li)
+                    valued = Long.valueOf(1500).equals(li.getValue());
+            check(valued, "a value given on the Pilot reads back");
+            PartUsage[] made = new PartUsage[1];
+            boolean[] pendingRead = new boolean[1];
+            org.openmbee.sysml.EditReport report2 = m.edit(e -> {
+                made[0] = carDef.createMember(PartUsage.class, Map.of("declaredName", "spare"), e);
+                try {
+                    made[0].getDeclaredName();
+                } catch (org.openmbee.sysml.PendingException x) {
+                    pendingRead[0] = true;
+                }
+            });
+            check(pendingRead[0], "a new member reads as Pending until the commit");
+            check("spare".equals(made[0].getDeclaredName()) && report2.created().contains(made[0]), "after the commit the new member is the element created");
+            org.openmbee.sysml.Edit open = m.edit();
+            PartUsage dropped = carDef.createMember(PartUsage.class, Map.of("declaredName", "dropped"), open);
+            open.abort();
+            boolean goneAfterAbort = false;
+            try {
+                dropped.getDeclaredName();
+            } catch (GoneException x) {
+                goneAfterAbort = true;
+            }
+            check(goneAfterAbort, "a member an aborted edit was creating is gone");
+
+            // Removal: refused while something refers to the element; with a cleanup, the member referring to it goes too.
+            Element wheel = m.find("Demo::Wheel"), wheels = m.find("Demo::Car::wheels");
+            org.openmbee.sysml.Edit refusing = m.edit();
+            wheel.remove();
+            boolean refusedRemoval = false;
+            try {
+                refusing.commit();
+            } catch (org.openmbee.sysml.RefusedException x) {
+                refusedRemoval = x.getMessage().contains("still referred to");
+            }
+            check(refusedRemoval, "a removal of an element still referred to is refused");
+            refusing.abort();
+            m.edit(e -> wheel.remove(org.openmbee.sysml.Cleanup::removeReferringMember));
+            boolean wheelGone = false, wheelsGone = false;
+            try { wheel.getDeclaredName(); } catch (GoneException x) { wheelGone = true; }
+            try { wheels.getDeclaredName(); } catch (GoneException x) { wheelsGone = true; }
+            check(wheelGone && wheelsGone, "the removed element and the member referring to it are gone");
         }
 
         // Without elaboration: no implied relationships.

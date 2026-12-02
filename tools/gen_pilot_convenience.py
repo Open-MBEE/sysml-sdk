@@ -20,18 +20,18 @@ OUT = JAVA_SRC / "pilot" / "ConvenienceMembers.java"
 # The generic body of each family variant, its arguments after the element, and what it takes from
 # the record (the same bodies as the binding library's, tools/gen_abi_convenience.py).
 FAMILY_BODY = {
-    ("kindLists", "list"): ("kindList", "scope, visibility, library", "kindMetaclass"),
-    ("kindLists", "exact"): ("kindExact", "scope, visibility, library", "returns"),
-    ("kindLists", "semantic"): ("kindSemantic", "scope, visibility, library", "libraryType"),
+    ("kindLists", "list"): ("kindList", "scope, visibility, libraries", "kindMetaclass"),
+    ("kindLists", "exact"): ("kindExact", "scope, visibility, libraries", "returns"),
+    ("kindLists", "semantic"): ("kindSemantic", "scope, visibility, libraries", "libraryType"),
     ("kindLists", "semanticTest"): ("semanticTest", "", "libraryType"),
-    ("kindLists", "byName"): ("kindByName", "name, scope, visibility, library", "kindMetaclass"),
-    ("memberLists", "list"): ("memberList", "scope, visibility, library", "kindMetaclass"),
-    ("memberLists", "byName"): ("memberByName", "name, scope, visibility, library", "kindMetaclass"),
-    ("definitionLists", "list"): ("defList", "scope", "kindMetaclass"),
-    ("definitionLists", "exact"): ("defExact", "scope", "returns"),
-    ("definitionLists", "semantic"): ("defSemantic", "scope", "libraryType"),
-    ("definitionLists", "byName"): ("defByName", "name, scope", "kindMetaclass"),
-    ("definitionLists", "nameMap"): ("defNameMap", "scope", "kindMetaclass"),
+    ("kindLists", "byName"): ("kindByName", "name, scope, visibility, libraries", "kindMetaclass"),
+    ("memberLists", "list"): ("memberList", "scope, visibility, libraries", "kindMetaclass"),
+    ("memberLists", "byName"): ("memberByName", "name, scope, visibility, libraries", "kindMetaclass"),
+    ("definitionLists", "list"): ("defList", "scope, libraries", "kindMetaclass"),
+    ("definitionLists", "exact"): ("defExact", "scope, libraries", "returns"),
+    ("definitionLists", "semantic"): ("defSemantic", "scope, libraries", "libraryType"),
+    ("definitionLists", "byName"): ("defByName", "name, scope, libraries", "kindMetaclass"),
+    ("definitionLists", "nameMap"): ("defNameMap", "scope, libraries", "kindMetaclass"),
 }
 
 
@@ -42,6 +42,8 @@ def argument(p: dict, kind: str) -> str:
         return f'Convenience.scope(a, "{n}", "{default}")'
     if kind == "visibility":
         return f'Convenience.visibility(a, "{n}", "{default}")'
+    if kind == "libraries":
+        return f'Convenience.libraries(a, "{n}", "{default}")'
     if kind == "bool":
         return f'Convenience.bool(a, "{n}", {"true" if default else "false"})'
     if kind == "str":

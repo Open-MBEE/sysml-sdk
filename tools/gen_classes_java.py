@@ -24,9 +24,22 @@ specification names, so the two never collide. Every interface declares its
 whole catalogue, operations included, which also keeps the default-method
 diamond rule satisfied for operations.
 
+The edit contract (edit.toml, edit-metamodel.json): every property a metaclass
+sets (its `settable`, `ends` and `endAliases`) gets a setter, `set` + the
+specification name (`setDeclaredName(String)`), which calls the runtime's
+`$set` into the model's open edit. A setter one interface declares is
+inherited by its subinterfaces, where the metaclass may not set the property
+(a derived redefinition, a member fixed by ownership): there the subinterface
+re-declares it as a setter that throws UnsupportedOperationException. Every
+interface declares the setters of its whole ancestry this way, which keeps
+the default-method diamond rule satisfied for setters too. The generated
+Namespace and Relationship interfaces also extend the runtime's
+NamespaceEdits and RelationshipEdits (createMember, newOwnedRelatedElement),
+and EditTable.java carries the table the runtime checks a change against.
+
 Emits into java/src/<package>/classes/ (wiped first — everything in that
 package is generated): one interface file per metaclass, Impls.java,
-ClassMap.java. The package comes from tools/naming.py.
+ClassMap.java, EditTable.java. The package comes from tools/naming.py.
 """
 
 import json
@@ -35,11 +48,21 @@ import sys
 
 from naming import (JAVA_PACKAGE, JAVA_SRC, MM, ROOT, as_meta, convenience_doc, convenience_generic_doc,
                     convenience_runtime, flat_ops, getter,
-                    op_member, spelling, wrap)
+                    op_member, ref_target, spelling, unlimited_result, wrap)
 
 CONVENIENCE = json.loads((ROOT / "convenience.json").read_text(encoding="utf-8"))["members"]
+EDIT = json.loads((ROOT / "edit-metamodel.json").read_text(encoding="utf-8"))
 
 OUT = JAVA_SRC / "classes"
+
+# The edit contract's changes on a namespace and on a relationship: runtime interfaces the generated
+# Namespace and Relationship interfaces extend.
+EDIT_MIXINS = {"Namespace": f"{JAVA_PACKAGE}.NamespaceEdits", "Relationship": f"{JAVA_PACKAGE}.RelationshipEdits"}
+
+# The edit members of the runtime (Element, NamespaceEdits, RelationshipEdits); no generated member may
+# take one of these names.
+EDIT_MEMBERS = {"createValue", "createValueIn", "clearValue", "clearValueIn", "newOwnedRelationship",
+                "newOwnedRelatedElement", "createMember", "remove"}
 
 JAVA_KEYWORDS = set(
     "abstract assert boolean break byte case catch char class const continue "
@@ -51,7 +74,8 @@ JAVA_KEYWORDS = set(
 )
 
 RUNTIME_TYPES = {"Element", "El", "Backend", "PayloadBackend", "Model", "Json",
-                 "UnresolvedRef", "ClassMap", "Impls"}
+                 "UnresolvedRef", "ClassMap", "Impls", "EditTable", "Edit", "EditBackend", "EditReport",
+                 "TextEdit", "Finding", "Quantity", "NamespaceEdits", "RelationshipEdits"}
 
 # Methods every Java object has; no generated member may take one of these names.
 OBJECT_METHODS = {"getClass", "hashCode", "equals", "toString", "notify", "notifyAll",
@@ -90,6 +114,8 @@ def ancestors(name, acc):
 
 def check_collisions():
     bad = []
+    if set(EDIT["classes"]) != set(MM):
+        bad.append("edit-metamodel.json and metamodel.json list different metaclasses; rerun tools/gen_edit_metamodel.py")
     for cls, info in MM.items():
         if cls != "Element" and (cls in RUNTIME_TYPES or f"{cls}El" in MM):
             bad.append(f"class name {cls} shadows a runtime type or impl name")
@@ -98,13 +124,18 @@ def check_collisions():
                 bad.append(f"spec name {cls}.{nm} starts with '$'")
         ops = {op_member(op["name"], "java") for _, op in flat_ops(cls)}
         getters = {getter(p) for p in info["props"]}
+        setters = {setter(p) for c in [cls, *ancestors(cls, set())] for p in own_setters(c)}
         for nm in ops:
             if nm in JAVA_KEYWORDS:
                 bad.append(f"operation {cls}.{nm} is a Java keyword (no escape exists)")
-        for nm in (ops | getters) & OBJECT_METHODS:
+        for nm in (ops | getters | setters) & OBJECT_METHODS:
             bad.append(f"member {cls}.{nm} would override a java.lang.Object method")
         for nm in ops & getters:
             bad.append(f"operation {cls}.{nm} collides with a property getter")
+        for nm in setters & (ops | getters):
+            bad.append(f"setter {cls}.{nm} collides with an operation or a property getter")
+        for nm in (ops | getters | setters) & EDIT_MEMBERS:
+            bad.append(f"member {cls}.{nm} collides with an edit member of the runtime")
         # Java diamond rule: the own catalog must cover every ancestor's
         own = set(info["props"])
         for a in ancestors(cls, set()):
@@ -116,6 +147,8 @@ def check_collisions():
                     f"{cls} lacks {sorted(missing)} declared by ancestor {a} — "
                     f"default-method diamonds become possible"
                 )
+    for nm in {spelling(m["name"], "java") for m in CONVENIENCE} & EDIT_MEMBERS:
+        bad.append(f"convenience member {nm} collides with an edit member of the runtime")
     if bad:
         sys.exit("collision rule violated:\n  " + "\n  ".join(bad))
 
@@ -125,7 +158,8 @@ def member_lines(name, qualifier=""):
     props, ops = [], []
     for p, meta in sorted(MM[name]["props"].items()):
         rtype, conv = java_sig(meta, qualifier)
-        props.append(f'    default {rtype} {getter(p)}() {{ return {conv}($model().read(this, "{p}")); }}')
+        kind = f", {qualifier}{ref_target(meta)}.class" if ref_target(meta) else ""
+        props.append(f'    default {rtype} {getter(p)}() {{ return {conv}($model().read(this, "{p}"{kind})); }}')
     for decl, op in flat_ops(name):
         oname = op["name"]
         names = [a + "_" if a in JAVA_KEYWORDS else a for a in op["params"]]
@@ -133,13 +167,184 @@ def member_lines(name, qualifier=""):
             f"{java_sig(as_meta(tr), qualifier)[0]} {a}" for a, tr in zip(names, op["paramTypes"])
         )
         call = f'$model().call(this, "{oname}", new Object[] {{{", ".join(names)}}})'
-        if op["returns"]:
+        if unlimited_result(op):
+            # an UnlimitedNatural, as the convenience members' bounds: a Literal, `*` unbounded
+            rtype, body = f"{JAVA_PACKAGE}.Literal", f"return $unlimited({call});"
+        elif op["returns"]:
             rtype, conv = java_sig(as_meta(op["returns"]), qualifier)
             body = f"return {conv}({call});"
         else:
             rtype, body = "Object", f"return {call};"
         ops.append(f"    default {rtype} {op_member(oname, 'java')}({params}) {{ {body} }}")
     return props, ops
+
+
+def setter(prop: str) -> str:
+    """A property's setter: `set` + the specification name, first letter capitalized, as the getter is `get` + it."""
+    return "set" + prop[0].upper() + prop[1:]
+
+
+def own_setters(cls: str) -> dict:
+    """The properties the metaclass sets (edit-metamodel.json: its settable properties, its ends, and the
+    names of the ends another of its ends redefines), each with its type."""
+    e = EDIT["classes"][cls]
+    return {p: e["types"][p] for p in [*e["settable"], *e["ends"], *e["endAliases"]]}
+
+
+def setter_params(cls: str, prop: str, ty: str, qualifier: str = "") -> list[str]:
+    """The Java types a setter takes for a property of type `ty`: a Boolean as boolean, an Integer as long, a
+    Real as double and, written exactly, as a BigDecimal, a String or an enumeration literal's name as String
+    (the getters read an enumeration literal by its name), an end as an element of its metaclass; a property
+    of many values as a list."""
+    if ty == "Boolean":
+        base = ["boolean"]
+    elif ty == "Integer":
+        base = ["long"]
+    elif ty == "Real":
+        base = ["double", "java.math.BigDecimal"]
+    elif ty == "String" or ty in EDIT["enums"]:
+        base = ["String"]
+    elif ty in MM:
+        base = [f"{JAVA_PACKAGE}.Element" if ty == "Element" else qualifier + ty]
+    else:
+        raise SystemExit(f"{cls}.{prop}: no Java type for a setter of {ty}")
+    if MM[cls]["props"].get(prop, {}).get("shape") == "A":
+        boxed = {"boolean": "Boolean", "long": "Long", "double": "Double"}
+        return [f"java.util.List<{boxed.get(t, t)}>" for t in base[:1]]
+    return base
+
+
+def doc_line(text: str) -> list[str]:
+    """A Javadoc comment of plain text (its tags written as given): one line where it fits in 100 columns."""
+    one = f"    /** {text} */"
+    if len(one) <= 100:
+        return [one]
+    return ["    /**", *wrap(text, 100, "     * ", "     * "), "     */"]
+
+
+def setter_lines(name: str, qualifier: str = "") -> list[str]:
+    """The setters of a metaclass: one per property it sets, calling the runtime's $set into the model's open
+    edit; and, for a property an ancestor sets and this metaclass does not, a setter that throws
+    UnsupportedOperationException (so that every interface declares the setters of its whole ancestry)."""
+    own = own_setters(name)
+    edit = EDIT["classes"][name]
+    sigs: dict[tuple[str, str], str] = {}
+    for c in [name, *sorted(ancestors(name, set()))]:
+        for p, ty in own_setters(c).items():
+            for t in setter_params(c, p, ty, qualifier):
+                sigs.setdefault((p, t), ty)
+    out = []
+    tail = "in the model's open edit (NoOpenEditException without one)"
+    for (p, t) in sorted(sigs):
+        if p in own:
+            if p in edit["endAliases"]:
+                text = f"Sets the end {{@code {edit['endAliases'][p]}}}, which redefines {{@code {p}}}, {tail}."
+            elif p in edit["ends"]:
+                text = f"Makes this relationship relate {{@code value}} at its end {{@code {p}}}, {tail}."
+            elif t == "java.math.BigDecimal":
+                text = f"Sets {{@code {p}}} to the decimal given, exactly, {tail}."
+            else:
+                text = f"Sets {{@code {p}}} {tail}."
+            body = f'$set("{p}", value);'
+        else:
+            why = "derived" if MM[name]["props"].get(p, {}).get("derived") else "not set through an edit"
+            text = (f"The metaclass {name} does not set {{@code {p}}}: it is {why} here (edit-metamodel.json). "
+                    "Throws UnsupportedOperationException.")
+            body = f'throw new UnsupportedOperationException("{name}.{p} is {why} (edit-metamodel.json)");'
+        out += doc_line(text)
+        out.append(f"    default void {setter(p)}({t} value) {{ {body} }}")
+    return out
+
+
+def write_edit_table() -> int:
+    """EditTable.java: the edit contract's metamodel layer for the runtime (edit-metamodel.json): per metaclass,
+    the properties it sets, the ends it retargets and the end names it sets them by; the metaclasses each
+    containment property creates."""
+    classes = EDIT["classes"]
+
+    def names(field: str) -> list[str]:
+        return [f'        m.put("{c}", names("{" ".join(classes[c][field])}"));' for c in sorted(classes) if classes[c][field]]
+
+    def creatable(field: str) -> str:
+        # what the call takes: what it creates, and what the contract refuses to create (the backend refuses it)
+        return f'names("{" ".join(sorted(EDIT["factories"][field] + EDIT["notCreated"][field]))}")'
+
+    aliases = [f'        m.put("{c}", aliases("{" ".join(f"{k}={v}" for k, v in sorted(classes[c]["endAliases"].items()))}"));'
+               for c in sorted(classes) if classes[c]["endAliases"]]
+    lines = [
+        "// Generated — do not edit. Source: edit-metamodel.json via tools/gen_classes_java.py.",
+        f"package {JAVA_PACKAGE}.classes;",
+        "",
+        "import java.util.Collections;",
+        "import java.util.LinkedHashMap;",
+        "import java.util.Map;",
+        "import java.util.Set;",
+        "",
+        "/** The metamodel layer of the edit contract (edit-metamodel.json), as the runtime checks a change against",
+        " * it: per metaclass, the properties an edit sets and the relationship ends it retargets, and the",
+        " * metaclasses each containment property creates. */",
+        "public final class EditTable {",
+        "    private EditTable() { }",
+        "",
+        "    /** Per metaclass, the properties an edit sets (its {@code settable}). */",
+        "    public static final Map<String, Set<String>> SETTABLE = settable();",
+        "",
+        "    /** Per metaclass, the relationship ends an edit retargets (its {@code ends}). */",
+        "    public static final Map<String, Set<String>> ENDS = ends();",
+        "",
+        "    /** Per metaclass, the names an end is also set by, each to the end that redefines it (its",
+        "     * {@code endAliases}: on a FeatureTyping, {@code general} is its {@code type}). */",
+        "    public static final Map<String, Map<String, String>> END_ALIASES = endAliases();",
+        "",
+        "    /** The metaclasses an element's new owned relationship can be: the concrete relationships. */",
+        f"    public static final Set<String> NEW_OWNED_RELATIONSHIP = {creatable('ownedRelationship')};",
+        "",
+        "    /** The metaclasses a relationship's new owned related element can be: the concrete metaclasses. */",
+        f"    public static final Set<String> NEW_OWNED_RELATED_ELEMENT = {creatable('ownedRelatedElement')};",
+        "",
+        "    /** Whether the metaclass sets the property: a settable property, or a relationship end (by its name,",
+        "     * or by the name of an end it redefines). */",
+        "    public static boolean settable(String metaclass, String property) {",
+        "        return SETTABLE.getOrDefault(metaclass, Set.of()).contains(property)",
+        "            || ENDS.getOrDefault(metaclass, Set.of()).contains(property)",
+        "            || END_ALIASES.getOrDefault(metaclass, Map.of()).containsKey(property);",
+        "    }",
+        "",
+        "    private static Set<String> names(String spaced) {",
+        "        return spaced.isEmpty() ? Set.of() : Set.of(spaced.split(\" \"));",
+        "    }",
+        "",
+        "    private static Map<String, String> aliases(String spaced) {",
+        "        Map<String, String> m = new LinkedHashMap<>();",
+        "        for (String pair : spaced.split(\" \")) {",
+        "            int eq = pair.indexOf('=');",
+        "            m.put(pair.substring(0, eq), pair.substring(eq + 1));",
+        "        }",
+        "        return Collections.unmodifiableMap(m);",
+        "    }",
+        "",
+        "    private static Map<String, Set<String>> settable() {",
+        "        Map<String, Set<String>> m = new LinkedHashMap<>();",
+        *names("settable"),
+        "        return Collections.unmodifiableMap(m);",
+        "    }",
+        "",
+        "    private static Map<String, Set<String>> ends() {",
+        "        Map<String, Set<String>> m = new LinkedHashMap<>();",
+        *names("ends"),
+        "        return Collections.unmodifiableMap(m);",
+        "    }",
+        "",
+        "    private static Map<String, Map<String, String>> endAliases() {",
+        "        Map<String, Map<String, String>> m = new LinkedHashMap<>();",
+        *aliases,
+        "        return Collections.unmodifiableMap(m);",
+        "    }",
+        "}",
+        "",
+    ]
+    (OUT / "EditTable.java").write_text("\n".join(lines), encoding="utf-8", newline="\n")
+    return len(classes)
 
 
 def find_const(name: str) -> str:
@@ -193,6 +398,8 @@ def find_lines(name, qualifier=""):
         _, result = convenience_runtime(m)
         if result == "map":
             rtype, conv = f"java.util.Map<String, {qualifier + r['type']}>", "$map"
+        elif result == "quantity":
+            rtype, conv = f"{JAVA_PACKAGE}.Quantity", f"({JAVA_PACKAGE}.Quantity) "
         elif r["kind"] == "element":
             base = f"{JAVA_PACKAGE}.Element" if r["type"] == "Element" else qualifier + r["type"]
             if r["many"]:
@@ -205,7 +412,8 @@ def find_lines(name, qualifier=""):
             lit = f"{JAVA_PACKAGE}.Literal"
             rtype, conv = {"bool": ("boolean", "Boolean.TRUE.equals"), "int": (lit, f"({lit}) "),
                            "unlimited": (lit, f"({lit}) "), "real": ("Double", "(Double) "),
-                           "strings": ("java.util.List<String>", "$list"), "literal": (lit, f"({lit}) ")}[result]
+                           "strings": ("java.util.List<String>", "$list"), "literal": (lit, f"({lit}) "),
+                           "enum": ("String", "$enum")}[result]
         method = spelling(m["name"], "java")
         params = m["params"]
         names = [p["name"] for p in params]
@@ -367,10 +575,12 @@ def write_runtime_element():
     begin, end = "    // BEGIN GENERATED\n", "    // END GENERATED\n"
     head, rest = text.split(begin)
     _, tail = rest.split(end)
-    props, ops = member_lines("Element", f"{JAVA_PACKAGE}.classes.")
-    body = "".join(line + "\n" for line in props + ops + find_lines("Element", f"{JAVA_PACKAGE}.classes."))
+    qualifier = f"{JAVA_PACKAGE}.classes."
+    props, ops = member_lines("Element", qualifier)
+    setters = setter_lines("Element", qualifier)
+    body = "".join(line + "\n" for line in props + ops + find_lines("Element", qualifier) + setters)
     path.write_text(head + begin + body + end + tail, encoding="utf-8", newline="\n")
-    return len(props), len(ops)
+    return len(props), len(ops), sum(1 for line in setters if line.startswith("    default "))
 
 
 def main():
@@ -379,15 +589,17 @@ def main():
     for old in OUT.glob("*.java"):
         old.unlink()
 
-    n_props, n_ops = write_runtime_element()
+    n_props, n_ops, n_setters = write_runtime_element()
     n_finds = write_finds()
     n_lists = write_lists()
+    write_edit_table()
     for name in sorted(MM):
         if name == "Element":
             continue  # the spec root merges into the runtime Element interface
         info = MM[name]
         bases = info["bases"] or ["Element"]
-        base_list = ", ".join(f"{JAVA_PACKAGE}.Element" if b == "Element" else b for b in bases)
+        base_list = ", ".join([f"{JAVA_PACKAGE}.Element" if b == "Element" else b for b in bases]
+                              + ([EDIT_MIXINS[name]] if name in EDIT_MIXINS else []))
         kind = "abstract" if info["abstract"] else "concrete"
         layer = {"kerml": "KerML", "sysml": "SysML"}[info["language"]]
         lines = [
@@ -398,9 +610,11 @@ def main():
         lines.append(f"/** {kind} — {layer} 20250201. */")
         lines.append(f"public interface {name} extends {base_list} {{")
         props, ops = member_lines(name)
-        lines += props + ops + find_lines(name)
+        setters = setter_lines(name)
+        lines += props + ops + find_lines(name) + setters
         n_props += len(props)
         n_ops += len(ops)
+        n_setters += sum(1 for line in setters if line.startswith("    default "))
         lines.append("}")
         lines.append("")
         (OUT / f"{name}.java").write_text("\n".join(lines), encoding="utf-8",
@@ -472,7 +686,8 @@ def main():
 
     print(
         f"java backend: {len(MM) - 1} interfaces, {n_props} property members, "
-        f"{n_ops} operation members, {n_finds} convenience members, {len(concrete)} element classes, {n_lists} typed lists"
+        f"{n_ops} operation members, {n_finds} convenience members, {n_setters} setters, "
+        f"{len(concrete)} element classes, {n_lists} typed lists"
     )
 
 

@@ -151,3 +151,30 @@ def test_operations_refuse_on_payload(pair):
     car = payload.resolve("Vehicles::Car")
     with pytest.raises(NotImplementedInToolkit):
         car.effectiveName()
+
+
+ILL_TYPED = "package P { part def A :> P; part x : P; part def B { part z :>> A; } }"
+
+
+@pytest.mark.parametrize("backend", ["toolkit", "payload"])
+def test_a_reference_to_the_wrong_kind_of_element_is_an_invalid_model(backend):
+    """A specialization of a package, a typing by a package, and a redefinition of a definition: on
+    both backends the read raises InvalidModel, which names the property."""
+    from sysml import InvalidModel
+    from sysml.base import Model
+    from sysml.toolkit import ToolkitBackend
+
+    be = ToolkitBackend.open(sources={"p.sysml": ILL_TYPED})
+    try:
+        m = Model(be) if backend == "toolkit" else Model.from_full_json(json.loads(be.full_json()))
+        [specialization] = m.resolve("P::A").ownedSubclassification
+        [typing] = m.resolve("P::x").ownedTyping
+        [redefinition] = m.resolve("P::B::z").ownedRedefinition
+        with pytest.raises(InvalidModel, match="superclassifier"):
+            specialization.superclassifier
+        with pytest.raises(InvalidModel, match="type"):
+            typing.type
+        with pytest.raises(InvalidModel, match="redefinedFeature"):
+            redefinition.redefinedFeature
+    finally:
+        be.close()

@@ -30,21 +30,33 @@ import java.util.Map;
  * passes each argument as the binding library's parameter C type says.
  *
  * <p>Status codes follow the ABI specification: NOT_IMPLEMENTED raises
- * {@link NotImplementedInToolkitException}, NOT_APPLICABLE is an absent value, INVALID_HANDLE
- * raises {@link GoneException}, UNRESOLVED raises {@link UnresolvedReferenceException}.
+ * {@link NotImplementedInToolkitException}, NOT_APPLICABLE is an absent value, INVALID_HANDLE and GONE
+ * raise {@link GoneException}, UNRESOLVED raises {@link UnresolvedReferenceException}, PENDING (a read of
+ * an element the open edit creates) raises {@link PendingException}, INVALID_MODEL raises
+ * {@link InvalidModelException}.
+ *
+ * <p>Edits ({@link EditBackend}): the SysML Toolkit edits its model. In a change, NOT_APPLICABLE raises
+ * {@link RefusedException} and INVALID_ARG {@link IllegalArgumentException}. A handle denotes one element
+ * across commits ({@link #handlesAreIdentity()}).
  *
  * <p>Needs JDK 22, or JDK 21 with {@code --enable-preview}.
  */
-public final class ToolkitBackend implements Backend, AutoCloseable {
+public final class ToolkitBackend implements EditBackend, AutoCloseable {
 
     // -- status codes (ABI section 3) --------------------------------------------------------
-    private static final int OK = 0, NOT_IMPLEMENTED = 1, NOT_APPLICABLE = 2, INVALID_HANDLE = 3, UNRESOLVED = 7, REFUSED = 8;
+    private static final int OK = 0, NOT_IMPLEMENTED = 1, NOT_APPLICABLE = 2, INVALID_HANDLE = 3, INVALID_ARG = 4,
+        UNRESOLVED = 7, REFUSED = 8, GONE = 9, PENDING = 10, INVALID_MODEL = 11;
 
     // -- struct layouts (ABI section 4), x86-64 --------------------------------------------
     private static final long STR_SIZE = 32, STR_PTR = 0, STR_LEN = 8, STR_PRESENT = 16, STR_OWNER = 24;
     private static final long HANDLES_SIZE = 24, H_ITEMS = 0, H_LEN = 8, H_OWNER = 16;
     private static final long REF_SIZE = 16, BOOL_SIZE = 2, NUM_SIZE = 16;
     private static final long OPTS_SIZE = 72;
+    /** The by-value arguments of the edit functions: an optional Boolean and an optional handle. */
+    private static final MemoryLayout BOOL_LAYOUT = MemoryLayout.structLayout(
+        ValueLayout.JAVA_BYTE.withName("present"), ValueLayout.JAVA_BYTE.withName("value"));
+    private static final MemoryLayout REF_LAYOUT = MemoryLayout.structLayout(
+        ValueLayout.JAVA_BYTE.withName("present"), MemoryLayout.paddingLayout(7), ValueLayout.JAVA_LONG.withName("value"));
 
     /** One loaded library, shared by every session created from it. */
     public static final class Library {
@@ -53,6 +65,7 @@ public final class ToolkitBackend implements Backend, AutoCloseable {
         final SymbolLookup lookup;
         final MethodHandle free, sessionOpen, sessionClose, sessionRoots, lastError, metaclass, userElements, fullJson;
         private final Map<String, MethodHandle> members = new HashMap<>();
+        private final Map<String, MethodHandle> functions = new HashMap<>();
         private boolean convenienceChecked;
 
         /** Whether the library has the convenience members this SDK was generated with. */
@@ -112,6 +125,11 @@ public final class ToolkitBackend implements Backend, AutoCloseable {
         MethodHandle member(String symbol) {
             return members.computeIfAbsent(symbol, s -> down(s,
                 FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.JAVA_LONG, ValueLayout.ADDRESS)));
+        }
+
+        /** A function of the library that returns a status, made once: (session, arguments...) -> status. */
+        synchronized MethodHandle function(String symbol, MemoryLayout... arguments) {
+            return functions.computeIfAbsent(symbol, s -> down(s, FunctionDescriptor.of(ValueLayout.JAVA_INT, arguments)));
         }
 
         void free(MemorySegment owner) {
@@ -331,12 +349,16 @@ public final class ToolkitBackend implements Backend, AutoCloseable {
         String msg = lastError();
         if (st == NOT_IMPLEMENTED)
             throw new NotImplementedInToolkitException(msg.isEmpty() ? where + ": not implemented by the SysML Toolkit" : msg);
-        if (st == INVALID_HANDLE)
+        if (st == INVALID_HANDLE || st == GONE)
             throw new GoneException(msg.isEmpty() ? where + ": invalid handle" : msg);
+        if (st == PENDING)
+            throw new PendingException(msg.isEmpty() ? where + ": the element is created by the open edit; it is read after the commit" : msg);
         if (st == UNRESOLVED)
             throw new UnresolvedReferenceException(msg.isEmpty() ? where + ": a reference did not resolve" : msg);
         if (st == REFUSED)
             throw new RefusedException(msg.isEmpty() ? where + ": refused" : msg);
+        if (st == INVALID_MODEL)
+            throw new InvalidModelException(msg.isEmpty() ? where + ": the model is ill-typed" : msg);
         throw new SdkException(where + ": status " + st + ": " + msg);
     }
 
@@ -363,7 +385,7 @@ public final class ToolkitBackend implements Backend, AutoCloseable {
     }
 
     private static long outSize(String code) {
-        return switch (code) { case "H" -> HANDLES_SIZE; case "S", "T", "M" -> STR_SIZE; case "B" -> BOOL_SIZE; default -> NUM_SIZE; };
+        return switch (code) { case "H" -> HANDLES_SIZE; case "S", "T", "M", "Q" -> STR_SIZE; case "B" -> BOOL_SIZE; default -> NUM_SIZE; };
     }
 
     private Object call(String symbol, String code, long handle, String where) {
@@ -404,6 +426,15 @@ public final class ToolkitBackend implements Backend, AutoCloseable {
                         pairs.add(List.of(p.get(0), Map.of("@id", String.valueOf(p.get(1)))));
                     }
                 return pairs;
+            }
+            case "Q": { // a quantity: JSON {"number": a tagged literal, "unit": a handle or null}
+                String text = takeStr(out);
+                if (text == null) return null;
+                Map<?, ?> q = (Map<?, ?>) Json.parse(text);
+                Map<String, Object> quantity = new java.util.LinkedHashMap<>();
+                quantity.put("number", q.get("number"));
+                quantity.put("unit", q.get("unit") == null ? null : Map.of("@id", String.valueOf(q.get("unit"))));
+                return quantity;
             }
             case "B":
                 return out.get(ValueLayout.JAVA_BYTE, 0) != 0 ? Boolean.valueOf(out.get(ValueLayout.JAVA_BYTE, 1) != 0) : null;
@@ -510,8 +541,8 @@ public final class ToolkitBackend implements Backend, AutoCloseable {
     }
 
     /**
-     * A convenience member, through its binding library function: a scope or visibility filter as
-     * the literal's index, a boolean as a C bool, a string as text, an element as its handle.
+     * A convenience member, through its binding library function: a scope, visibility filter, or
+     * libraries setting as the literal's index, a boolean as a C bool, a string as text, an element as its handle.
      */
     @Override
     public Object find(String handle, Find member, List<Object> args) {
@@ -519,7 +550,7 @@ public final class ToolkitBackend implements Backend, AutoCloseable {
         String where = metaclass(handle) + "." + member.name() + "()";
         String code = switch (member.result()) {
             case "elements" -> "H"; case "element" -> "R"; case "bool" -> "B"; case "int", "unlimited" -> "I";
-            case "real" -> "F"; case "strings" -> "T"; case "map" -> "M"; default -> "S";
+            case "real" -> "F"; case "strings" -> "T"; case "map" -> "M"; case "quantity" -> "Q"; default -> "S";
         };
         try (Arena arena = Arena.ofConfined()) {
             List<MemoryLayout> layouts = new ArrayList<>(List.of(ValueLayout.ADDRESS, ValueLayout.JAVA_LONG));
@@ -530,6 +561,7 @@ public final class ToolkitBackend implements Backend, AutoCloseable {
                 switch (kinds[i]) {
                     case "scope" -> { layouts.add(ValueLayout.JAVA_INT); values.add(((Scope) a).ordinal()); }
                     case "visibility" -> { layouts.add(ValueLayout.JAVA_INT); values.add(((VisibilityFilter) a).ordinal()); }
+                    case "libraries" -> { layouts.add(ValueLayout.JAVA_INT); values.add(((Libraries) a).ordinal()); }
                     case "bool" -> { layouts.add(ValueLayout.JAVA_BOOLEAN); values.add(Boolean.TRUE.equals(a)); }
                     case "str" -> {
                         MemorySegment s = arena.allocate(STR_SIZE);
@@ -613,5 +645,175 @@ public final class ToolkitBackend implements Backend, AutoCloseable {
         } catch (Throwable t) {
             throw new SdkException("user_elements failed: " + t);
         }
+    }
+
+    // -- edits (EditBackend) ---------------------------------------------------------------------
+
+    /** One handle per element, the same across commits: elements compare and hash by it, since a commit
+     *  may give an element a new element id (a rename gives its descendants new derived ids). */
+    @Override
+    public boolean handlesAreIdentity() {
+        return true;
+    }
+
+    /** The status of an edit function: a change NOT_APPLICABLE to its element is refused, a bad argument
+     *  is the caller's; the rest as for a read. */
+    private void editStatus(int st, String where) {
+        if (st == NOT_APPLICABLE) {
+            String msg = lastError();
+            throw new RefusedException(msg.isEmpty() ? where + ": does not apply to this element" : msg);
+        }
+        if (st == INVALID_ARG) {
+            String msg = lastError();
+            throw new IllegalArgumentException(msg.isEmpty() ? where + ": an argument the SysML Toolkit does not take" : msg);
+        }
+        check(st, where);
+    }
+
+    /** Run an edit function, its failures other than the SDK's own as an SdkException. */
+    private interface Call {
+        int run(Arena arena) throws Throwable;
+    }
+
+    private void editCall(String where, Call call) {
+        try (Arena arena = Arena.ofConfined()) {
+            editStatus(call.run(arena), where);
+        } catch (SdkException | IllegalArgumentException e) {
+            throw e;
+        } catch (Throwable t) {
+            throw new SdkException(where + " failed: " + t);
+        }
+    }
+
+    private static MemorySegment strArg(Arena arena, String value) {
+        MemorySegment s = arena.allocate(STR_SIZE);
+        writeStr(arena, s, value);
+        return s;
+    }
+
+    private static MemorySegment boolArg(Arena arena, Boolean value) {
+        MemorySegment b = arena.allocate(BOOL_LAYOUT);
+        b.set(ValueLayout.JAVA_BYTE, 0, (byte) (value == null ? 0 : 1));
+        b.set(ValueLayout.JAVA_BYTE, 1, (byte) (Boolean.TRUE.equals(value) ? 1 : 0));
+        return b;
+    }
+
+    private static MemorySegment refArg(Arena arena, String handle) {
+        MemorySegment r = arena.allocate(REF_LAYOUT);
+        r.set(ValueLayout.JAVA_BYTE, 0, (byte) (handle == null ? 0 : 1));
+        r.set(ValueLayout.JAVA_LONG, 8, handle == null ? 0L : Long.parseLong(handle));
+        return r;
+    }
+
+    @Override
+    public void editBegin(Libraries libraries) {
+        MethodHandle f = lib.function("sysmlv2_edit_begin", ValueLayout.ADDRESS);
+        editCall("edit", arena -> (int) f.invokeExact(session));
+        if (libraries != null && libraries != Libraries.NONE) {
+            // 0 none, 1 user, 2 all: the enum's order
+            int index = libraries.ordinal();
+            try {
+                MethodHandle set = lib.function("sysmlv2_edit_set_libraries", ValueLayout.ADDRESS, ValueLayout.JAVA_INT);
+                editCall("edit", arena -> (int) set.invokeExact(session, index));
+            } catch (RuntimeException | Error t) {
+                editAbort();  // no edit is left open behind the failure
+                throw t;
+            }
+        }
+    }
+
+    @Override
+    public void editAbort() {
+        MethodHandle f = lib.function("sysmlv2_edit_abort", ValueLayout.ADDRESS);
+        editCall("abort", arena -> (int) f.invokeExact(session));
+    }
+
+    @Override
+    public void editCreateValue(String feature, String valueJson, Boolean isDefault, Boolean isInitial, String place) {
+        MethodHandle f = lib.function("sysmlv2_edit_create_value", ValueLayout.ADDRESS, ValueLayout.JAVA_LONG, ValueLayout.ADDRESS,
+            BOOL_LAYOUT, BOOL_LAYOUT, REF_LAYOUT);
+        long h = Long.parseLong(feature);
+        editCall("createValue", arena -> (int) f.invokeExact(session, h, strArg(arena, valueJson),
+            boolArg(arena, isDefault), boolArg(arena, isInitial), refArg(arena, place)));
+    }
+
+    @Override
+    public void editClearValue(String feature, String place) {
+        MethodHandle f = lib.function("sysmlv2_edit_clear_value", ValueLayout.ADDRESS, ValueLayout.JAVA_LONG, REF_LAYOUT);
+        long h = Long.parseLong(feature);
+        editCall("clearValue", arena -> (int) f.invokeExact(session, h, refArg(arena, place)));
+    }
+
+    @Override
+    public void editSet(String handle, String property, String valueJson) {
+        MethodHandle f = lib.function("sysmlv2_edit_set", ValueLayout.ADDRESS, ValueLayout.JAVA_LONG, ValueLayout.ADDRESS, ValueLayout.ADDRESS);
+        long h = Long.parseLong(handle);
+        editCall("set", arena -> (int) f.invokeExact(session, h, strArg(arena, property), strArg(arena, valueJson)));
+    }
+
+    @Override
+    public String editNewOwned(String owner, String containment, String metaclass, String propertiesJson) {
+        MethodHandle f = lib.function("sysmlv2_edit_new_owned", ValueLayout.ADDRESS, ValueLayout.JAVA_LONG, ValueLayout.ADDRESS,
+            ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS);
+        long h = Long.parseLong(owner);
+        long[] created = new long[1];
+        editCall("new " + containment, arena -> {
+            MemorySegment out = arena.allocate(ValueLayout.JAVA_LONG);
+            int st = (int) f.invokeExact(session, h, strArg(arena, containment), strArg(arena, metaclass),
+                strArg(arena, propertiesJson == null ? "{}" : propertiesJson), out);
+            created[0] = out.get(ValueLayout.JAVA_LONG, 0);
+            return st;
+        });
+        return Long.toString(created[0]);
+    }
+
+    @Override
+    public void editDiscard(String handle) {
+        MethodHandle f = lib.function("sysmlv2_edit_discard", ValueLayout.ADDRESS, ValueLayout.JAVA_LONG);
+        long h = Long.parseLong(handle);
+        editCall("discard", arena -> (int) f.invokeExact(session, h));
+    }
+
+    @Override
+    public void editRemove(String handle) {
+        MethodHandle f = lib.function("sysmlv2_edit_remove", ValueLayout.ADDRESS, ValueLayout.JAVA_LONG);
+        long h = Long.parseLong(handle);
+        editCall("remove", arena -> (int) f.invokeExact(session, h));
+    }
+
+    @Override
+    public String referencesTo(String handle) {
+        MethodHandle f = lib.function("sysmlv2_references_to", ValueLayout.ADDRESS, ValueLayout.JAVA_LONG, ValueLayout.ADDRESS);
+        long h = Long.parseLong(handle);
+        String[] out = new String[1];
+        editCall("references", arena -> {
+            MemorySegment o = arena.allocate(STR_SIZE);
+            int st = (int) f.invokeExact(session, h, o);
+            if (st == OK) out[0] = takeStr(o);
+            return st;
+        });
+        return out[0] == null ? "[]" : out[0];
+    }
+
+    private String editReport(String symbol, String where) {
+        MethodHandle f = lib.function(symbol, ValueLayout.ADDRESS, ValueLayout.ADDRESS);
+        String[] report = new String[1];
+        editCall(where, arena -> {
+            MemorySegment out = arena.allocate(STR_SIZE);
+            int st = (int) f.invokeExact(session, out);
+            if (st == OK) report[0] = takeStr(out);
+            return st;
+        });
+        return report[0] == null ? "{}" : report[0];
+    }
+
+    @Override
+    public String editCheck() {
+        return editReport("sysmlv2_edit_check", "check");
+    }
+
+    @Override
+    public String editCommit() {
+        return editReport("sysmlv2_edit_commit", "commit");
     }
 }

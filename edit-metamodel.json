@@ -1,0 +1,5978 @@
+{
+ "tableFormat": "2",
+ "metamodelTable": "0.7.1",
+ "specRefs": "20250201",
+ "backendManaged": [
+  "elementId",
+  "isImplied",
+  "isImpliedIncluded"
+ ],
+ "settable": [
+  {
+   "property": "aliasIds",
+   "kind": "primitive",
+   "type": "String",
+   "shape": "A",
+   "on": [
+    "Element"
+   ],
+   "redefines": []
+  },
+  {
+   "property": "body",
+   "kind": "primitive",
+   "type": "String",
+   "shape": "S",
+   "on": [
+    "Comment",
+    "TextualRepresentation"
+   ],
+   "redefines": []
+  },
+  {
+   "property": "declaredName",
+   "kind": "primitive",
+   "type": "String",
+   "shape": "N",
+   "on": [
+    "Element"
+   ],
+   "redefines": []
+  },
+  {
+   "property": "declaredShortName",
+   "kind": "primitive",
+   "type": "String",
+   "shape": "N",
+   "on": [
+    "Element"
+   ],
+   "redefines": []
+  },
+  {
+   "property": "direction",
+   "kind": "enum",
+   "type": "FeatureDirectionKind",
+   "shape": "N",
+   "on": [
+    "Feature"
+   ],
+   "redefines": []
+  },
+  {
+   "property": "isAbstract",
+   "kind": "primitive",
+   "type": "Boolean",
+   "shape": "N",
+   "on": [
+    "Type"
+   ],
+   "redefines": []
+  },
+  {
+   "property": "isComposite",
+   "kind": "primitive",
+   "type": "Boolean",
+   "shape": "N",
+   "on": [
+    "Feature"
+   ],
+   "redefines": []
+  },
+  {
+   "property": "isConstant",
+   "kind": "primitive",
+   "type": "Boolean",
+   "shape": "N",
+   "on": [
+    "Feature"
+   ],
+   "redefines": []
+  },
+  {
+   "property": "isDefault",
+   "kind": "primitive",
+   "type": "Boolean",
+   "shape": "N",
+   "on": [
+    "FeatureValue"
+   ],
+   "redefines": []
+  },
+  {
+   "property": "isDerived",
+   "kind": "primitive",
+   "type": "Boolean",
+   "shape": "N",
+   "on": [
+    "Feature"
+   ],
+   "redefines": []
+  },
+  {
+   "property": "isEnd",
+   "kind": "primitive",
+   "type": "Boolean",
+   "shape": "N",
+   "on": [
+    "Feature"
+   ],
+   "redefines": []
+  },
+  {
+   "property": "isImportAll",
+   "kind": "primitive",
+   "type": "Boolean",
+   "shape": "N",
+   "on": [
+    "Import"
+   ],
+   "redefines": [
+    "Import::isImportAll"
+   ]
+  },
+  {
+   "property": "isIndividual",
+   "kind": "primitive",
+   "type": "Boolean",
+   "shape": "N",
+   "on": [
+    "OccurrenceDefinition",
+    "OccurrenceUsage"
+   ],
+   "redefines": []
+  },
+  {
+   "property": "isInitial",
+   "kind": "primitive",
+   "type": "Boolean",
+   "shape": "N",
+   "on": [
+    "FeatureValue"
+   ],
+   "redefines": []
+  },
+  {
+   "property": "isNegated",
+   "kind": "primitive",
+   "type": "Boolean",
+   "shape": "N",
+   "on": [
+    "Invariant"
+   ],
+   "redefines": []
+  },
+  {
+   "property": "isOrdered",
+   "kind": "primitive",
+   "type": "Boolean",
+   "shape": "N",
+   "on": [
+    "Feature"
+   ],
+   "redefines": []
+  },
+  {
+   "property": "isParallel",
+   "kind": "primitive",
+   "type": "Boolean",
+   "shape": "N",
+   "on": [
+    "StateDefinition",
+    "StateUsage"
+   ],
+   "redefines": []
+  },
+  {
+   "property": "isPortion",
+   "kind": "primitive",
+   "type": "Boolean",
+   "shape": "N",
+   "on": [
+    "Feature"
+   ],
+   "redefines": []
+  },
+  {
+   "property": "isRecursive",
+   "kind": "primitive",
+   "type": "Boolean",
+   "shape": "N",
+   "on": [
+    "Import"
+   ],
+   "redefines": []
+  },
+  {
+   "property": "isStandard",
+   "kind": "primitive",
+   "type": "Boolean",
+   "shape": "N",
+   "on": [
+    "LibraryPackage"
+   ],
+   "redefines": []
+  },
+  {
+   "property": "isSufficient",
+   "kind": "primitive",
+   "type": "Boolean",
+   "shape": "N",
+   "on": [
+    "Type"
+   ],
+   "redefines": [
+    "Type::isSufficient"
+   ]
+  },
+  {
+   "property": "isUnique",
+   "kind": "primitive",
+   "type": "Boolean",
+   "shape": "N",
+   "on": [
+    "Feature"
+   ],
+   "redefines": []
+  },
+  {
+   "property": "isVariable",
+   "kind": "primitive",
+   "type": "Boolean",
+   "shape": "N",
+   "on": [
+    "Feature"
+   ],
+   "redefines": []
+  },
+  {
+   "property": "isVariation",
+   "kind": "primitive",
+   "type": "Boolean",
+   "shape": "N",
+   "on": [
+    "Definition",
+    "Usage"
+   ],
+   "redefines": [
+    "Definition::isVariation"
+   ]
+  },
+  {
+   "property": "kind",
+   "kind": "enum",
+   "type": "RequirementConstraintKind",
+   "shape": "N",
+   "on": [
+    "RequirementConstraintMembership"
+   ],
+   "redefines": [
+    "RequirementConstraintMembership::kind"
+   ]
+  },
+  {
+   "property": "kind",
+   "kind": "enum",
+   "type": "StateSubactionKind",
+   "shape": "N",
+   "on": [
+    "StateSubactionMembership"
+   ],
+   "redefines": []
+  },
+  {
+   "property": "kind",
+   "kind": "enum",
+   "type": "TransitionFeatureKind",
+   "shape": "N",
+   "on": [
+    "TransitionFeatureMembership"
+   ],
+   "redefines": []
+  },
+  {
+   "property": "kind",
+   "kind": "enum",
+   "type": "TriggerKind",
+   "shape": "N",
+   "on": [
+    "TriggerInvocationExpression"
+   ],
+   "redefines": []
+  },
+  {
+   "property": "language",
+   "kind": "primitive",
+   "type": "String",
+   "shape": "S",
+   "on": [
+    "TextualRepresentation"
+   ],
+   "redefines": []
+  },
+  {
+   "property": "locale",
+   "kind": "primitive",
+   "type": "String",
+   "shape": "N",
+   "on": [
+    "Comment"
+   ],
+   "redefines": []
+  },
+  {
+   "property": "memberName",
+   "kind": "primitive",
+   "type": "String",
+   "shape": "N",
+   "on": [
+    "Membership"
+   ],
+   "redefines": []
+  },
+  {
+   "property": "memberShortName",
+   "kind": "primitive",
+   "type": "String",
+   "shape": "N",
+   "on": [
+    "Membership"
+   ],
+   "redefines": []
+  },
+  {
+   "property": "operator",
+   "kind": "primitive",
+   "type": "String",
+   "shape": "N",
+   "on": [
+    "OperatorExpression"
+   ],
+   "redefines": [
+    "OperatorExpression::operator"
+   ]
+  },
+  {
+   "property": "portionKind",
+   "kind": "enum",
+   "type": "PortionKind",
+   "shape": "N",
+   "on": [
+    "OccurrenceUsage"
+   ],
+   "redefines": []
+  },
+  {
+   "property": "reqId",
+   "kind": "primitive",
+   "type": "String",
+   "shape": "N",
+   "on": [
+    "RequirementDefinition",
+    "RequirementUsage"
+   ],
+   "redefines": [
+    "Element::declaredShortName"
+   ]
+  },
+  {
+   "property": "value",
+   "kind": "primitive",
+   "type": "Boolean",
+   "shape": "N",
+   "on": [
+    "LiteralBoolean"
+   ],
+   "redefines": []
+  },
+  {
+   "property": "value",
+   "kind": "primitive",
+   "type": "Integer",
+   "shape": "N",
+   "on": [
+    "LiteralInteger"
+   ],
+   "redefines": []
+  },
+  {
+   "property": "value",
+   "kind": "primitive",
+   "type": "Real",
+   "shape": "N",
+   "on": [
+    "LiteralRational"
+   ],
+   "redefines": []
+  },
+  {
+   "property": "value",
+   "kind": "primitive",
+   "type": "String",
+   "shape": "N",
+   "on": [
+    "LiteralString"
+   ],
+   "redefines": []
+  },
+  {
+   "property": "visibility",
+   "kind": "enum",
+   "type": "VisibilityKind",
+   "shape": "N",
+   "on": [
+    "Import",
+    "Membership"
+   ],
+   "redefines": [
+    "Import::visibility"
+   ]
+  }
+ ],
+ "ends": [
+  {
+   "property": "annotatedElement",
+   "type": "Element",
+   "shape": "R",
+   "on": [
+    "Annotation"
+   ],
+   "redefines": [
+    "Relationship::target"
+   ]
+  },
+  {
+   "property": "chainingFeature",
+   "type": "Feature",
+   "shape": "R",
+   "on": [
+    "FeatureChaining"
+   ],
+   "redefines": [
+    "Relationship::target"
+   ]
+  },
+  {
+   "property": "conjugatedPortDefinition",
+   "type": "ConjugatedPortDefinition",
+   "shape": "R",
+   "on": [
+    "ConjugatedPortTyping"
+   ],
+   "redefines": [
+    "FeatureTyping::type"
+   ]
+  },
+  {
+   "property": "crossedFeature",
+   "type": "Feature",
+   "shape": "R",
+   "on": [
+    "CrossSubsetting"
+   ],
+   "redefines": [
+    "Subsetting::subsettedFeature"
+   ]
+  },
+  {
+   "property": "differencingType",
+   "type": "Type",
+   "shape": "R",
+   "on": [
+    "Differencing"
+   ],
+   "redefines": [
+    "Relationship::target"
+   ]
+  },
+  {
+   "property": "disjoiningType",
+   "type": "Type",
+   "shape": "R",
+   "on": [
+    "Disjoining"
+   ],
+   "redefines": [
+    "Relationship::target"
+   ]
+  },
+  {
+   "property": "featuringType",
+   "type": "Type",
+   "shape": "R",
+   "on": [
+    "TypeFeaturing"
+   ],
+   "redefines": [
+    "Relationship::target"
+   ]
+  },
+  {
+   "property": "general",
+   "type": "Type",
+   "shape": "R",
+   "on": [
+    "Specialization"
+   ],
+   "redefines": [
+    "Relationship::target"
+   ]
+  },
+  {
+   "property": "importedMembership",
+   "type": "Membership",
+   "shape": "R",
+   "on": [
+    "MembershipImport"
+   ],
+   "redefines": [
+    "Relationship::target"
+   ]
+  },
+  {
+   "property": "importedNamespace",
+   "type": "Namespace",
+   "shape": "R",
+   "on": [
+    "NamespaceImport"
+   ],
+   "redefines": [
+    "Relationship::target"
+   ]
+  },
+  {
+   "property": "intersectingType",
+   "type": "Type",
+   "shape": "R",
+   "on": [
+    "Intersecting"
+   ],
+   "redefines": [
+    "Relationship::target"
+   ]
+  },
+  {
+   "property": "invertingFeature",
+   "type": "Feature",
+   "shape": "R",
+   "on": [
+    "FeatureInverting"
+   ],
+   "redefines": [
+    "Relationship::target"
+   ]
+  },
+  {
+   "property": "memberElement",
+   "type": "Element",
+   "shape": "R",
+   "on": [
+    "Membership"
+   ],
+   "redefines": [
+    "Relationship::target"
+   ]
+  },
+  {
+   "property": "originalPortDefinition",
+   "type": "PortDefinition",
+   "shape": "R",
+   "on": [
+    "PortConjugation"
+   ],
+   "redefines": [
+    "Conjugation::originalType"
+   ]
+  },
+  {
+   "property": "originalType",
+   "type": "Type",
+   "shape": "R",
+   "on": [
+    "Conjugation"
+   ],
+   "redefines": [
+    "Relationship::target"
+   ]
+  },
+  {
+   "property": "redefinedFeature",
+   "type": "Feature",
+   "shape": "R",
+   "on": [
+    "Redefinition"
+   ],
+   "redefines": [
+    "Subsetting::subsettedFeature"
+   ]
+  },
+  {
+   "property": "referencedFeature",
+   "type": "Feature",
+   "shape": "R",
+   "on": [
+    "ReferenceSubsetting"
+   ],
+   "redefines": [
+    "Subsetting::subsettedFeature"
+   ]
+  },
+  {
+   "property": "subsettedFeature",
+   "type": "Feature",
+   "shape": "R",
+   "on": [
+    "Subsetting"
+   ],
+   "redefines": [
+    "Specialization::general"
+   ]
+  },
+  {
+   "property": "superclassifier",
+   "type": "Classifier",
+   "shape": "R",
+   "on": [
+    "Subclassification"
+   ],
+   "redefines": [
+    "Specialization::general"
+   ]
+  },
+  {
+   "property": "type",
+   "type": "Type",
+   "shape": "R",
+   "on": [
+    "FeatureTyping"
+   ],
+   "redefines": [
+    "Specialization::general"
+   ]
+  },
+  {
+   "property": "unioningType",
+   "type": "Type",
+   "shape": "R",
+   "on": [
+    "Unioning"
+   ],
+   "redefines": [
+    "Relationship::target"
+   ]
+  }
+ ],
+ "enums": {
+  "FeatureDirectionKind": [
+   "in",
+   "inout",
+   "out"
+  ],
+  "PortionKind": [
+   "timeslice",
+   "snapshot"
+  ],
+  "RequirementConstraintKind": [
+   "assumption",
+   "requirement"
+  ],
+  "StateSubactionKind": [
+   "entry",
+   "do",
+   "exit"
+  ],
+  "TransitionFeatureKind": [
+   "trigger",
+   "guard",
+   "effect"
+  ],
+  "TriggerKind": [
+   "when",
+   "at",
+   "after"
+  ],
+  "VisibilityKind": [
+   "private",
+   "protected",
+   "public"
+  ]
+ },
+ "factories": {
+  "ownedRelatedElement": [
+   "AcceptActionUsage",
+   "ActionDefinition",
+   "ActionUsage",
+   "ActorMembership",
+   "AllocationDefinition",
+   "AllocationUsage",
+   "AnalysisCaseDefinition",
+   "AnalysisCaseUsage",
+   "AnnotatingElement",
+   "Annotation",
+   "AssertConstraintUsage",
+   "AssignmentActionUsage",
+   "Association",
+   "AssociationStructure",
+   "AttributeDefinition",
+   "AttributeUsage",
+   "Behavior",
+   "BindingConnector",
+   "BindingConnectorAsUsage",
+   "BooleanExpression",
+   "CalculationDefinition",
+   "CalculationUsage",
+   "CaseDefinition",
+   "CaseUsage",
+   "Class",
+   "Classifier",
+   "CollectExpression",
+   "Comment",
+   "ConcernDefinition",
+   "ConcernUsage",
+   "ConjugatedPortTyping",
+   "Conjugation",
+   "ConnectionDefinition",
+   "ConnectionUsage",
+   "Connector",
+   "ConstraintDefinition",
+   "ConstraintUsage",
+   "ConstructorExpression",
+   "CrossSubsetting",
+   "DataType",
+   "DecisionNode",
+   "Definition",
+   "Dependency",
+   "Differencing",
+   "Disjoining",
+   "Documentation",
+   "ElementFilterMembership",
+   "EndFeatureMembership",
+   "EnumerationDefinition",
+   "EnumerationUsage",
+   "EventOccurrenceUsage",
+   "ExhibitStateUsage",
+   "Expression",
+   "Feature",
+   "FeatureChainExpression",
+   "FeatureChaining",
+   "FeatureInverting",
+   "FeatureMembership",
+   "FeatureReferenceExpression",
+   "FeatureTyping",
+   "FeatureValue",
+   "Flow",
+   "FlowDefinition",
+   "FlowEnd",
+   "FlowUsage",
+   "ForLoopActionUsage",
+   "ForkNode",
+   "FramedConcernMembership",
+   "Function",
+   "IfActionUsage",
+   "IncludeUseCaseUsage",
+   "IndexExpression",
+   "Interaction",
+   "InterfaceDefinition",
+   "InterfaceUsage",
+   "Intersecting",
+   "Invariant",
+   "InvocationExpression",
+   "ItemDefinition",
+   "ItemUsage",
+   "JoinNode",
+   "LibraryPackage",
+   "LiteralBoolean",
+   "LiteralExpression",
+   "LiteralInfinity",
+   "LiteralInteger",
+   "LiteralRational",
+   "LiteralString",
+   "Membership",
+   "MembershipExpose",
+   "MembershipImport",
+   "MergeNode",
+   "Metaclass",
+   "MetadataAccessExpression",
+   "MetadataDefinition",
+   "MetadataFeature",
+   "MetadataUsage",
+   "Multiplicity",
+   "MultiplicityRange",
+   "Namespace",
+   "NamespaceExpose",
+   "NamespaceImport",
+   "NullExpression",
+   "ObjectiveMembership",
+   "OccurrenceDefinition",
+   "OccurrenceUsage",
+   "OperatorExpression",
+   "OwningMembership",
+   "Package",
+   "ParameterMembership",
+   "PartDefinition",
+   "PartUsage",
+   "PayloadFeature",
+   "PerformActionUsage",
+   "PortDefinition",
+   "PortUsage",
+   "Predicate",
+   "Redefinition",
+   "ReferenceSubsetting",
+   "ReferenceUsage",
+   "RenderingDefinition",
+   "RenderingUsage",
+   "RequirementConstraintMembership",
+   "RequirementDefinition",
+   "RequirementUsage",
+   "RequirementVerificationMembership",
+   "ResultExpressionMembership",
+   "ReturnParameterMembership",
+   "SatisfyRequirementUsage",
+   "SelectExpression",
+   "SendActionUsage",
+   "Specialization",
+   "StakeholderMembership",
+   "StateDefinition",
+   "StateSubactionMembership",
+   "StateUsage",
+   "Step",
+   "Structure",
+   "Subclassification",
+   "SubjectMembership",
+   "Subsetting",
+   "Succession",
+   "SuccessionAsUsage",
+   "SuccessionFlow",
+   "SuccessionFlowUsage",
+   "TerminateActionUsage",
+   "TextualRepresentation",
+   "TransitionFeatureMembership",
+   "TransitionUsage",
+   "TriggerInvocationExpression",
+   "Type",
+   "TypeFeaturing",
+   "Unioning",
+   "Usage",
+   "UseCaseDefinition",
+   "UseCaseUsage",
+   "VariantMembership",
+   "VerificationCaseDefinition",
+   "VerificationCaseUsage",
+   "ViewDefinition",
+   "ViewRenderingMembership",
+   "ViewUsage",
+   "ViewpointDefinition",
+   "ViewpointUsage",
+   "WhileLoopActionUsage"
+  ],
+  "ownedRelationship": [
+   "ActorMembership",
+   "AllocationDefinition",
+   "AllocationUsage",
+   "Annotation",
+   "Association",
+   "AssociationStructure",
+   "BindingConnector",
+   "BindingConnectorAsUsage",
+   "ConjugatedPortTyping",
+   "Conjugation",
+   "ConnectionDefinition",
+   "ConnectionUsage",
+   "Connector",
+   "CrossSubsetting",
+   "Dependency",
+   "Differencing",
+   "Disjoining",
+   "ElementFilterMembership",
+   "EndFeatureMembership",
+   "FeatureChaining",
+   "FeatureInverting",
+   "FeatureMembership",
+   "FeatureTyping",
+   "FeatureValue",
+   "Flow",
+   "FlowDefinition",
+   "FlowUsage",
+   "FramedConcernMembership",
+   "Interaction",
+   "InterfaceDefinition",
+   "InterfaceUsage",
+   "Intersecting",
+   "Membership",
+   "MembershipExpose",
+   "MembershipImport",
+   "NamespaceExpose",
+   "NamespaceImport",
+   "ObjectiveMembership",
+   "OwningMembership",
+   "ParameterMembership",
+   "Redefinition",
+   "ReferenceSubsetting",
+   "RequirementConstraintMembership",
+   "RequirementVerificationMembership",
+   "ResultExpressionMembership",
+   "ReturnParameterMembership",
+   "Specialization",
+   "StakeholderMembership",
+   "StateSubactionMembership",
+   "Subclassification",
+   "SubjectMembership",
+   "Subsetting",
+   "Succession",
+   "SuccessionAsUsage",
+   "SuccessionFlow",
+   "SuccessionFlowUsage",
+   "TransitionFeatureMembership",
+   "TypeFeaturing",
+   "Unioning",
+   "VariantMembership",
+   "ViewRenderingMembership"
+  ]
+ },
+ "notCreated": {
+  "ownedRelatedElement": [
+   "ConjugatedPortDefinition",
+   "PortConjugation"
+  ],
+  "ownedRelationship": [
+   "PortConjugation"
+  ]
+ },
+ "classes": {
+  "AcceptActionUsage": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isIndividual",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation",
+    "portionKind"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isIndividual": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean",
+    "portionKind": "PortionKind"
+   },
+   "endAliases": {}
+  },
+  "ActionDefinition": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "isAbstract",
+    "isIndividual",
+    "isSufficient",
+    "isVariation"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "isAbstract": "Boolean",
+    "isIndividual": "Boolean",
+    "isSufficient": "Boolean",
+    "isVariation": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "ActionUsage": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isIndividual",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation",
+    "portionKind"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isIndividual": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean",
+    "portionKind": "PortionKind"
+   },
+   "endAliases": {}
+  },
+  "ActorMembership": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "visibility"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "visibility": "VisibilityKind"
+   },
+   "endAliases": {}
+  },
+  "AllocationDefinition": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "isAbstract",
+    "isIndividual",
+    "isSufficient",
+    "isVariation"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "isAbstract": "Boolean",
+    "isIndividual": "Boolean",
+    "isSufficient": "Boolean",
+    "isVariation": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "AllocationUsage": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isIndividual",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation",
+    "portionKind"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isIndividual": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean",
+    "portionKind": "PortionKind"
+   },
+   "endAliases": {}
+  },
+  "AnalysisCaseDefinition": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "isAbstract",
+    "isIndividual",
+    "isSufficient",
+    "isVariation"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "isAbstract": "Boolean",
+    "isIndividual": "Boolean",
+    "isSufficient": "Boolean",
+    "isVariation": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "AnalysisCaseUsage": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isIndividual",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation",
+    "portionKind"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isIndividual": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean",
+    "portionKind": "PortionKind"
+   },
+   "endAliases": {}
+  },
+  "AnnotatingElement": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String"
+   },
+   "endAliases": {}
+  },
+  "Annotation": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName"
+   ],
+   "ends": [
+    "annotatedElement"
+   ],
+   "types": {
+    "aliasIds": "String",
+    "annotatedElement": "Element",
+    "declaredName": "String",
+    "declaredShortName": "String"
+   },
+   "endAliases": {}
+  },
+  "AssertConstraintUsage": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isIndividual",
+    "isNegated",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation",
+    "portionKind"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isIndividual": "Boolean",
+    "isNegated": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean",
+    "portionKind": "PortionKind"
+   },
+   "endAliases": {}
+  },
+  "AssignmentActionUsage": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isIndividual",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation",
+    "portionKind"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isIndividual": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean",
+    "portionKind": "PortionKind"
+   },
+   "endAliases": {}
+  },
+  "Association": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "isAbstract",
+    "isSufficient"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "isAbstract": "Boolean",
+    "isSufficient": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "AssociationStructure": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "isAbstract",
+    "isSufficient"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "isAbstract": "Boolean",
+    "isSufficient": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "AttributeDefinition": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "isAbstract",
+    "isSufficient",
+    "isVariation"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "isAbstract": "Boolean",
+    "isSufficient": "Boolean",
+    "isVariation": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "AttributeUsage": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "Behavior": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "isAbstract",
+    "isSufficient"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "isAbstract": "Boolean",
+    "isSufficient": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "BindingConnector": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariable"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariable": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "BindingConnectorAsUsage": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "BooleanExpression": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariable"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariable": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "CalculationDefinition": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "isAbstract",
+    "isIndividual",
+    "isSufficient",
+    "isVariation"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "isAbstract": "Boolean",
+    "isIndividual": "Boolean",
+    "isSufficient": "Boolean",
+    "isVariation": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "CalculationUsage": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isIndividual",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation",
+    "portionKind"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isIndividual": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean",
+    "portionKind": "PortionKind"
+   },
+   "endAliases": {}
+  },
+  "CaseDefinition": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "isAbstract",
+    "isIndividual",
+    "isSufficient",
+    "isVariation"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "isAbstract": "Boolean",
+    "isIndividual": "Boolean",
+    "isSufficient": "Boolean",
+    "isVariation": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "CaseUsage": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isIndividual",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation",
+    "portionKind"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isIndividual": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean",
+    "portionKind": "PortionKind"
+   },
+   "endAliases": {}
+  },
+  "Class": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "isAbstract",
+    "isSufficient"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "isAbstract": "Boolean",
+    "isSufficient": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "Classifier": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "isAbstract",
+    "isSufficient"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "isAbstract": "Boolean",
+    "isSufficient": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "CollectExpression": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariable",
+    "operator"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariable": "Boolean",
+    "operator": "String"
+   },
+   "endAliases": {}
+  },
+  "Comment": {
+   "settable": [
+    "aliasIds",
+    "body",
+    "declaredName",
+    "declaredShortName",
+    "locale"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "body": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "locale": "String"
+   },
+   "endAliases": {}
+  },
+  "ConcernDefinition": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "isAbstract",
+    "isIndividual",
+    "isSufficient",
+    "isVariation",
+    "reqId"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "isAbstract": "Boolean",
+    "isIndividual": "Boolean",
+    "isSufficient": "Boolean",
+    "isVariation": "Boolean",
+    "reqId": "String"
+   },
+   "endAliases": {}
+  },
+  "ConcernUsage": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isIndividual",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation",
+    "portionKind",
+    "reqId"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isIndividual": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean",
+    "portionKind": "PortionKind",
+    "reqId": "String"
+   },
+   "endAliases": {}
+  },
+  "ConjugatedPortDefinition": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "isAbstract",
+    "isIndividual",
+    "isSufficient",
+    "isVariation"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "isAbstract": "Boolean",
+    "isIndividual": "Boolean",
+    "isSufficient": "Boolean",
+    "isVariation": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "ConjugatedPortTyping": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName"
+   ],
+   "ends": [
+    "conjugatedPortDefinition",
+    "general",
+    "type"
+   ],
+   "types": {
+    "aliasIds": "String",
+    "conjugatedPortDefinition": "ConjugatedPortDefinition",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "general": "Type",
+    "type": "Type"
+   },
+   "endAliases": {
+    "general": "conjugatedPortDefinition",
+    "type": "conjugatedPortDefinition"
+   },
+   "sourceEnd": {
+    "property": "typedFeature",
+    "type": "Feature",
+    "ownerType": "Type"
+   }
+  },
+  "Conjugation": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName"
+   ],
+   "ends": [
+    "originalType"
+   ],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "originalType": "Type"
+   },
+   "endAliases": {},
+   "sourceEnd": {
+    "property": "conjugatedType",
+    "type": "Type",
+    "ownerType": "Type"
+   }
+  },
+  "ConnectionDefinition": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "isAbstract",
+    "isIndividual",
+    "isSufficient",
+    "isVariation"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "isAbstract": "Boolean",
+    "isIndividual": "Boolean",
+    "isSufficient": "Boolean",
+    "isVariation": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "ConnectionUsage": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isIndividual",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation",
+    "portionKind"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isIndividual": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean",
+    "portionKind": "PortionKind"
+   },
+   "endAliases": {}
+  },
+  "Connector": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariable"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariable": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "ConnectorAsUsage": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "ConstraintDefinition": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "isAbstract",
+    "isIndividual",
+    "isSufficient",
+    "isVariation"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "isAbstract": "Boolean",
+    "isIndividual": "Boolean",
+    "isSufficient": "Boolean",
+    "isVariation": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "ConstraintUsage": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isIndividual",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation",
+    "portionKind"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isIndividual": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean",
+    "portionKind": "PortionKind"
+   },
+   "endAliases": {}
+  },
+  "ConstructorExpression": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariable"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariable": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "ControlNode": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isIndividual",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation",
+    "portionKind"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isIndividual": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean",
+    "portionKind": "PortionKind"
+   },
+   "endAliases": {}
+  },
+  "CrossSubsetting": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName"
+   ],
+   "ends": [
+    "crossedFeature",
+    "general",
+    "subsettedFeature"
+   ],
+   "types": {
+    "aliasIds": "String",
+    "crossedFeature": "Feature",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "general": "Type",
+    "subsettedFeature": "Feature"
+   },
+   "endAliases": {
+    "general": "crossedFeature",
+    "subsettedFeature": "crossedFeature"
+   },
+   "sourceEnd": {
+    "property": "crossingFeature",
+    "type": "Feature",
+    "ownerType": "Type"
+   }
+  },
+  "DataType": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "isAbstract",
+    "isSufficient"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "isAbstract": "Boolean",
+    "isSufficient": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "DecisionNode": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isIndividual",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation",
+    "portionKind"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isIndividual": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean",
+    "portionKind": "PortionKind"
+   },
+   "endAliases": {}
+  },
+  "Definition": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "isAbstract",
+    "isSufficient",
+    "isVariation"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "isAbstract": "Boolean",
+    "isSufficient": "Boolean",
+    "isVariation": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "Dependency": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String"
+   },
+   "endAliases": {},
+   "sourceEnd": {
+    "property": "client",
+    "type": "Element",
+    "ownerType": "Element"
+   }
+  },
+  "Differencing": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName"
+   ],
+   "ends": [
+    "differencingType"
+   ],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "differencingType": "Type"
+   },
+   "endAliases": {}
+  },
+  "Disjoining": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName"
+   ],
+   "ends": [
+    "disjoiningType"
+   ],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "disjoiningType": "Type"
+   },
+   "endAliases": {},
+   "sourceEnd": {
+    "property": "typeDisjoined",
+    "type": "Type",
+    "ownerType": "Type"
+   }
+  },
+  "Documentation": {
+   "settable": [
+    "aliasIds",
+    "body",
+    "declaredName",
+    "declaredShortName",
+    "locale"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "body": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "locale": "String"
+   },
+   "endAliases": {}
+  },
+  "Element": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String"
+   },
+   "endAliases": {}
+  },
+  "ElementFilterMembership": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "visibility"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "visibility": "VisibilityKind"
+   },
+   "endAliases": {}
+  },
+  "EndFeatureMembership": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "visibility"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "visibility": "VisibilityKind"
+   },
+   "endAliases": {}
+  },
+  "EnumerationDefinition": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "isAbstract",
+    "isSufficient",
+    "isVariation"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "isAbstract": "Boolean",
+    "isSufficient": "Boolean",
+    "isVariation": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "EnumerationUsage": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "EventOccurrenceUsage": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isIndividual",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation",
+    "portionKind"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isIndividual": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean",
+    "portionKind": "PortionKind"
+   },
+   "endAliases": {}
+  },
+  "ExhibitStateUsage": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isIndividual",
+    "isOrdered",
+    "isParallel",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation",
+    "portionKind"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isIndividual": "Boolean",
+    "isOrdered": "Boolean",
+    "isParallel": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean",
+    "portionKind": "PortionKind"
+   },
+   "endAliases": {}
+  },
+  "Expose": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "isImportAll",
+    "isRecursive",
+    "visibility"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "isImportAll": "Boolean",
+    "isRecursive": "Boolean",
+    "visibility": "VisibilityKind"
+   },
+   "endAliases": {}
+  },
+  "Expression": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariable"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariable": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "Feature": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariable"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariable": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "FeatureChainExpression": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariable",
+    "operator"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariable": "Boolean",
+    "operator": "String"
+   },
+   "endAliases": {}
+  },
+  "FeatureChaining": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName"
+   ],
+   "ends": [
+    "chainingFeature"
+   ],
+   "types": {
+    "aliasIds": "String",
+    "chainingFeature": "Feature",
+    "declaredName": "String",
+    "declaredShortName": "String"
+   },
+   "endAliases": {}
+  },
+  "FeatureInverting": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName"
+   ],
+   "ends": [
+    "invertingFeature"
+   ],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "invertingFeature": "Feature"
+   },
+   "endAliases": {},
+   "sourceEnd": {
+    "property": "featureInverted",
+    "type": "Feature",
+    "ownerType": "Feature"
+   }
+  },
+  "FeatureMembership": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "visibility"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "visibility": "VisibilityKind"
+   },
+   "endAliases": {}
+  },
+  "FeatureReferenceExpression": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariable"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariable": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "FeatureTyping": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName"
+   ],
+   "ends": [
+    "general",
+    "type"
+   ],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "general": "Type",
+    "type": "Type"
+   },
+   "endAliases": {
+    "general": "type"
+   },
+   "sourceEnd": {
+    "property": "typedFeature",
+    "type": "Feature",
+    "ownerType": "Type"
+   }
+  },
+  "FeatureValue": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "isDefault",
+    "isInitial",
+    "visibility"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "isDefault": "Boolean",
+    "isInitial": "Boolean",
+    "visibility": "VisibilityKind"
+   },
+   "endAliases": {}
+  },
+  "Flow": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariable"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariable": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "FlowDefinition": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "isAbstract",
+    "isIndividual",
+    "isSufficient",
+    "isVariation"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "isAbstract": "Boolean",
+    "isIndividual": "Boolean",
+    "isSufficient": "Boolean",
+    "isVariation": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "FlowEnd": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariable"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariable": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "FlowUsage": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isIndividual",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation",
+    "portionKind"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isIndividual": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean",
+    "portionKind": "PortionKind"
+   },
+   "endAliases": {}
+  },
+  "ForLoopActionUsage": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isIndividual",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation",
+    "portionKind"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isIndividual": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean",
+    "portionKind": "PortionKind"
+   },
+   "endAliases": {}
+  },
+  "ForkNode": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isIndividual",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation",
+    "portionKind"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isIndividual": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean",
+    "portionKind": "PortionKind"
+   },
+   "endAliases": {}
+  },
+  "FramedConcernMembership": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "kind",
+    "visibility"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "kind": "RequirementConstraintKind",
+    "visibility": "VisibilityKind"
+   },
+   "endAliases": {}
+  },
+  "Function": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "isAbstract",
+    "isSufficient"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "isAbstract": "Boolean",
+    "isSufficient": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "IfActionUsage": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isIndividual",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation",
+    "portionKind"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isIndividual": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean",
+    "portionKind": "PortionKind"
+   },
+   "endAliases": {}
+  },
+  "Import": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "isImportAll",
+    "isRecursive",
+    "visibility"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "isImportAll": "Boolean",
+    "isRecursive": "Boolean",
+    "visibility": "VisibilityKind"
+   },
+   "endAliases": {}
+  },
+  "IncludeUseCaseUsage": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isIndividual",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation",
+    "portionKind"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isIndividual": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean",
+    "portionKind": "PortionKind"
+   },
+   "endAliases": {}
+  },
+  "IndexExpression": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariable",
+    "operator"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariable": "Boolean",
+    "operator": "String"
+   },
+   "endAliases": {}
+  },
+  "InstantiationExpression": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariable"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariable": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "Interaction": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "isAbstract",
+    "isSufficient"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "isAbstract": "Boolean",
+    "isSufficient": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "InterfaceDefinition": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "isAbstract",
+    "isIndividual",
+    "isSufficient",
+    "isVariation"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "isAbstract": "Boolean",
+    "isIndividual": "Boolean",
+    "isSufficient": "Boolean",
+    "isVariation": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "InterfaceUsage": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isIndividual",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation",
+    "portionKind"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isIndividual": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean",
+    "portionKind": "PortionKind"
+   },
+   "endAliases": {}
+  },
+  "Intersecting": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName"
+   ],
+   "ends": [
+    "intersectingType"
+   ],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "intersectingType": "Type"
+   },
+   "endAliases": {}
+  },
+  "Invariant": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isNegated",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariable"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isNegated": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariable": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "InvocationExpression": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariable"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariable": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "ItemDefinition": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "isAbstract",
+    "isIndividual",
+    "isSufficient",
+    "isVariation"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "isAbstract": "Boolean",
+    "isIndividual": "Boolean",
+    "isSufficient": "Boolean",
+    "isVariation": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "ItemUsage": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isIndividual",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation",
+    "portionKind"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isIndividual": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean",
+    "portionKind": "PortionKind"
+   },
+   "endAliases": {}
+  },
+  "JoinNode": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isIndividual",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation",
+    "portionKind"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isIndividual": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean",
+    "portionKind": "PortionKind"
+   },
+   "endAliases": {}
+  },
+  "LibraryPackage": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "isStandard"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "isStandard": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "LiteralBoolean": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariable",
+    "value"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariable": "Boolean",
+    "value": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "LiteralExpression": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariable"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariable": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "LiteralInfinity": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariable"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariable": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "LiteralInteger": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariable",
+    "value"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariable": "Boolean",
+    "value": "Integer"
+   },
+   "endAliases": {}
+  },
+  "LiteralRational": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariable",
+    "value"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariable": "Boolean",
+    "value": "Real"
+   },
+   "endAliases": {}
+  },
+  "LiteralString": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariable",
+    "value"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariable": "Boolean",
+    "value": "String"
+   },
+   "endAliases": {}
+  },
+  "LoopActionUsage": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isIndividual",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation",
+    "portionKind"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isIndividual": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean",
+    "portionKind": "PortionKind"
+   },
+   "endAliases": {}
+  },
+  "Membership": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "memberName",
+    "memberShortName",
+    "visibility"
+   ],
+   "ends": [
+    "memberElement"
+   ],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "memberElement": "Element",
+    "memberName": "String",
+    "memberShortName": "String",
+    "visibility": "VisibilityKind"
+   },
+   "endAliases": {}
+  },
+  "MembershipExpose": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "isImportAll",
+    "isRecursive",
+    "visibility"
+   ],
+   "ends": [
+    "importedMembership"
+   ],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "importedMembership": "Membership",
+    "isImportAll": "Boolean",
+    "isRecursive": "Boolean",
+    "visibility": "VisibilityKind"
+   },
+   "endAliases": {}
+  },
+  "MembershipImport": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "isImportAll",
+    "isRecursive",
+    "visibility"
+   ],
+   "ends": [
+    "importedMembership"
+   ],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "importedMembership": "Membership",
+    "isImportAll": "Boolean",
+    "isRecursive": "Boolean",
+    "visibility": "VisibilityKind"
+   },
+   "endAliases": {}
+  },
+  "MergeNode": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isIndividual",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation",
+    "portionKind"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isIndividual": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean",
+    "portionKind": "PortionKind"
+   },
+   "endAliases": {}
+  },
+  "Metaclass": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "isAbstract",
+    "isSufficient"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "isAbstract": "Boolean",
+    "isSufficient": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "MetadataAccessExpression": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariable"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariable": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "MetadataDefinition": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "isAbstract",
+    "isIndividual",
+    "isSufficient",
+    "isVariation"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "isAbstract": "Boolean",
+    "isIndividual": "Boolean",
+    "isSufficient": "Boolean",
+    "isVariation": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "MetadataFeature": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariable"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariable": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "MetadataUsage": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isIndividual",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation",
+    "portionKind"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isIndividual": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean",
+    "portionKind": "PortionKind"
+   },
+   "endAliases": {}
+  },
+  "Multiplicity": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariable"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariable": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "MultiplicityRange": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariable"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariable": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "Namespace": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String"
+   },
+   "endAliases": {}
+  },
+  "NamespaceExpose": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "isImportAll",
+    "isRecursive",
+    "visibility"
+   ],
+   "ends": [
+    "importedNamespace"
+   ],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "importedNamespace": "Namespace",
+    "isImportAll": "Boolean",
+    "isRecursive": "Boolean",
+    "visibility": "VisibilityKind"
+   },
+   "endAliases": {}
+  },
+  "NamespaceImport": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "isImportAll",
+    "isRecursive",
+    "visibility"
+   ],
+   "ends": [
+    "importedNamespace"
+   ],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "importedNamespace": "Namespace",
+    "isImportAll": "Boolean",
+    "isRecursive": "Boolean",
+    "visibility": "VisibilityKind"
+   },
+   "endAliases": {}
+  },
+  "NullExpression": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariable"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariable": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "ObjectiveMembership": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "visibility"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "visibility": "VisibilityKind"
+   },
+   "endAliases": {}
+  },
+  "OccurrenceDefinition": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "isAbstract",
+    "isIndividual",
+    "isSufficient",
+    "isVariation"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "isAbstract": "Boolean",
+    "isIndividual": "Boolean",
+    "isSufficient": "Boolean",
+    "isVariation": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "OccurrenceUsage": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isIndividual",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation",
+    "portionKind"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isIndividual": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean",
+    "portionKind": "PortionKind"
+   },
+   "endAliases": {}
+  },
+  "OperatorExpression": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariable",
+    "operator"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariable": "Boolean",
+    "operator": "String"
+   },
+   "endAliases": {}
+  },
+  "OwningMembership": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "visibility"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "visibility": "VisibilityKind"
+   },
+   "endAliases": {}
+  },
+  "Package": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String"
+   },
+   "endAliases": {}
+  },
+  "ParameterMembership": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "visibility"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "visibility": "VisibilityKind"
+   },
+   "endAliases": {}
+  },
+  "PartDefinition": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "isAbstract",
+    "isIndividual",
+    "isSufficient",
+    "isVariation"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "isAbstract": "Boolean",
+    "isIndividual": "Boolean",
+    "isSufficient": "Boolean",
+    "isVariation": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "PartUsage": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isIndividual",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation",
+    "portionKind"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isIndividual": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean",
+    "portionKind": "PortionKind"
+   },
+   "endAliases": {}
+  },
+  "PayloadFeature": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariable"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariable": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "PerformActionUsage": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isIndividual",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation",
+    "portionKind"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isIndividual": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean",
+    "portionKind": "PortionKind"
+   },
+   "endAliases": {}
+  },
+  "PortConjugation": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName"
+   ],
+   "ends": [
+    "originalPortDefinition",
+    "originalType"
+   ],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "originalPortDefinition": "PortDefinition",
+    "originalType": "Type"
+   },
+   "endAliases": {
+    "originalType": "originalPortDefinition"
+   },
+   "sourceEnd": {
+    "property": "conjugatedType",
+    "type": "Type",
+    "ownerType": "Type"
+   }
+  },
+  "PortDefinition": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "isAbstract",
+    "isIndividual",
+    "isSufficient",
+    "isVariation"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "isAbstract": "Boolean",
+    "isIndividual": "Boolean",
+    "isSufficient": "Boolean",
+    "isVariation": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "PortUsage": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isIndividual",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation",
+    "portionKind"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isIndividual": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean",
+    "portionKind": "PortionKind"
+   },
+   "endAliases": {}
+  },
+  "Predicate": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "isAbstract",
+    "isSufficient"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "isAbstract": "Boolean",
+    "isSufficient": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "Redefinition": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName"
+   ],
+   "ends": [
+    "general",
+    "redefinedFeature",
+    "subsettedFeature"
+   ],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "general": "Type",
+    "redefinedFeature": "Feature",
+    "subsettedFeature": "Feature"
+   },
+   "endAliases": {
+    "general": "redefinedFeature",
+    "subsettedFeature": "redefinedFeature"
+   },
+   "sourceEnd": {
+    "property": "redefiningFeature",
+    "type": "Feature",
+    "ownerType": "Type"
+   }
+  },
+  "ReferenceSubsetting": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName"
+   ],
+   "ends": [
+    "general",
+    "referencedFeature",
+    "subsettedFeature"
+   ],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "general": "Type",
+    "referencedFeature": "Feature",
+    "subsettedFeature": "Feature"
+   },
+   "endAliases": {
+    "general": "referencedFeature",
+    "subsettedFeature": "referencedFeature"
+   },
+   "sourceEnd": {
+    "property": "referencingFeature",
+    "type": "Feature",
+    "ownerType": "Type"
+   }
+  },
+  "ReferenceUsage": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "Relationship": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String"
+   },
+   "endAliases": {}
+  },
+  "RenderingDefinition": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "isAbstract",
+    "isIndividual",
+    "isSufficient",
+    "isVariation"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "isAbstract": "Boolean",
+    "isIndividual": "Boolean",
+    "isSufficient": "Boolean",
+    "isVariation": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "RenderingUsage": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isIndividual",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation",
+    "portionKind"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isIndividual": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean",
+    "portionKind": "PortionKind"
+   },
+   "endAliases": {}
+  },
+  "RequirementConstraintMembership": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "kind",
+    "visibility"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "kind": "RequirementConstraintKind",
+    "visibility": "VisibilityKind"
+   },
+   "endAliases": {}
+  },
+  "RequirementDefinition": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "isAbstract",
+    "isIndividual",
+    "isSufficient",
+    "isVariation",
+    "reqId"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "isAbstract": "Boolean",
+    "isIndividual": "Boolean",
+    "isSufficient": "Boolean",
+    "isVariation": "Boolean",
+    "reqId": "String"
+   },
+   "endAliases": {}
+  },
+  "RequirementUsage": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isIndividual",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation",
+    "portionKind",
+    "reqId"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isIndividual": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean",
+    "portionKind": "PortionKind",
+    "reqId": "String"
+   },
+   "endAliases": {}
+  },
+  "RequirementVerificationMembership": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "kind",
+    "visibility"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "kind": "RequirementConstraintKind",
+    "visibility": "VisibilityKind"
+   },
+   "endAliases": {}
+  },
+  "ResultExpressionMembership": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "visibility"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "visibility": "VisibilityKind"
+   },
+   "endAliases": {}
+  },
+  "ReturnParameterMembership": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "visibility"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "visibility": "VisibilityKind"
+   },
+   "endAliases": {}
+  },
+  "SatisfyRequirementUsage": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isIndividual",
+    "isNegated",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation",
+    "portionKind",
+    "reqId"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isIndividual": "Boolean",
+    "isNegated": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean",
+    "portionKind": "PortionKind",
+    "reqId": "String"
+   },
+   "endAliases": {}
+  },
+  "SelectExpression": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariable",
+    "operator"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariable": "Boolean",
+    "operator": "String"
+   },
+   "endAliases": {}
+  },
+  "SendActionUsage": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isIndividual",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation",
+    "portionKind"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isIndividual": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean",
+    "portionKind": "PortionKind"
+   },
+   "endAliases": {}
+  },
+  "Specialization": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName"
+   ],
+   "ends": [
+    "general"
+   ],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "general": "Type"
+   },
+   "endAliases": {},
+   "sourceEnd": {
+    "property": "specific",
+    "type": "Type",
+    "ownerType": "Type"
+   }
+  },
+  "StakeholderMembership": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "visibility"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "visibility": "VisibilityKind"
+   },
+   "endAliases": {}
+  },
+  "StateDefinition": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "isAbstract",
+    "isIndividual",
+    "isParallel",
+    "isSufficient",
+    "isVariation"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "isAbstract": "Boolean",
+    "isIndividual": "Boolean",
+    "isParallel": "Boolean",
+    "isSufficient": "Boolean",
+    "isVariation": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "StateSubactionMembership": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "kind",
+    "visibility"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "kind": "StateSubactionKind",
+    "visibility": "VisibilityKind"
+   },
+   "endAliases": {}
+  },
+  "StateUsage": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isIndividual",
+    "isOrdered",
+    "isParallel",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation",
+    "portionKind"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isIndividual": "Boolean",
+    "isOrdered": "Boolean",
+    "isParallel": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean",
+    "portionKind": "PortionKind"
+   },
+   "endAliases": {}
+  },
+  "Step": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariable"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariable": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "Structure": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "isAbstract",
+    "isSufficient"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "isAbstract": "Boolean",
+    "isSufficient": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "Subclassification": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName"
+   ],
+   "ends": [
+    "general",
+    "superclassifier"
+   ],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "general": "Type",
+    "superclassifier": "Classifier"
+   },
+   "endAliases": {
+    "general": "superclassifier"
+   },
+   "sourceEnd": {
+    "property": "subclassifier",
+    "type": "Classifier",
+    "ownerType": "Type"
+   }
+  },
+  "SubjectMembership": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "visibility"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "visibility": "VisibilityKind"
+   },
+   "endAliases": {}
+  },
+  "Subsetting": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName"
+   ],
+   "ends": [
+    "general",
+    "subsettedFeature"
+   ],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "general": "Type",
+    "subsettedFeature": "Feature"
+   },
+   "endAliases": {
+    "general": "subsettedFeature"
+   },
+   "sourceEnd": {
+    "property": "subsettingFeature",
+    "type": "Feature",
+    "ownerType": "Type"
+   }
+  },
+  "Succession": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariable"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariable": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "SuccessionAsUsage": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "SuccessionFlow": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariable"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariable": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "SuccessionFlowUsage": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isIndividual",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation",
+    "portionKind"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isIndividual": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean",
+    "portionKind": "PortionKind"
+   },
+   "endAliases": {}
+  },
+  "TerminateActionUsage": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isIndividual",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation",
+    "portionKind"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isIndividual": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean",
+    "portionKind": "PortionKind"
+   },
+   "endAliases": {}
+  },
+  "TextualRepresentation": {
+   "settable": [
+    "aliasIds",
+    "body",
+    "declaredName",
+    "declaredShortName",
+    "language"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "body": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "language": "String"
+   },
+   "endAliases": {}
+  },
+  "TransitionFeatureMembership": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "kind",
+    "visibility"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "kind": "TransitionFeatureKind",
+    "visibility": "VisibilityKind"
+   },
+   "endAliases": {}
+  },
+  "TransitionUsage": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isIndividual",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation",
+    "portionKind"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isIndividual": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean",
+    "portionKind": "PortionKind"
+   },
+   "endAliases": {}
+  },
+  "TriggerInvocationExpression": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariable",
+    "kind"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariable": "Boolean",
+    "kind": "TriggerKind"
+   },
+   "endAliases": {}
+  },
+  "Type": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "isAbstract",
+    "isSufficient"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "isAbstract": "Boolean",
+    "isSufficient": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "TypeFeaturing": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName"
+   ],
+   "ends": [
+    "featuringType"
+   ],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "featuringType": "Type"
+   },
+   "endAliases": {},
+   "sourceEnd": {
+    "property": "featureOfType",
+    "type": "Feature",
+    "ownerType": "Feature"
+   }
+  },
+  "Unioning": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName"
+   ],
+   "ends": [
+    "unioningType"
+   ],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "unioningType": "Type"
+   },
+   "endAliases": {}
+  },
+  "Usage": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "UseCaseDefinition": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "isAbstract",
+    "isIndividual",
+    "isSufficient",
+    "isVariation"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "isAbstract": "Boolean",
+    "isIndividual": "Boolean",
+    "isSufficient": "Boolean",
+    "isVariation": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "UseCaseUsage": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isIndividual",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation",
+    "portionKind"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isIndividual": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean",
+    "portionKind": "PortionKind"
+   },
+   "endAliases": {}
+  },
+  "VariantMembership": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "visibility"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "visibility": "VisibilityKind"
+   },
+   "endAliases": {}
+  },
+  "VerificationCaseDefinition": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "isAbstract",
+    "isIndividual",
+    "isSufficient",
+    "isVariation"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "isAbstract": "Boolean",
+    "isIndividual": "Boolean",
+    "isSufficient": "Boolean",
+    "isVariation": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "VerificationCaseUsage": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isIndividual",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation",
+    "portionKind"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isIndividual": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean",
+    "portionKind": "PortionKind"
+   },
+   "endAliases": {}
+  },
+  "ViewDefinition": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "isAbstract",
+    "isIndividual",
+    "isSufficient",
+    "isVariation"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "isAbstract": "Boolean",
+    "isIndividual": "Boolean",
+    "isSufficient": "Boolean",
+    "isVariation": "Boolean"
+   },
+   "endAliases": {}
+  },
+  "ViewRenderingMembership": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "visibility"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "visibility": "VisibilityKind"
+   },
+   "endAliases": {}
+  },
+  "ViewUsage": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isIndividual",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation",
+    "portionKind"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isIndividual": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean",
+    "portionKind": "PortionKind"
+   },
+   "endAliases": {}
+  },
+  "ViewpointDefinition": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "isAbstract",
+    "isIndividual",
+    "isSufficient",
+    "isVariation",
+    "reqId"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "isAbstract": "Boolean",
+    "isIndividual": "Boolean",
+    "isSufficient": "Boolean",
+    "isVariation": "Boolean",
+    "reqId": "String"
+   },
+   "endAliases": {}
+  },
+  "ViewpointUsage": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isIndividual",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation",
+    "portionKind",
+    "reqId"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isIndividual": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean",
+    "portionKind": "PortionKind",
+    "reqId": "String"
+   },
+   "endAliases": {}
+  },
+  "WhileLoopActionUsage": {
+   "settable": [
+    "aliasIds",
+    "declaredName",
+    "declaredShortName",
+    "direction",
+    "isAbstract",
+    "isComposite",
+    "isConstant",
+    "isDerived",
+    "isEnd",
+    "isIndividual",
+    "isOrdered",
+    "isPortion",
+    "isSufficient",
+    "isUnique",
+    "isVariation",
+    "portionKind"
+   ],
+   "ends": [],
+   "types": {
+    "aliasIds": "String",
+    "declaredName": "String",
+    "declaredShortName": "String",
+    "direction": "FeatureDirectionKind",
+    "isAbstract": "Boolean",
+    "isComposite": "Boolean",
+    "isConstant": "Boolean",
+    "isDerived": "Boolean",
+    "isEnd": "Boolean",
+    "isIndividual": "Boolean",
+    "isOrdered": "Boolean",
+    "isPortion": "Boolean",
+    "isSufficient": "Boolean",
+    "isUnique": "Boolean",
+    "isVariation": "Boolean",
+    "portionKind": "PortionKind"
+   },
+   "endAliases": {}
+  }
+ }
+}

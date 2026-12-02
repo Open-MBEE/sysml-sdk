@@ -114,7 +114,7 @@ public sealed class EngineProcess : IEngineTransport
 
 /// <summary>An engine behind the backend contract, over an <see cref="IEngineTransport"/>: a process
 /// (<see cref="Start"/>) or another transport (<see cref="Open"/>). Not thread-safe.</summary>
-public class EngineBackend : IBackend, IDisposable
+public class EngineBackend : IBackend, IEditBackend, IDisposable
 {
     public const int Protocol = 1;
 
@@ -222,6 +222,7 @@ public class EngineBackend : IBackend, IDisposable
             throw kind switch
             {
                 "gone" => new GoneException(message),
+                "pending" => new PendingException(message),
                 "notApplicable" => new NotApplicable(message),
                 "refused" => new NotAnsweredException($"{Engine}: {message}"),
                 "invalid" => new RefusedException($"{Engine}: {message}"),
@@ -258,6 +259,65 @@ public class EngineBackend : IBackend, IDisposable
 
     public IEnumerable<string> AllHandles() =>
         Ask("allHandles")?.EnumerateArray().Select(h => h.GetString()!).ToList() ?? new List<string>();
+
+    // -- edits: the edit contract's requests (docs/engine-protocol.md); an engine that does not edit answers the
+    // first as a command it does not know
+
+    /// <summary>Open an edit on the model that may change the library elements
+    /// <paramref name="libraries"/> covers (none, the default: the model's own elements only).</summary>
+    public void EditBegin(Libraries libraries = Libraries.None)
+    {
+        try
+        {
+            // the field only when it differs from the default, so an engine that predates it opens the edit as before
+            Ask("editBegin", libraries == Libraries.None ? null : new JsonObject { ["libraries"] = LiteralName(libraries) });
+        }
+        catch (SdkException e) when (e.GetType() == typeof(SdkException))  // badRequest: an engine without edits
+        {
+            throw new ReadOnlyException($"{Engine}: this engine does not edit");
+        }
+    }
+
+    /// <summary>Drop the open edit's changes and close it.</summary>
+    public void EditAbort() => Ask("editAbort");
+
+    /// <summary>Collect a value for a feature in a namespace (the value as JSON).</summary>
+    public void EditCreateValue(string feature, string valueJson, bool? isDefault, bool? isInitial, string? place) =>
+        Ask("editCreateValue", new JsonObject
+        {
+            ["h"] = feature, ["value"] = JsonNode.Parse(valueJson), ["isDefault"] = isDefault, ["isInitial"] = isInitial,
+            ["place"] = place,
+        });
+
+    /// <summary>Collect the removal of a feature's value in a namespace.</summary>
+    public void EditClearValue(string feature, string? place) =>
+        Ask("editClearValue", new JsonObject { ["h"] = feature, ["place"] = place });
+
+    /// <summary>Collect the setting of a property or an end (the value as JSON).</summary>
+    public void EditSet(string element, string property, string valueJson) =>
+        Ask("editSet", new JsonObject { ["h"] = element, ["property"] = property, ["value"] = JsonNode.Parse(valueJson) });
+
+    /// <summary>Create an element; its handle, pending until the commit.</summary>
+    public string EditNewOwned(string owner, string containment, string metaclass, string propertiesJson) =>
+        Ask("editNewOwned", new JsonObject
+        {
+            ["owner"] = owner, ["containment"] = containment, ["metaclass"] = metaclass, ["properties"] = JsonNode.Parse(propertiesJson),
+        })?.GetString() ?? throw new BackendException($"{Engine} gave the new element no handle");
+
+    /// <summary>Take back the element the open edit created last.</summary>
+    public void EditDiscard(string element) => Ask("editDiscard", new JsonObject { ["h"] = element });
+
+    /// <summary>Collect the removal of an element of the model.</summary>
+    public void EditRemove(string element) => Ask("editRemove", new JsonObject { ["h"] = element });
+
+    /// <summary>The references to an element in the model as it is, as JSON.</summary>
+    public string ReferencesTo(string element) => Ask("referencesTo", new JsonObject { ["h"] = element })?.GetRawText() ?? "[]";
+
+    /// <summary>What committing would do, as the report's JSON.</summary>
+    public string EditCheck() => Ask("editCheck")?.GetRawText() ?? "{}";
+
+    /// <summary>Commit the open edit; the report's JSON.</summary>
+    public string EditCommit() => Ask("editCommit")?.GetRawText() ?? "{}";
 
     /// <summary>A specification operation, evaluated by the engine. Elements are passed as
     /// references, collections element by element.</summary>
@@ -321,12 +381,17 @@ public class EngineBackend : IBackend, IDisposable
         for (var i = 0; i < member.ParamNames.Length; i++)
             named[member.ParamNames[i]] = args[i] switch
             {
-                Scope s => JsonValue.Create(s.ToString().ToLowerInvariant()),
-                VisibilityFilter v => JsonValue.Create(v.ToString().ToLowerInvariant()),
+                Scope s => LiteralName(s),
+                VisibilityFilter v => LiteralName(v),
+                Libraries l => LiteralName(l),
                 var a => Argument(a),
             };
         return named;
     }
+
+    /// <summary>An enumeration literal as the protocol passes it: its name (<c>"owned"</c>, <c>"public"</c>,
+    /// <c>"user"</c>).</summary>
+    private static JsonNode LiteralName(Enum literal) => JsonValue.Create(literal.ToString().ToLowerInvariant());
 
     private static JsonNode? Argument(object? a) => a switch
     {

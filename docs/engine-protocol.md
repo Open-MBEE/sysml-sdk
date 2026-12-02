@@ -33,15 +33,40 @@ Every request has an `id` (echoed in the answer) and a `cmd`:
 | `metaclass` | `h` | the element's metaclass name |
 | `elementId` | `h` | the element's id, or null |
 | `get` | `h`, `prop` (a property's specification name) | the value |
-| `call` | `h`, `op` (an operation's specification name), `args` (in the declaration's order) | the result |
-| `find` | `h`, `member` (a convenience member's name, as in `convenience.json`), `args` (by parameter name; a scope or visibility filter as its literal, `"owned"`, `"public"`) | the result: a literal as `{"integer": 4}`, `{"real": 0.5}`, `{"boolean": true}`, `{"string": "a"}` or `{"unbounded": true}`; an unbounded upper bound as `"*"`; a name-keyed map as a list of `[name, element]` pairs, in order |
+| `call` | `h`, `op` (an operation's specification name), `args` (in the declaration's order) | the result; an UnlimitedNatural's `*` as `"*"` |
+| `find` | `h`, `member` (a convenience member's name, as in `convenience.json`), `args` (by parameter name; a scope, visibility filter or libraries setting as its literal, `"owned"`, `"public"`, `"user"`) | the result: a literal as `{"integer": 4}`, `{"real": 0.5}`, `{"boolean": true}`, `{"string": "a"}` or `{"unbounded": true}`; an unbounded upper bound as `"*"`; a name-keyed map as a list of `[name, element]` pairs, in order; a quantity as `{"number": <a literal>, "unit": <an element or null>}` |
 | `findEach` | `hs` (handles), `member`, `args` (as for `find`) | a list with `find`'s result for each element, in order; the first element that fails fails the request, its handle in the message |
 | `resolve` | `name` (a qualified name) | a handle, or null |
 | `allHandles` | | the handles of the model's elements (not the library's) |
 | `diagnostics` | | an object of engine-specific facts about how the engine has answered so far; optional (an engine without it answers `badRequest`). The Pilot engine's: how it answers the convenience members (`mode`), and, when it checks one body against another, counts per member |
+| `unload` | | null: the model is dropped, its handles are no longer known, and the engine waits for another `open`; optional (an engine without it answers `badRequest`). The Pilot engine keeps its standard library loaded for the next model |
 | `close` | | null |
 
-An engine reads one model: `open` comes once, first.
+An engine reads one model at a time: `open` comes first, and again only after `unload`.
+
+### Edits
+
+An engine that edits its model answers the edit contract's requests (`edit.toml` in the SDK's sources); one that
+does not answers the first, `editBegin`, as a command it does not know, and the SDK raises `ReadOnly`. An edit
+collects changes; `editCheck` reports what committing them would do and changes nothing; `editCommit` applies
+all of them or none. Values and properties are JSON as the edit layer passes them in every language: a value
+tagged by its kind (`{"integer": "-5"}`, `{"real": "0.5"}`, `{"boolean": true}`, `{"string": "s"}`,
+`{"null": true}`, `{"quantity": {"number": {"integer": "1500"}, "unit": handle}}`, `{"reference": handle}`), a
+property as its value (an element as `{"@id": handle}`).
+
+| `cmd` | Fields | Answer (`ok`) |
+|---|---|---|
+| `editBegin` | `libraries` (optional: `none`, the default, the model's own elements only; `user`, a user's library packages too; `all`, the standard library too) | null; `invalid` while an edit is open. A change to a library element the edit's `libraries` does not cover answers `invalid` |
+| `editCreateValue` | `h` (the feature), `value`, `isDefault` and `isInitial` (Booleans, or null to keep the replaced value's kind), `place` (the namespace the value is given in) | null |
+| `editClearValue` | `h`, `place` | null |
+| `editSet` | `h`, `property` (a settable property or a relationship end), `value` | null |
+| `editNewOwned` | `owner`, `containment` (`ownedRelationship` or `ownedRelatedElement`), `metaclass`, `properties` (an object, as `editSet` takes values) | the new element's handle, pending until the commit |
+| `editDiscard` | `h` (the element the edit created last, which nothing in it names) | null |
+| `editRemove` | `h` (an element of the model) | null; at the commit the element goes, with what it owns and the membership that declares it, and a reference left to it from an element that stays refuses the commit |
+| `referencesTo` | `h` | the references to the element in the model as it is (an open edit's changes not applied), not those of implied relationships: `[{"referrer": handle, "property": name}, ...]`, the element that carries each and the property it feeds |
+| `editCheck` | | the report a commit would give: `{"textEdits": [...], "created": [], "removed": [elementId, ...], "findings": [...], "moved": [...]}` (a moved reference's `newTarget` null where the commit creates it) |
+| `editCommit` | | the report: `textEdits` (`{"file", "start", "end", "text"}`, UTF-8 byte offsets; empty for an engine that writes no text), `created` (handles), `removed` (elementIds), `findings` (`{"rule", "element": handle or null, "message"}`), `moved` (`{"referrer", "property", "oldTarget", "newTarget"}`, handles: the references the commit moved, a redefinition that comes to redefine the feature a created redefinition puts in its place; absent is none) |
+| `editAbort` | | null; the elements the edit was creating are gone |
 
 ## Values
 
@@ -62,6 +87,7 @@ An answer is `{"id": <id>, "ok": <value>}` or `{"id": <id>, "error": {"kind": "<
 | `invalid` | a convenience member gives no answer here by its contract (the literal of an expression that is not one) | raises `Refused`, a `NotAnswered` |
 | `unresolved` | the value refers to an element the engine could not resolve | raises `UnresolvedReference` |
 | `gone` | no element has this handle | raises `Gone` |
+| `pending` | the element is one the open edit creates: it is read after the commit | raises `Pending` |
 | `failed` | the engine failed while answering | raises `BackendError` |
 | `unavailable` | the engine cannot run (not installed, no runtime) | raises `BackendError` |
 | `badRequest` | a request the protocol does not define, or out of order | raises the SDK's base error |

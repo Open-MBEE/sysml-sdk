@@ -8,7 +8,8 @@ beside this repository (../sysml-toolkit, or --toolkit), whose SysML-v2-Release 
 specification's Annex A model and the standard library:
 
   - every property of every element of the Annex A model read through the SysML Toolkit, by
-    outcome (value, empty, refused, unresolved), counted as python/tests/test_annex_a.py counts
+    outcome (value, empty, refused, unresolved, invalid: the SysML Toolkit built that part against the
+    metamodel), counted as python/tests/test_annex_a.py counts
     them, and among them the references that do not resolve (relationships whose `target` does
     not);
   - the operation declarations the SysML Toolkit runs: those its operation entry point has a body
@@ -38,7 +39,7 @@ sys.path.insert(0, str(ROOT / "python"))
 
 from naming import PYTHON_MODULE  # noqa: E402
 
-OUTCOMES = ("value", "empty", "refused", "unresolved")
+OUTCOMES = ("value", "empty", "refused", "unresolved", "invalid")
 
 
 def reads(toolkit: Path) -> tuple[int, Counter, int]:
@@ -65,6 +66,9 @@ def reads(toolkit: Path) -> tuple[int, Counter, int]:
             except sdk.UnresolvedReference:
                 counts["unresolved"] += 1
                 unresolved_targets += name == "target"
+                continue
+            except sdk.InvalidModel:
+                counts["invalid"] += 1
                 continue
             counts["empty" if v in (None, [], "") else "value"] += 1
     return len(elements), counts, unresolved_targets
@@ -140,6 +144,8 @@ def main() -> None:
          rf"\g<1>{thousands(counts['refused'])}\g<2>"),
         ("the unresolved references", r"(\| a reference that does not resolve \| )[\d,]+( \|)",
          rf"\g<1>{thousands(counts['unresolved'])}\g<2>"),
+        ("the ill-typed reads", r"(\| ill-typed: the SysML Toolkit built this part of the model against the metamodel \| )[\d,]+( \|)",
+         rf"\g<1>{thousands(counts['invalid'])}\g<2>"),
         ("the operations the SysML Toolkit runs", r"(the SysML Toolkit evaluates)(\s+)\d+(\s+of the)\s+\d+(\s+operation declarations)",
          rf"\g<1>\g<2>{run}\g<3> {declared}\g<4>"),
     ], a.write)
