@@ -1,10 +1,13 @@
 name: CI
 
-# Pushes to work branches build nothing; a pull request, a push to main or a release branch, a
-# version tag, or a run started by hand (Actions, "Run workflow") does.
+# Pushes to work branches build nothing; a pull request, a push to main, a version tag, or a run
+# started by hand (Actions, "Run workflow") does. A release is checked once, by a run started by hand
+# on its release branch: the pull request from that branch, and the push to main that merges it,
+# carry the same files and build nothing (example-json's condition; every other job needs it or
+# runs only on tags and runs by hand). The version tag's run builds the release.
 on:
   push:
-    branches: [main, "release/**"]
+    branches: [main]
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
@@ -21,6 +24,10 @@ jobs:
   # pin or anything that shapes them changes, and every job that reads payloads downloads them. A
   # version tag also packages the library JSON as a release asset.
   example-json:
+    if: >-
+      !(github.event_name == 'pull_request' && startsWith(github.head_ref, 'release/')) &&
+      !(github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+        contains(github.event.head_commit.message, '/release/v'))
     runs-on: ubuntu-latest
     defaults:
       run:

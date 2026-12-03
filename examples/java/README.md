@@ -19,7 +19,7 @@ A model is read through one of three backends, with the same interfaces over all
 
 JDK 21 or newer; the jar has no dependencies. Download from the release:
 
-- `sysml-sdk-0.3.0.jar`, to put on the class path. It carries the binding library
+- `sysml-sdk-0.3.1.jar`, to put on the class path. It carries the binding library
   for Windows x64, Linux x64, and macOS on Apple silicon and on Intel, and copies the one for your
   platform into the temporary directory on first use. It also carries the standard library models.
 
@@ -28,8 +28,8 @@ Compile and run against the jar. On JDK 21 the foreign function API is a preview
 `--enable-native-access=ALL-UNNAMED` silences the JDK's warning about native access.
 
 ```sh
-javac --enable-preview --release 21 -cp sysml-sdk-0.3.0.jar ReadModel.java
-java --enable-preview --enable-native-access=ALL-UNNAMED -cp sysml-sdk-0.3.0.jar:. ReadModel    # ; instead of : on Windows
+javac --enable-preview --release 21 -cp sysml-sdk-0.3.1.jar ReadModel.java
+java --enable-preview --enable-native-access=ALL-UNNAMED -cp sysml-sdk-0.3.1.jar:. ReadModel    # ; instead of : on Windows
 ```
 
 ## First: the standard library
@@ -49,7 +49,7 @@ Path libraryJson = StandardLibrary.json();       // the library as JSON, for pay
   first call, checks it against the SHA-256 GitHub states for the file, and keeps it in your user
   cache (`SYSML_CACHE_DIR` moves it); later calls, from any SDK language, read the cache. Nothing is
   downloaded unless you call it.
-- Without access to GitHub, download `sysml_library-0.3.0.zip` from the release, unpack it, and set
+- Without access to GitHub, download `sysml_library-0.3.1.zip` from the release, unpack it, and set
   `SYSML_LIBRARY_JSON` to the `sysml.library.full.json` it holds. Its `sysml.library/` directory is
   the same models the jar carries.
 - The library is under the Eclipse Public License 2.0: see the LICENSE and NOTICE beside it.
@@ -300,9 +300,8 @@ try {
 - Where a member's definition gives no answer, it throws `RefusedException`: `findLiteral()` of an
   expression that is not a literal (`2 * x`, a value with a unit). Where the backend cannot answer
   something the member reads, it throws `NotAnsweredException`, naming what. Today the SysML Toolkit
-  answers 465 of the members' 491 examples; it does not answer `type` on action, state, and other
-  behavioral usages and on enumeration values (which the semantic lists of those kinds read), a
-  metadata usage's `metaclass`, nor the member lists of a definition with a public import in its
+  answers 471 of the members' 491 examples; it does not answer `type` on action, state, and other
+  behavioral usages and on enumeration values (which the semantic lists of those kinds read), nor the member lists of a definition with a public import in its
   body.
 - A member or definition list outside the owned scope is in the backend's order: the specification
   does not define the order of a namespace's memberships.

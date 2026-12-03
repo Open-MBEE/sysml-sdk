@@ -18,7 +18,7 @@ A model is read through one of three backends, with the same elements over all o
 Node 20 or newer, or a browser. Download the package from the release and install it:
 
 ```sh
-npm install ./sysml-0.3.0.tgz
+npm install ./sysml-0.3.1.tgz
 ```
 
 The package carries the SysML Toolkit as WebAssembly and the standard library models; nothing else
@@ -45,7 +45,7 @@ const libraryJson = await standardLibraryJson();   // the library as JSON, for p
   first call, checks it against the SHA-256 GitHub states for the file, and keeps it in your user
   cache (`SYSML_CACHE_DIR` moves it); later calls, from any SDK language, read the cache. Nothing is
   downloaded unless you call it.
-- Without access to GitHub, download `sysml_library-0.3.0.zip` from the release, unpack it, and set
+- Without access to GitHub, download `sysml_library-0.3.1.zip` from the release, unpack it, and set
   `SYSML_LIBRARY_JSON` to the `sysml.library.full.json` it holds. Its `sysml.library/` directory is
   the same models the package carries.
 - In a browser there is no file system: serve the library's files and pass them as
@@ -261,10 +261,8 @@ try {
   documentation.
 - Where a member's definition gives no answer, it throws `Refused`: `findLiteral()` of an expression
   that is not a literal (`2 * x`, a value with a unit). Where the backend cannot answer something
-  the member reads, it throws `NotAnswered`, naming what. Today the SysML Toolkit answers 465 of the
-  members' 491 examples; it does not answer `type` on action, state, and other behavioral usages and
-  on enumeration values (which the semantic lists of those kinds read), a metadata usage's
-  `metaclass`, nor the member lists of a definition with a public import in its body.
+  the member reads, it throws `NotAnswered`, naming what. Today the SysML Toolkit answers 471 of the members' 491 examples; it does not answer `type` on action, state, and other behavioral usages and
+  on enumeration values (which the semantic lists of those kinds read), nor the member lists of a definition with a public import in its body.
 - A member or definition list outside the owned scope is in the backend's order: the specification
   does not define the order of a namespace's memberships.
 - Every member, with its definition, its signature in each language and its examples: the release's

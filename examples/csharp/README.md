@@ -17,8 +17,8 @@ A model is read through one of three backends, with the same interfaces over all
 
 .NET 8 or newer. Download from the release:
 
-- `OpenMBEE.SysML.0.3.0.nupkg`, and add it to your project from the folder that holds it:
-  `dotnet add package OpenMBEE.SysML --version 0.3.0 --source <that folder>`. It carries the
+- `OpenMBEE.SysML.0.3.1.nupkg`, and add it to your project from the folder that holds it:
+  `dotnet add package OpenMBEE.SysML --version 0.3.1 --source <that folder>`. It carries the
   binding library for Windows x64, Linux x64, and macOS on Apple silicon and on
   Intel, and .NET puts the one for your platform beside your program. It also carries the standard
   library models.
@@ -40,7 +40,7 @@ var libraryJson = StandardLibrary.Json();       // the library as JSON, for payl
   first call, checks it against the SHA-256 GitHub states for the file, and keeps it in your user
   cache (`SYSML_CACHE_DIR` moves it); later calls, from any SDK language, read the cache. Nothing is
   downloaded unless you call it.
-- Without access to GitHub, download `sysml_library-0.3.0.zip` from the release, unpack it, and set
+- Without access to GitHub, download `sysml_library-0.3.1.zip` from the release, unpack it, and set
   `SYSML_LIBRARY_JSON` to the `sysml.library.full.json` it holds. Its `sysml.library/` directory is
   the same models the package carries.
 - The library is under the Eclipse Public License 2.0: see the LICENSE and NOTICE beside it.
@@ -266,9 +266,8 @@ catch (NotAnsweredException refusal)
 - Where a member's definition gives no answer, it throws `RefusedException`: `FindLiteral()` of an
   expression that is not a literal (`2 * x`, a value with a unit). Where the backend cannot answer
   something the member reads, it throws `NotAnsweredException`, naming what. Today the SysML Toolkit
-  answers 465 of the members' 491 examples; it does not answer `type` on action, state, and other
-  behavioral usages and on enumeration values (which the semantic lists of those kinds read), a
-  metadata usage's `metaclass`, nor the member lists of a definition with a public import in its
+  answers 471 of the members' 491 examples; it does not answer `type` on action, state, and other
+  behavioral usages and on enumeration values (which the semantic lists of those kinds read), nor the member lists of a definition with a public import in its
   body.
 - A member or definition list outside the owned scope is in the backend's order: the specification
   does not define the order of a namespace's memberships.

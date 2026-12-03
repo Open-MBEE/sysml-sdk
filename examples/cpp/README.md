@@ -19,14 +19,14 @@ A model is read through one of three backends, with the same structs over all of
 
 A C++17 compiler. Download from the release:
 
-- `sysml-sdk-cpp-0.3.0.zip`, and put its `include/` on your include path. For the SysML Toolkit,
+- `sysml-sdk-cpp-0.3.1.zip`, and put its `include/` on your include path. For the SysML Toolkit,
   its `lib/<target>/` holds the binding library for Windows x64, Linux x64, and macOS on Apple
   silicon and on Intel: copy the one for your platform (`sysmlv2_abi.dll`, `libsysmlv2_abi.so` or
   `libsysmlv2_abi.dylib`) beside your executable. Its `sysml.library/` holds the standard library
   models: copy that directory beside your executable too.
 
 ```sh
-g++ -std=c++17 -I sysml-sdk-cpp-0.3.0/include read_model.cpp -o read_model    # add -ldl on Linux, -static with MinGW
+g++ -std=c++17 -I sysml-sdk-cpp-0.3.1/include read_model.cpp -o read_model    # add -ldl on Linux, -static with MinGW
 ```
 
 On macOS on Intel, `sysml/library.hpp` (the standard library at hand) and `sysml/engine.hpp` (the Pilot
@@ -50,7 +50,7 @@ std::string library_json = sysml::standard_library_json();   // the library as J
   environment variable `SYSML_LIBRARY_DIR` names.
 - `standard_library_json()` is the file `SYSML_LIBRARY_JSON` names, else the copy in your user cache
   that the other SDK languages download (`SYSML_CACHE_DIR` moves it). C++ downloads nothing: get it
-  once with another SDK language, or download `sysml_library-0.3.0.zip` from the release, unpack it,
+  once with another SDK language, or download `sysml_library-0.3.1.zip` from the release, unpack it,
   and set `SYSML_LIBRARY_JSON` to the `sysml.library.full.json` it holds.
 - The library is under the Eclipse Public License 2.0: see the LICENSE and NOTICE beside it.
 
@@ -314,9 +314,8 @@ try {
 - Where a member's definition gives no answer, it throws `refused`: `find_literal()` of an
   expression that is not a literal (`2 * x`, a value with a unit). Where the backend cannot answer
   something the member reads, it throws `not_answered`, naming what. Today the SysML Toolkit answers
-  465 of the members' 491 examples; it does not answer `type` on action, state, and other behavioral
-  usages and on enumeration values (which the semantic lists of those kinds read), a metadata
-  usage's `metaclass`, nor the member lists of a definition with a public import in its body.
+  471 of the members' 491 examples; it does not answer `type` on action, state, and other behavioral
+  usages and on enumeration values (which the semantic lists of those kinds read), nor the member lists of a definition with a public import in its body.
 - A member or definition list outside the owned scope is in the backend's order: the specification
   does not define the order of a namespace's memberships.
 - Every member, with its definition, its signature in each language and its examples: the release's

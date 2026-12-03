@@ -29,13 +29,13 @@ value; read around them as described below, or report them.
 - JDK 21 or later. On JDK 21 compile and run with `--enable-preview` (and `--release 21` for
   `javac`): the foreign function API is a preview there; from JDK 22 on leave both out. Add
   `--enable-native-access=ALL-UNNAMED` to silence the native-access warning.
-- Put `sysml-sdk-0.3.0.jar` on the class path; no dependencies, no build tool (the class path
+- Put `sysml-sdk-0.3.1.jar` on the class path; no dependencies, no build tool (the class path
   separator is `;` on Windows, quoted in Git Bash, and `:` elsewhere):
 
   ```sh
-  javac --enable-preview --release 21 -cp sysml-sdk-0.3.0.jar Main.java
-  java --enable-preview --enable-native-access=ALL-UNNAMED -cp "sysml-sdk-0.3.0.jar;." Main   # Windows
-  java --enable-preview --enable-native-access=ALL-UNNAMED -cp sysml-sdk-0.3.0.jar:. Main     # Linux, macOS
+  javac --enable-preview --release 21 -cp sysml-sdk-0.3.1.jar Main.java
+  java --enable-preview --enable-native-access=ALL-UNNAMED -cp "sysml-sdk-0.3.1.jar;." Main   # Windows
+  java --enable-preview --enable-native-access=ALL-UNNAMED -cp sysml-sdk-0.3.1.jar:. Main     # Linux, macOS
   ```
 - The jar carries the binding library for Windows x64, Linux x64, and macOS on Apple
   silicon and on Intel, and copies the one for the running platform into the temporary directory on
@@ -55,7 +55,7 @@ Path libraryJson = StandardLibrary.json();       // the library as JSON, for a p
 `StandardLibrary.json()` downloads the JSON from the SDK's GitHub release on its first call (checked
 against the SHA-256 GitHub states, kept in the user cache; later calls read the cache) and throws
 `LibraryUnavailableException` with instructions when it cannot. Offline, `SYSML_LIBRARY_JSON` names a
-copy (the `sysml.library.full.json` of the release's `sysml_library-0.3.0.zip`). Call only the one
+copy (the `sysml.library.full.json` of the release's `sysml_library-0.3.1.zip`). Call only the one
 the chosen backend needs.
 
 Costs: opening a model with the standard library takes one to three seconds; the SysML Toolkit's
@@ -217,13 +217,11 @@ t.findLowerBound(); t.findUpperBound();   // t's own multiplicity as a Literal; 
   backend cannot answer something the member reads, named in the message
   (`NotImplementedInToolkitException` from the SysML Toolkit).
 - **On the Pilot Implementation** every member answers.
-- **On the SysML Toolkit** (`v0.13.0`), the members answer on the SDK's examples, every scope included,
-  except where the toolkit refuses a property they read, named in the refusal: the semantic lists and
-  tests of actions, states, calculations, cases, flows, allocations, and attributes (the `type` of
-  behavioral usages and enumeration values); `findAppliedMetadata` and `findMemberMetadata` (a metadata usage's
-  `metaclass`); the inherited scope and `Scope.ALL` of a type whose supertype imports into its body
-  (`inheritedMembership`, `membership`); and `findTypeArgument` (an operator expression's
-  `ownedFeature`).
+- **On the SysML Toolkit** (`v0.13.1`), the members answer on the SDK's examples, every scope
+  included, except where the toolkit refuses a property they read, named in the refusal: the
+  semantic lists and tests of actions, states, calculations, cases, flows, and attributes (the
+  `type` of behavioral usages and enumeration values), and the inherited scope and `Scope.ALL` of a
+  type whose supertype imports into its body (`inheritedMembership`, `membership`).
 - `findLowerBound()`/`findUpperBound()` read the type's own multiplicity only; for SysML's default
   and the multiplicity a usage takes from what it redefines, use `multiplicityOf` below.
 - Outside the owned scope, a member or definition list is in the backend's order: the specification
@@ -232,29 +230,30 @@ t.findLowerBound(); t.findUpperBound();   // t's own multiplicity as a Literal; 
 ## When the SysML Toolkit refuses a read (read this before writing queries)
 
 The SysML Toolkit's checked reader answers a property only where it can derive it completely. In
-this release it answers most reads (all but 3.6 % on the specification's Annex A model), refuses a
+this release it answers most reads (all but 2.6 % on the specification's Annex A model), refuses a
 few properties wherever they apply, and refuses some on particular elements, so plan for it:
 
-- **refused wherever they apply (on the Annex A model):** `getFeaturingType()`, `getParameter()`,
-  `getIsModelLevelEvaluable()`, `getIndividualDefinition()`, `getDefaultFeaturingType()`,
-  `getActionDefinition()`, `getStateDefinition()`, `getCalculationDefinition()`,
-  `getFlowDefinition()`, `getEnumerationDefinition()`, a metadata usage's `getMetadataDefinition()`
-  and `getMetaclass()`, `getActorParameter()`, `getStakeholderParameter()`, `getFramedConcern()`,
-  `getObjectiveRequirement()`, `getStep()`, `getExpression()`, `getCalculation()`,
-  `getInteraction()`, `getFlowEnd()`, `getSourceOutputFeature()` and `getTargetInputFeature()`;
-- **refused on some elements:** `getType()`, `getDefinition()` and `getBehavior()` on action,
-  perform action, state, exhibit state, transition, flow, accept, send, allocation and use case
-  usages and on enumeration values, and `getType()` on some parameters and reference usages (use
-  `typesOf` below there); the inherited and imported member lists (`getFeature()`,
-  `getInheritedFeature()`, `getFeatureMembership()`, `getInheritedMembership()`, `getMember()`,
-  `getMembership()`, `getImportedMembership()`, `getInput()`, `getOutput()` and `getEndFeature()`)
-  on a definition with a `public import` in its body, or one that specializes it; on expressions
-  (operator, invocation, feature reference and feature chain expressions, literals) their owned
-  lists (`getOwnedMember()`, `getOwnedFeature()`, `getOwnedMembership()` and `getOwnedElement()`),
-  `getDirectedFeature()` and a literal's `getResult()`; `getResult()` on some requirement,
-  constraint and case usages and on calculation, requirement and case definitions;
+- **refused wherever they apply (on the Annex A model):** `getFeaturingType()`,
+  `getIsModelLevelEvaluable()`, `getDefaultFeaturingType()`, `getActionDefinition()`,
+  `getStateDefinition()`, `getCalculationDefinition()`, `getFlowDefinition()`,
+  `getEnumerationDefinition()`, `getActorParameter()`, `getStakeholderParameter()`,
+  `getFramedConcern()`, `getObjectiveRequirement()`, `getExpression()`, `getCalculation()`,
+  `getInteraction()`, `getSourceOutputFeature()`, and `getTargetInputFeature()`;
+- **refused on some elements:** `getType()`, `getDefinition()`, and `getBehavior()` on action,
+  perform action, state, exhibit state, transition, flow, accept, send, and use case usages and on
+  enumeration values, and `getType()` on some parameters and reference usages (use `typesOf` below
+  there); `getParameter()` and `getDirectedFeature()` on behaviors and on the steps that are not
+  expressions (action, state, transition, flow, accept, and send usages among them);
+  `getIndividualDefinition()` where `getOccurrenceDefinition()` is refused, and a metadata usage's
+  `getMetadataDefinition()` and `getMetaclass()` where its `getType()` is; the inherited and
+  imported member lists (`getFeature()`, `getInheritedFeature()`, `getFeatureMembership()`,
+  `getInheritedMembership()`, `getMember()`, `getMembership()`, `getImportedMembership()`,
+  `getInput()`, `getOutput()`, and `getEndFeature()`) on a definition with a `public import` in its
+  body, or one that specializes it; on a few expressions (some feature reference and constructor
+  expressions, and literals) their owned lists (`getOwnedMember()`, `getOwnedFeature()`,
+  `getOwnedMembership()`, and `getOwnedElement()`), `getResult()`, and `getDirectedFeature()`;
   `getIsImpliedIncluded()`; an end feature's `getIsConstant()`; a connector's `getAssociation()`;
-  `getArgument()` on a type test (`istype`, `@`);
+  `getArgument()` on some expressions, among them type tests (`istype`, `@`);
 - **answered:** everything else, among it the inherited and imported member lists and `getType()` on
   most elements, a connector's ends (`getSourceFeature()`, `getTargetFeature()`, `getConnectorEnd()`
   and `getRelatedFeature()`), `getPayloadParameter()`, `getPayloadType()`, `getSubjectParameter()`,
@@ -675,46 +674,110 @@ above cover the simple cases.
 ## Editing a model
 
 The SysML Toolkit and the Pilot Implementation backends edit; a payload throws `ReadOnlyException`.
-An edit collects changes and commits all or none. Values are data (`Integer`, `Long`, `BigInteger`,
-`Double`, `BigDecimal`, `Boolean`, `String`, null, `new Quantity(number, unit)`, a feature), never
-text: the backend writes its own notation.
+An edit collects changes and applies all of them or none. Values are data, never text: the backend
+writes its own notation and spells each reference where it writes it.
 
 ```java
-Edit edit = model.edit();                                // model.edit(Libraries.USER): a user's library packages too
-edit.createValue(ctx, feature, 1500);                    // feature's value in ctx (its own, or a redefining member's)
-edit.clearValue(ctx, feature);
-element.setDeclaredName("Truck");                        // setters go into the model's open edit; edit.set(e, "prop", v) by name
-AttributeUsage a = edit.createMember(namespace, AttributeUsage.class, Map.of("declaredName", "trim"));   // member + membership
-FeatureTyping t = edit.newOwnedRelationship(a, FeatureTyping.class, Map.of("type", someDefinition));    // what an element owns
-edit.newOwnedRelatedElement(membership, PartUsage.class, Map.of());                                      // what a relationship owns
-edit.remove(element, Cleanup::removeReferringMember);   // with what refers to it; Cleanup::removeReferrer: the relationship only
-EditReport preview = edit.check();                       // what the commit would do; nothing changes; the edit stays open
-EditReport report = edit.commit();                       // or edit.abort()
-report.textEdits(); report.created(); report.removed(); report.findings(); report.moved();
+PartDefinition vehicle = (PartDefinition) model.resolve("Vehicles::Vehicle");
+AttributeUsage mass = vehicle.findAttribute("mass");
+PartUsage car = (PartUsage) model.resolve("Vehicles::myCar");   // a part : SportsCar :> Vehicle
 
-EditReport r = model.edit(e -> element.setDeclaredName("Truck"));   // commits on return, aborts if it throws
+EditReport report = model.edit(edit -> {                 // commits when the lambda returns, aborts if it throws
+    vehicle.createValue(mass, new Quantity(1600, model.resolve("SI::kg")));   // mass's own value (vehicle owns it)
+    mass.createValueIn(car, 1250);                       // in car: `attribute :>> mass = 1250;`, added if missing
+    vehicle.setDeclaredName("Truck");                    // a setter; references to Vehicle follow
+    PartUsage spare = vehicle.createMember(PartUsage.class, Map.of("declaredName", "spare"));   // a member with its membership
+    spare.newOwnedRelationship(FeatureTyping.class, Map.of("type", model.resolve("PartsCatalog::Wheel")));   // part spare : Wheel;
+    vehicle.findPart("tank").remove(Cleanup::removeReferringMember);   // and the connect that refers to it
+    EditReport preview = edit.check();                   // what the commit would do; nothing changes yet
+});
+// report: textEdits(), created(), removed() (ids), findings(), moved()
 ```
 
-- Each change is also a method of the element (`ctx.createValue(feature, v)`, `element.remove(cleanup)`,
-  `namespace.createMember(AttributeUsage.class)`), into the model's open edit or an `Edit` passed last;
-  with neither, `NoOpenEditException`.
-- New elements are pending until the commit (later changes may use them; reading one throws
-  `PendingException`). After a commit, an element held before it is the same element, or throws
-  `GoneException`.
-- `RefusedException`: the contract does not allow the change (a library element the edit's
-  libraries do not cover, a name another member has, an owner of the wrong type for a relationship's
-  source end, a removal of something referred to without a cleanup). `NotAnsweredException`: the
-  backend cannot make it (the SysML Toolkit writes text and does not write everything yet).
-  `RefusedException` extends `NotAnsweredException`: catch it first. Either leaves the model
-  unchanged; a refused commit leaves the edit open (abort it). `IllegalArgumentException`: an
-  argument of the wrong kind (a property the metaclass does not set, a value of the wrong type).
-  `findings()` lists the validation rules the change newly breaks: reported, not refused.
-- The SysML Toolkit writes text: `report.textEdits()` (`TextEdit`: file, UTF-8 byte offsets
-  `start`/`end` into the text before the commit, new `text`) are what to apply to the files, the last
-  offset first. The Pilot Implementation changes its model in memory only: no text edits.
-- Libraries are read-only unless the edit says otherwise: `model.edit(Libraries.USER)` edits a
-  user's library packages, `Libraries.ALL` the standard library too (`model.edit(Libraries.USER,
-  e -> ...)` in the lambda form). `element.findLibraryKind()` says which kind an element is in.
+- **Call forms.** Each change is a method of the edit with its receiver first
+  (`edit.createValue(ctx, feature, value)`, `edit.createMember(ns, PartUsage.class, properties)`,
+  `edit.newOwnedRelationship(owner, FeatureTyping.class, properties)`, `edit.remove(element,
+  cleanup)`, `edit.set(element, "declaredName", value)`; `properties` is a `Map` from property name
+  to value), and a method of the element (`ctx.createValue`, `ctx.clearValue`,
+  `feature.createValueIn(ctx, ...)`, `feature.clearValueIn(ctx)`, `ns.createMember`,
+  `element.newOwnedRelationship`, `relationship.newOwnedRelatedElement`, `element.remove(cleanup)`),
+  which goes into the `Edit` passed as its last argument when given, else the model's open edit;
+  with neither it throws `NoOpenEditException`. The setters (`setDeclaredName`, a typing's
+  `setType`) take no edit: they go into the model's open edit. Without the lambda: `Edit edit =
+  model.edit()`, the changes, then `edit.commit()` (it returns the report) or `edit.abort()`. One
+  edit is open per model at a time (a second `model.edit()` is refused); reads during it see the
+  model as it was before it.
+- **Values.** `Integer`, `Long`, `BigInteger`, `Double`, `BigDecimal` (written exactly), `Boolean`,
+  `String`, null, `new Quantity(number, unit)` (the unit an element such as `SI::kg`, or the unit
+  `findQuantity()` read), or a feature (a reference). In the feature's owner, `ctx.createValue` sets
+  the feature's own value; in another definition or usage that has the feature, the value of its
+  member that redefines it, added when there is none. The overloads with `isDefault` and `isInitial`
+  take them after the value: `ctx.createValue(feature, value, true, null)` writes `default =`,
+  `ctx.createValue(feature, value, null, true)` writes `:=` (null keeps the kind of the value
+  replaced).
+- **Removal.** `remove` takes the element, everything it owns, and its membership. For each element
+  that stays and refers to a removed one, the cleanup is called as `cleanup.clean(edit, referrer,
+  property, removed)` (the referrer is the relationship that carries the reference: a typing, a
+  specialization, a redefinition, an import, a feature chaining): `Cleanup::removeReferrer` removes
+  that relationship (`part car : Vehicle` becomes `part car`), `Cleanup::removeReferringMember` the
+  member declaration holding it, and a lambda `(edit, referrer, property, removed) -> ...` of your
+  own can do either or change the reference (`edit.set(referrer, property, other)`). Without a
+  cleanup, the commit is refused ("still referred to"), and so is `edit.check()`; with one,
+  `edit.check()` shows what a removal takes with it.
+- **New elements are pending** until the commit: later changes in the same edit may use them, and
+  reading one throws `PendingException`. After the commit, every element held before it is the same
+  element (renamed or not), or throws `GoneException` when the commit removed it.
+- **What can be set and created** is generated from the metamodel (`edit-metamodel.json`): every
+  stored, non-derived property and every relationship end. A derived property (`qualifiedName`) has
+  no setter (no `setQualifiedName`; `edit.set(element, "qualifiedName", value)` throws
+  `IllegalArgumentException`); a value of the wrong type (`edit.set(element, "declaredName", 5)`;
+  the setters' parameters are typed), or a metaclass that is not concrete (`Import.class`), throws
+  `IllegalArgumentException`. A port definition's conjugate (`ConjugatedPortDefinition`,
+  `PortConjugation`) is not created (refused): it comes with the port definition.
+- **Refused and not answered.** `RefusedException`: the edit contract does not allow the change (a
+  library element the edit's libraries do not cover, a rename to a name another member has, an owner
+  of the wrong type for a relationship's source end, an element the edit creates given to `remove`,
+  a removal that leaves a reference). Most are thrown when the change is called; a reference left
+  behind is refused at the commit, which leaves the model unchanged and the edit open: abort it (the
+  lambda form aborts it for you). `NotAnsweredException`: the backend cannot make a change the
+  contract allows (below; `NotImplementedInToolkitException` from the SysML Toolkit).
+  `RefusedException` is a `NotAnsweredException`: catch it first. `report.findings()` lists the
+  validation rules the change newly breaks: reported, not refused.
+- **Libraries** are read-only by default: `model.edit(Libraries.USER)` edits a user's library
+  packages, `Libraries.ALL` the standard library too (`model.edit(Libraries.USER, edit -> ...)` in
+  the lambda form). `element.findLibraryKind()` says which kind of library an element is in
+  (`"none"`, `"user"`, or `"standard"`).
+- **Text.** The SysML Toolkit writes the model's text: `report.textEdits()` (each a `TextEdit`: the
+  `file()`, UTF-8 byte offsets `start()` and `end()` into the text before the commit, the new
+  `text()`) are what to apply to the files, the last offset first. The Pilot Implementation changes
+  its model in memory only: its report has no text edits, and nothing reaches your files.
+
+### What a backend does not write yet (`NotAnsweredException`)
+
+On the SysML Toolkit:
+- On an element that already exists, three properties are set: `declaredName`, a comment's `body`
+  (as `/* ... */` reads it back: `"A vehicle. "` is written, `"A vehicle."` is not), and a
+  relationship's end (a typing's `type`, a subsetting's `subsettedFeature`, ...); other properties
+  (`isAbstract`, `direction`, ...) throw `NotAnsweredException`. A new element takes all of them.
+- A new specialization, conjugation, dependency, feature chaining, or the like in an element that
+  already exists. (New members of every kind, with their typings and values, are written, and so are
+  imports and a typing where none is written.)
+- A relationship removed on its own: `Cleanup::removeReferrer`, or removing a typing or an import
+  alone. Use `Cleanup::removeReferringMember`.
+- On an existing declaration, a value keeps the kind of the one it replaces, and a value added where
+  there is none is bound (`=`): `isDefault` or `isInitial` there throw `NotAnsweredException`. A
+  redefining member the edit adds takes any kind.
+- A change that moves a reference (`report.moved()`, a redefinition coming to redefine a new
+  member).
+- Changing one end of a connection writes the connection again: both its ends come back as new
+  elements, and handles to the old ends throw `GoneException`.
+- Member text for a KerML file.
+
+On the Pilot Implementation: no text (in memory only); new elements take the textual notation's
+defaults (a usage composite unless something makes it referential, the default multiplicity, a
+relationship's left-out ends its owner's); an integer value beyond 32 bits throws
+`NotAnsweredException`; a value that refers to an element the open edit creates throws
+`PendingException`.
 
 ## Verify
 

@@ -23,7 +23,7 @@ pip install sysml
 
 The wheels (Windows x64, Linux x64 with glibc 2.28 or later, macOS on Apple silicon and on Intel)
 carry the binding library and the standard library models; nothing else is needed. The release has
-the same wheels to install from a file (`pip install sysml-0.3.0-py3-none-win_amd64.whl`, or
+the same wheels to install from a file (`pip install sysml-0.3.1-py3-none-win_amd64.whl`, or
 `manylinux_2_28_x86_64`, `macosx_11_0_arm64`, `macosx_10_12_x86_64`). On other platforms pip installs
 the source distribution, which reads payloads only.
 
@@ -44,7 +44,7 @@ library_json = standard_library_json()    # the library as JSON, for payloads
   its first call, checks it against the SHA-256 GitHub states for the file, and keeps it in your
   user cache (`SYSML_CACHE_DIR` moves it); later calls, from any SDK language, read the cache.
   Nothing is downloaded unless you call it.
-- Without access to GitHub, download `sysml_library-0.3.0.zip` from the release, unpack it, and set
+- Without access to GitHub, download `sysml_library-0.3.1.zip` from the release, unpack it, and set
   `SYSML_LIBRARY_JSON` to the `sysml.library.full.json` it holds. Its `sysml.library/` directory is
   the same models the wheel carries.
 - The library is under the Eclipse Public License 2.0: see the LICENSE and NOTICE beside it.
@@ -258,9 +258,8 @@ except NotAnswered as refusal:
 - Where a member's definition gives no answer, it raises `Refused`: `find_literal()` of an
   expression that is not a literal (`2 * x`, a value with a unit). Where the backend cannot answer
   something the member reads, it raises `NotAnswered`, naming what. Today the SysML Toolkit answers
-  465 of the members' 491 examples; it does not answer `type` on action, state, and other behavioral
-  usages and on enumeration values (which the semantic lists of those kinds read), a metadata
-  usage's `metaclass`, nor the member lists of a definition with a public import in its body.
+  471 of the members' 491 examples; it does not answer `type` on action, state, and other behavioral
+  usages and on enumeration values (which the semantic lists of those kinds read), nor the member lists of a definition with a public import in its body.
 - A member or definition list outside the owned scope is in the backend's order: the specification
   does not define the order of a namespace's memberships.
 - Every member, with its definition, its signature in each language and its examples: the release's

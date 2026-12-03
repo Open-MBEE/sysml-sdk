@@ -18,7 +18,7 @@ interface inheritance. A model comes from one of three backends:
 
 Besides the specification's members, the interfaces have `Find` convenience members (`FindParts()`,
 `FindPartDefs()`, `FindValue()`, ...) for what takes several steps in the specification, and the
-SysML Toolkit and Pilot Implementation backends edit a model (`model.Edit(...)`, see Editing).
+SysML Toolkit and Pilot Implementation backends edit a model (`model.Edit(...)`, see Editing a model).
 
 The SDK never guesses. A member the SysML Toolkit does not answer throws
 `NotImplementedInToolkitException` with the reason the SysML Toolkit gives; a reference that does
@@ -28,7 +28,7 @@ value; read around them as described below, or report them.
 ## Setup
 
 ```sh
-dotnet add package OpenMBEE.SysML --version 0.3.0 --source <folder with the .nupkg>
+dotnet add package OpenMBEE.SysML --version 0.3.1 --source <folder with the .nupkg>
 ```
 
 `--source` is not saved in the project; for later restores (another machine, a cleared cache), add
@@ -61,7 +61,7 @@ var libraryJson = StandardLibrary.Json();       // the library as JSON, for a pa
 `StandardLibrary.Json()` downloads the JSON from the SDK's GitHub release on its first call (checked
 against the SHA-256 GitHub states, kept in the user cache; later calls read the cache) and throws
 `LibraryUnavailableException` with instructions when it cannot. Offline, `SYSML_LIBRARY_JSON` names a
-copy (the `sysml.library.full.json` of the release's `sysml_library-0.3.0.zip`). Call only the one
+copy (the `sysml.library.full.json` of the release's `sysml_library-0.3.1.zip`). Call only the one
 the chosen backend needs.
 
 Costs: opening a model with the standard library takes one to three seconds; the SysML Toolkit's
@@ -220,93 +220,152 @@ t.FindLowerBound(); t.FindUpperBound();   // t's own multiplicity as a Literal; 
   backend cannot answer something the member reads, named in the message
   (`NotImplementedInToolkitException` from the SysML Toolkit).
 - **On the Pilot Implementation** every member answers.
-- **On the SysML Toolkit** (`v0.13.0`), the members answer on the SDK's examples, every scope included,
-  except where the toolkit refuses a property they read, named in the refusal: the semantic lists and
-  tests of actions, states, calculations, cases, flows, allocations, and attributes (the `type` of
-  behavioral usages and enumeration values); `FindAppliedMetadata` and `FindMemberMetadata` (a metadata usage's
-  `metaclass`); the inherited scope and `Scope.All` of a type whose supertype imports into its body
-  (`inheritedMembership`, `membership`); and `FindTypeArgument` (an operator expression's
-  `ownedFeature`).
+- **On the SysML Toolkit** (`v0.13.1`), the members answer on the SDK's examples, every scope
+  included, except where the toolkit refuses a property they read, named in the refusal: the
+  semantic lists and tests of actions, states, calculations, cases, flows, and attributes (the
+  `type` of behavioral usages and enumeration values), and the inherited scope and `Scope.All` of a
+  type whose supertype imports into its body (`inheritedMembership`, `membership`).
 - `FindLowerBound()`/`FindUpperBound()` read the type's own multiplicity only; for SysML's default
   and the multiplicity a usage takes from what it redefines, use `MultiplicityOf` below.
 - Outside the owned scope, a member or definition list is in the backend's order: the specification
   does not define the order of a namespace's memberships.
 
-## Editing
+## Editing a model
 
 The SysML Toolkit and the Pilot Implementation backends edit; a payload model throws
-`ReadOnlyException`. An edit collects changes and applies all of them or none.
+`ReadOnlyException`. An edit collects changes and applies all of them or none. Values are data,
+never text: the backend writes its own notation and spells each reference where it writes it.
 
 ```csharp
-var report = model.Edit(edit =>                     // commits when the block ends; aborts if it throws
+using OpenMBEE.SysML;
+
+var vehicle = (PartDefinition)model.Resolve("Vehicles::Vehicle")!;
+var mass = vehicle.FindAttribute("mass")!;
+var car = (PartUsage)model.Resolve("Vehicles::myCar")!;        // a part : SportsCar :> Vehicle
+
+EditReport? preview = null;
+var report = model.Edit(edit =>                               // commits when the block ends, aborts if it throws
 {
-    edit.CreateValue(myCar, mass, 1500);             // ctx, feature, value: myCar's (redefining) mass = 1500
-    spoiler.declaredName = "wing";                   // a setter goes into the model's open edit
-    var trim = edit.CreateMember<AttributeUsage>(sports, properties: new Dictionary<string, object?> { ["declaredName"] = "trim" });
-    edit.Remove(tank, Cleanups.RemoveReferringMember);   // with the member declarations that refer to it
+    vehicle.CreateValue(mass, new Quantity(1600, model.Resolve("SI::kg")));   // mass's own value (vehicle owns it)
+    mass.CreateValueIn(car, 1250);                            // in car: `attribute :>> mass = 1250;`, added if missing
+    vehicle.declaredName = "Truck";                           // a setter; references to Vehicle follow
+    var spare = vehicle.CreateMember<PartUsage>(              // a member with its membership
+        properties: new Dictionary<string, object?> { ["declaredName"] = "spare" });
+    spare.NewOwnedRelationship<FeatureTyping>(                // part spare : Wheel;
+        new Dictionary<string, object?> { ["type"] = model.Resolve("PartsCatalog::Wheel") });
+    vehicle.FindPart("tank")!.Remove(Cleanups.RemoveReferringMember);   // and the connect that refers to it
+    preview = edit.Check();                                   // what the commit would do; nothing changes yet
 });
-// Or explicitly: var edit = model.Edit(); ...; edit.Check(); edit.Commit(); (or edit.Abort())
+// report: TextEdits, Created, Removed (ids), Findings, Moved
 ```
 
-- **Changes** (methods of `Edit`; each is also an extension method on the element, going into the
-  model's open edit or the one passed as `edit:`): `CreateValue(ctx, feature, value, isDefault,
-  isInitial)` / `ClearValue(ctx, feature)` (ctx is the feature's owner for its own value, or a
-  definition or usage that has the feature: its redefining member takes the value, added when
-  missing); `Set(element, "property", value)` or a property setter (`declaredName`, `isAbstract`, a
-  typing's `type`; only stored, settable properties have setters); `NewOwnedRelationship<T>(owner,
-  properties)`, `NewOwnedRelatedElement<T>(relationship, properties)`, `CreateMember<T>(ns,
-  membership:, visibility:, properties:)`; `Remove(element, cleanup)` with `Cleanups.RemoveReferrer`,
-  `Cleanups.RemoveReferringMember`, or a `Cleanup` delegate `(edit, referrer, property, removed)`.
-  Without a cleanup, removing a referred-to element is refused at the commit.
-- **Values are data**, never text: `long`/`int` (any integral type), `double`/`float`, `decimal`
-  (exact), `bool`, `string`, `null`, `new Quantity(1500, kilogram)` (a unit element from the
-  library), or a feature (a reference). Property values: strings, bools, numbers, enumeration
-  literal names (`"private"`), elements.
-- **Pending:** an element the edit creates can be used by later changes in the same edit, but
-  reading it throws `PendingException` until the commit. Reads during an edit see the model before
-  it. After the commit, held elements are the same elements (or throw `GoneException` if removed).
-- **Report** (`EditReport`, from `Check()` without changing anything, or `Commit()`; also
-  `edit.Report`): `TextEdits` (`File`, `Start`, `End` as UTF-8 byte offsets into the text before the
-  commit, `Text`; apply them last offset first), `Created` (empty from `Check()`), `Removed`
-  (elementIds), `Findings` (`Rule`, `Element`, `Message`: validation rules newly broken; the commit
-  still goes through), `Moved` (references the commit retargeted).
-- **Errors:** `RefusedException` (the edit contract forbids the change; the message says why; a
-  refused commit leaves the model unchanged and the edit open: abort or fix it),
-  `NotAnsweredException` (the backend cannot make an allowed change), `NoOpenEditException` (a
-  setter or element-side change with no edit open), `ReadOnlyException`, `PendingException`,
-  `GoneException`, and `ArgumentException` (not a value, a property not set through an edit, an
-  element of another model). One edit per model at a time; a second `model.Edit()` is refused.
-- **Libraries:** an edit changes the model's own elements only; `model.Edit(Libraries.User)` also
-  edits a user's library packages, `model.Edit(Libraries.All)` the standard library too (the scoped
-  form: `model.Edit(changes, Libraries.User)`). `element.FindLibraryKind()` tells which applies.
-- **Backends:** the SysML Toolkit writes the model's text (the report's `TextEdits`; your files
-  change only when you apply them) and reads it back; the Pilot Implementation changes its model in
-  memory only (no text edits).
+- **Call forms.** Each change is a method of the edit with its receiver first
+  (`edit.CreateValue(ctx, feature, value)`, `edit.CreateMember<PartUsage>(ns, ...)`,
+  `edit.NewOwnedRelationship<FeatureTyping>(owner, ...)`, `edit.Remove(element, cleanup)`,
+  `edit.Set(element, "declaredName", value)`), and an extension method of the element
+  (`ctx.CreateValue`, `ctx.ClearValue`, `feature.CreateValueIn(ctx, ...)`,
+  `feature.ClearValueIn(ctx)`, `ns.CreateMember<T>`, `element.NewOwnedRelationship<T>`,
+  `relationship.NewOwnedRelatedElement<T>`, `element.Remove(cleanup)`), which goes into `edit:` when
+  given, else the model's open edit (a property setter always goes into the open edit); with neither
+  it throws `NoOpenEditException`. A new element's properties and ends are a dictionary keyed by
+  their specification names (`properties:`). Without the scoped form: `var edit = model.Edit()`, the
+  changes, then `edit.Commit()` or `edit.Abort()`. One edit is open per model at a time (a second
+  `model.Edit()` throws `RefusedException`); reads during it see the model as it was before it.
+- **Values.** `int`, `long` (any integral type), `double`, `float`, `decimal` (written exactly),
+  `bool`, `string`, `null`, `new Quantity(number, unit)` (the unit an element such as `SI::kg`, or
+  the unit `FindQuantity()` read), or a feature (a reference); anything else throws
+  `ArgumentException`. In the feature's owner, `ctx.CreateValue` sets the feature's own value; in
+  another definition or usage that has the feature, the value of its member that redefines it, added
+  when there is none. `isDefault: true` writes `default =`, `isInitial: true` writes `:=`.
+- **Removal.** `Remove` takes the element, everything it owns, and its membership. For each element
+  that stays and refers to a removed one, the cleanup (a `Cleanup` delegate) is called as
+  `cleanup(edit, referrer, property, removed)` (the referrer is the relationship that carries the
+  reference: a typing, a specialization, a redefinition, an import, a feature chaining):
+  `Cleanups.RemoveReferrer` removes that relationship (`part car : Vehicle` becomes `part car`),
+  `Cleanups.RemoveReferringMember` the member declaration holding it, and a lambda of your own can
+  do either or change the reference. Without a cleanup, the commit is refused ("still referred to"),
+  and so is `edit.Check()`; with one, `edit.Check()` shows what a removal takes with it.
+- **New elements are pending** until the commit: later changes in the same edit may use them, and
+  reading one throws `PendingException`. After the commit, every element held before it is the same
+  element (renamed or not), or throws `GoneException` when the commit removed it.
+- **What can be set and created** is generated from the metamodel (`edit-metamodel.json`): every
+  stored, non-derived property and every relationship end. A derived property (`qualifiedName`) has
+  no setter (assigning it does not compile, and `edit.Set` throws `ArgumentException` for it); a
+  value of the wrong type (a setter's type rules it out at compile time; `edit.Set` and
+  `properties:` check it when called), or a metaclass that is not concrete, throws
+  `ArgumentException` (an end given an element of the wrong metaclass: `RefusedException`). A port
+  definition's conjugate (`ConjugatedPortDefinition`, `PortConjugation`) is not created
+  (`RefusedException`): it comes with the port definition.
+- **Refused and not answered.** `RefusedException`: the edit contract does not allow the change (a
+  library element the edit's `Libraries` does not cover, a rename to a name another member has, an
+  owner of the wrong type for a relationship's source end, an element the edit creates given to
+  `Remove`, a removal that leaves a reference). Most are thrown when the change is called; a
+  reference left behind is refused at the commit, which leaves the model unchanged: `edit.Commit()`
+  leaves the edit open (abort it), and the scoped form aborts it and rethrows.
+  `NotAnsweredException`: the backend cannot make a change the contract allows (below; from the
+  SysML Toolkit, `NotImplementedInToolkitException`). `RefusedException` is a
+  `NotAnsweredException`: catch it first. `report.Findings` lists the validation rules the change
+  newly breaks: reported, not refused.
+- **Libraries** are read-only by default: `model.Edit(Libraries.User)` edits a user's library
+  packages, `Libraries.All` the standard library too (the scoped form: `model.Edit(changes,
+  Libraries.User)`). `element.FindLibraryKind()` says which kind of library an element is in
+  (`"none"`, `"user"`, or `"standard"`).
+- **Text.** The SysML Toolkit writes the model's text: `report.TextEdits` (`File`, UTF-8 byte
+  offsets `Start` and `End` into the text before the commit, new `Text`) are what to apply to the
+  files, the last offset first. The Pilot Implementation changes its model in memory only: its
+  report has no text edits, and nothing reaches your files.
+
+### What a backend does not write yet (`NotAnsweredException`)
+
+On the SysML Toolkit:
+- On an element that already exists, three properties are set: `declaredName`, a comment's `body`
+  (as `/* ... */` reads it back: `"A vehicle. "` is written, `"A vehicle."` is not), and a
+  relationship's end (a typing's `type`, a subsetting's `subsettedFeature`, ...); other properties
+  (`isAbstract`, `direction`, ...) throw `NotAnsweredException`. A new element takes all of them.
+- A new specialization, conjugation, dependency, feature chaining, or the like in an element that
+  already exists. (New members of every kind, with their typings and values, are written, and so are
+  imports and a typing where none is written.)
+- A relationship removed on its own: `Cleanups.RemoveReferrer`, or removing a typing or an import
+  alone. Use `Cleanups.RemoveReferringMember`.
+- On an existing declaration, a value keeps the kind of the one it replaces, and a value added where
+  there is none is bound (`=`): `isDefault` or `isInitial` there throw `NotAnsweredException`. A
+  redefining member the edit adds takes any kind.
+- A change that moves a reference (`report.Moved`, a redefinition coming to redefine a new member).
+- Changing one end of a connection writes the connection again: both its ends come back as new
+  elements, and handles to the old ends throw `GoneException`.
+- Member text for a KerML file.
+
+On the Pilot Implementation: no text (in memory only); new elements take the textual notation's
+defaults (a usage composite unless something makes it referential, the default multiplicity, a
+relationship's left-out ends its owner's); an integer value beyond 32 bits throws
+`NotAnsweredException`; a value that refers to an element the open edit creates throws
+`PendingException`.
 
 ## When the SysML Toolkit refuses a read (read this before writing queries)
 
 The SysML Toolkit's checked reader answers a property only where it can derive it completely. In
-this release it answers most reads (all but 3.6 % on the specification's Annex A model), refuses a
+this release it answers most reads (all but 2.6 % on the specification's Annex A model), refuses a
 few properties wherever they apply, and refuses some on particular elements, so plan for it:
 
-- **refused wherever they apply (on the Annex A model):** `featuringType`, `parameter`,
-  `isModelLevelEvaluable`, `individualDefinition`, `defaultFeaturingType`, `actionDefinition`,
-  `stateDefinition`, `calculationDefinition`, `flowDefinition`, `enumerationDefinition`, a metadata
-  usage's `metadataDefinition` and `metaclass`, `actorParameter`, `stakeholderParameter`,
-  `framedConcern`, `objectiveRequirement`, `step`, `expression`, `calculation`, `interaction`,
-  `flowEnd`, `sourceOutputFeature` and `targetInputFeature`;
-- **refused on some elements:** `type`, `definition` and `behavior` on action, perform action,
-  state, exhibit state, transition, flow, accept, send, allocation and use case usages and on
-  enumeration values, and `type` on some parameters and reference usages (use `TypesOf` below
-  there); the inherited and imported member lists (`feature`, `inheritedFeature`,
+- **refused wherever they apply (on the Annex A model):** `featuringType`, `isModelLevelEvaluable`,
+  `defaultFeaturingType`, `actionDefinition`, `stateDefinition`, `calculationDefinition`,
+  `flowDefinition`, `enumerationDefinition`, `actorParameter`, `stakeholderParameter`,
+  `framedConcern`, `objectiveRequirement`, `expression`, `calculation`, `interaction`,
+  `sourceOutputFeature`, and `targetInputFeature`;
+- **refused on some elements:** `type`, `definition`, and `behavior` on action, perform action,
+  state, exhibit state, transition, flow, accept, send, and use case usages and on enumeration
+  values, and `type` on some parameters and reference usages (use `TypesOf` below there);
+  `parameter` and `directedFeature` on behaviors and on the steps that are not expressions (action,
+  state, transition, flow, accept, and send usages among them); `individualDefinition` where
+  `occurrenceDefinition` is refused, and a metadata usage's `metadataDefinition` and `metaclass`
+  where its `type` is; the inherited and imported member lists (`feature`, `inheritedFeature`,
   `featureMembership`, `inheritedMembership`, `member`, `membership`, `importedMembership`, `input`,
-  `output` and `endFeature`) on a definition with a `public import` in its body, or one that
-  specializes it; on expressions (operator, invocation, feature reference and feature chain
-  expressions, literals) their owned lists (`ownedMember`, `ownedFeature`, `ownedMembership` and
-  `ownedElement`), `directedFeature` and a literal's `result`; `result` on some requirement,
-  constraint and case usages and on calculation, requirement and case definitions;
-  `isImpliedIncluded`; an end feature's `isConstant`; a connector's `association`; `argument` on a
-  type test (`istype`, `@`);
+  `output`, and `endFeature`) on a definition with a `public import` in its body, or one that
+  specializes it; on a few expressions (some feature reference and constructor expressions, and
+  literals) their owned lists (`ownedMember`, `ownedFeature`, `ownedMembership`, and
+  `ownedElement`), `result`, and `directedFeature`; `isImpliedIncluded`; an end feature's
+  `isConstant`; a connector's `association`; `argument` on some expressions, among them type tests
+  (`istype`, `@`);
 - **answered:** everything else, among it the inherited and imported member lists and `type` on most
   elements, a connector's ends (`sourceFeature`, `targetFeature`, `connectorEnd` and
   `relatedFeature`), `payloadParameter`, `payloadType`, `subjectParameter`, `requirementDefinition`

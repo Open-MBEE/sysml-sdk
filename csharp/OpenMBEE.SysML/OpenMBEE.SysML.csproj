@@ -8,7 +8,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <RootNamespace>OpenMBEE.SysML</RootNamespace>
     <Description>Spec-shaped SysML v2 SDK: generated metaclass surface over the SysML Toolkit, or over interchange payloads</Description>
-    <Version>0.3.0</Version>
+    <Version>0.3.1</Version>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
     <PackageTags>SysML;SysMLv2;KerML;MBSE</PackageTags>
   </PropertyGroup>
