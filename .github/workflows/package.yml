@@ -1,10 +1,19 @@
 name: Validate distributions
+# The Python distributions to upload, checked. With `release-tag`, they are the wheels and the source
+# distribution attached to that GitHub release, which its tag's CI run built and tested: the upload is
+# the same files people download from the release, and nothing is built again. Without it (a TestPyPI
+# run started by hand), the shared CI builds them.
 on:
   workflow_call:
+    inputs:
+      release-tag:
+        type: string
+        default: ''
 permissions:
   contents: read
 jobs:
   build:
+    if: inputs.release-tag == ''
     # The shared CI contains the tag-only draft-release job, disabled by publishing.
     permissions:
       contents: write
@@ -13,17 +22,27 @@ jobs:
       publishing: true
   validate:
     needs: build
+    if: >-
+      always() &&
+      (needs.build.result == 'success' || (needs.build.result == 'skipped' && inputs.release-tag != ''))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - uses: actions/download-artifact@v4
+      - if: inputs.release-tag == ''
+        uses: actions/download-artifact@v4
         with:
           pattern: packages-*
           path: packages/
           merge-multiple: true
+      - name: Download the release's Python distributions
+        if: inputs.release-tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release-tag }}
+        run: gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p 'sysml-*.whl' -p 'sysml-*.tar.gz' -D packages/
       - name: Select Python distributions
         run: |
           mkdir dist

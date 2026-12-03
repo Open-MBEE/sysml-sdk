@@ -242,7 +242,7 @@ dependencies = [
 
 [[package]]
 name = "sysmlv2-abi"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "serde_json",
  "sysmlv2-model",
@@ -252,7 +252,7 @@ dependencies = [
 
 [[package]]
 name = "sysmlv2-cbor"
-version = "0.13.0"
+version = "0.13.1"
 dependencies = [
  "serde_json",
  "sysmlv2-model",
@@ -261,7 +261,7 @@ dependencies = [
 
 [[package]]
 name = "sysmlv2-model"
-version = "0.13.0"
+version = "0.13.1"
 dependencies = [
  "memmap2",
  "num-bigint",
@@ -277,14 +277,14 @@ dependencies = [
 
 [[package]]
 name = "sysmlv2-syntax"
-version = "0.13.0"
+version = "0.13.1"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "sysmlv2-transform"
-version = "0.13.0"
+version = "0.13.1"
 dependencies = [
  "serde_json",
  "sysmlv2-cbor",

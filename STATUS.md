@@ -1,9 +1,9 @@
 # Status
 
-Release 0.3.0, a preview, on the OpenMBEE SysML Toolkit release `Open-MBEE/sysml-toolkit` `v0.13.0`
-(0.2.0 was on `v0.12.0`), with the SysML v2 Pilot Implementation
-(`Systems-Modeling/SysML-v2-Pilot-Implementation`, release `2026-09.1`, version 0.63.1; 0.2.0 was on
-release `2026-08`, version 0.62.0) as a third backend, the convenience members, and edits on both the
+Release 0.3.1, a preview, on the OpenMBEE SysML Toolkit release `Open-MBEE/sysml-toolkit` `v0.13.1`
+(0.3.0 was on `v0.13.0`), with the SysML v2 Pilot Implementation
+(`Systems-Modeling/SysML-v2-Pilot-Implementation`, release `2026-09.1`, version 0.63.1) as a third
+backend, the convenience members, and edits on both the
 SysML Toolkit and the Pilot Implementation.
 
 ## What is there
@@ -16,7 +16,7 @@ SysML Toolkit and the Pilot Implementation.
   the specification in the contract `convenience.toml`, and checked on 491 examples on both the
   SysML Toolkit and the Pilot Implementation in every language. The Pilot Implementation answers
   every example (four of its answers are listed as deviations from the specification); the SysML
-  Toolkit refuses 26, where it cannot derive what a member reads yet.
+  Toolkit refuses 20, where it cannot derive what a member reads yet.
 - **The whole metamodel.** 175 KerML and SysML metaclasses with their hierarchy; every property of
   every class (13,311 class-property pairs, inherited ones included) under its specification name
   and type; every operation (103 declarations) with typed parameters. Redefinitions are recorded,
@@ -40,9 +40,9 @@ property of every one of its 7,117 elements was read through the SysML Toolkit (
 
 | Outcome | Reads |
 |---|---|
-| a value | 173,532 |
-| empty (no value in the model, or an empty list) | 214,069 |
-| refused: the SysML Toolkit cannot derive the member completely yet | 14,598 |
+| a value | 177,159 |
+| empty (no value in the model, or an empty list) | 214,420 |
+| refused: the SysML Toolkit cannot derive the member completely yet | 10,620 |
 | a reference that does not resolve | 83 |
 | ill-typed: the SysML Toolkit built this part of the model against the metamodel | 3 |
 
@@ -54,15 +54,16 @@ table moves with the pin.
 
 ## Known limitations
 
-Rechecked on the SysML Toolkit `v0.13.0`. What the SysML Toolkit cannot derive completely is refused
+Rechecked on the SysML Toolkit `v0.13.1`. What the SysML Toolkit cannot derive completely is refused
 (`NotImplementedInToolkit`), never answered with an invented value; where it answers differently from
 the specification, it is listed here.
 
 The SysML Toolkit backend:
 
-- **Some derived properties are refused**: 3.6 % of all reads on the Annex A model (12.7 % on
+- **Some derived properties are refused**: 2.6 % of all reads on the Annex A model (12.7 % on
   `v0.10.0`). A feature's `featuringType` (on every feature), `isImpliedIncluded` and
-  `directedFeature` on many types, `parameter` (on every behavior and step), `type` and `definition`
+  `directedFeature` on many types, `parameter` (on every behavior, and on the steps that are not
+  expressions), `type` and `definition`
   on some features and usages, `isModelLevelEvaluable` (on every expression), an occurrence usage's
   `individualDefinition`, the owned lists of feature reference, feature chain, invocation and most
   operator expressions, and the `result` of literals and of some constraints, calculations and
@@ -83,10 +84,9 @@ The SysML Toolkit backend:
   where it should refuse (its precondition, KerML 8.3.4.7.3): a reference to a feature that has
   featuring types, and the expressions over one. `isModelLevelEvaluable` itself is refused, so the
   precondition cannot be checked first.
-- **26 of the 491 convenience examples are refused**, where the SysML Toolkit does not answer what
-  the members read: `type` on action, state, calculation, case, allocation and flow usages and on
-  enumeration values (15), a metadata usage's `metaclass` (4), the member lists of a definition with
-  a public import in its body (6), and an operator expression's `ownedFeature` (1).
+- **20 of the 491 convenience examples are refused**, where the SysML Toolkit does not answer what
+  the members read: `type` on action, state, calculation, case, and flow usages and on enumeration
+  values (14), and the member lists of a definition with a public import in its body (6).
 - **Names the model makes ambiguous do not resolve.** In the Annex A model, the recursive import
   `VehicleConfiguration_b::**` brings in three elements named `vehicle_b`, so `vehicle_b` and the names
   reached through it (`engine`, `mass`, `providePower`, `ignitionCmdPort`, `vehicleToRoadPort`) raise
@@ -125,6 +125,12 @@ Edits on the SysML Toolkit backend:
 - **A connection's ends are written with it.** When an edit changes one end of a `connect a to b`, the
   connection keeps its identity, and both its ends come back as new elements: handles to the old ends raise
   `Gone`, and the report lists them removed and created.
+- **A value keeps its kind on a declaration that exists.** Replacing a value keeps the kind of the one it
+  replaces, and a value added to a declaration that has none is bound (`=`): asking for a default
+  (`default =`) or an initial value (`:=`) there answers `NotAnswered`. A redefining member the edit adds
+  takes any kind.
+- **A change that moves a reference answers `NotAnswered`**: a new redefinition that would make another
+  redefinition redefine the new member (the report's `moved`).
 - **Moving and the `create` families are not there yet.**
 
 Edits on the Pilot Implementation backend:
@@ -181,7 +187,7 @@ Platforms and packages:
   closure-level export read as a payload.
 - Expected failures: a test that meets a refusal by the SysML Toolkit is listed with the refused
   member; it fails when it starts to pass.
-- The convenience examples: each of the 465 on the SysML Toolkit and the Pilot Implementation, in
+- The convenience examples: each of the 491 on the SysML Toolkit and the Pilot Implementation, in
   every language, against the contract's answer; a known deviation of a backend is listed with its
   reason, and fails when the backend starts to agree.
 - Package checks: each package installed somewhere empty, read through, and its language's guide

@@ -15,7 +15,7 @@ INVALID = "invalid"  # the read raises InvalidModel
 # property; a member ending in "()" is an operation called without arguments.
 TOOLKIT_GAPS = {
     # Reads of every property of every user element, by outcome.
-    ("*", "reads"): ({"value": 173532, "empty": 214069, "refused": 14598, "unresolved": 83, "invalid": 3},
+    ("*", "reads"): ({"value": 177159, "empty": 214420, "refused": 10620, "unresolved": 83, "invalid": 3},
                      "the properties the SysML Toolkit's checked reader does not answer yet; and the "
                      "three it finds ill-typed: the SysML Toolkit reads `#refinement dependency` as a "
                      "metadata usage in an OwningMembership of the dependency, which is no namespace "
@@ -62,7 +62,7 @@ TOOLKIT_REPORT_REFUSALS = {
         ],
         "Requirements": ("satisfyingFeature", "requirement parameters"),
     },
-    # With the standard library (v0.13.0) every section of report.txt completes.
+    # With the standard library (v0.13.1) every section of report.txt completes.
     "report.txt --library": {},
     "annex-a.txt": {
         "Reachable states: SimpleVehicleModel::Definitions::PartDefinitions::Vehicle::vehicleStates": [

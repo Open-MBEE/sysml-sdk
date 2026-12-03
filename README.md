@@ -10,7 +10,7 @@ generalizations.
 A model is read through one of three backends, with the same classes over all of them:
 
 - **the SysML Toolkit**: the OpenMBEE SysML Toolkit
-  ([Open-MBEE/sysml-toolkit](https://github.com/Open-MBEE/sysml-toolkit), release `v0.13.0`),
+  ([Open-MBEE/sysml-toolkit](https://github.com/Open-MBEE/sysml-toolkit), release `v0.13.1`),
   reached through this SDK's binding library. It reads `.sysml` and `.kerml` text, resolves names,
   computes derived properties and evaluates specification operations;
 - **the Pilot Implementation**: the SysML v2 Pilot Implementation
@@ -25,7 +25,7 @@ the payload holds. A member the SysML Toolkit does not answer raises `NotImpleme
 the SysML Toolkit's reason, and a reference that does not resolve raises `UnresolvedReference`;
 nothing is silently empty.
 
-This is release 0.3.0, a preview. The payload backend is the dependable path; the SysML Toolkit
+This is release 0.3.1, a preview. The payload backend is the dependable path; the SysML Toolkit
 backend is a preview of the SysML Toolkit's own coverage. What the SysML Toolkit does not answer yet,
 and where it answers differently from the specification, is listed under **Known limitations** in
 [STATUS.md](STATUS.md), with the numbers.
@@ -66,11 +66,11 @@ How the Python packages are published: [PUBLISHING.md](PUBLISHING.md).
 
 | Language | Asset | Install | SysML Toolkit backend |
 |---|---|---|---|
-| Python 3.10+ | `sysml-0.3.0-py3-none-<platform>.whl` | `pip install sysml` (or the wheel's file) | included in the wheel |
-| JavaScript / TypeScript (Node 20+, browsers) | `sysml-0.3.0.tgz` | `npm install ./sysml-0.3.0.tgz` | included, as WebAssembly |
-| Java 21+ | `sysml-sdk-0.3.0.jar` | put it on the class path, or install it as an OSGi bundle | included in the jar |
-| C# (.NET 8) | `OpenMBEE.SysML.0.3.0.nupkg` | `dotnet add package OpenMBEE.SysML --version 0.3.0 --source <folder with the .nupkg>` | included in the package |
-| C++17 | `sysml-sdk-cpp-0.3.0.zip` | put its `include/` on the include path (header-only) | included in the archive (`lib/<target>/`): copy it beside your program |
+| Python 3.10+ | `sysml-0.3.1-py3-none-<platform>.whl` | `pip install sysml` (or the wheel's file) | included in the wheel |
+| JavaScript / TypeScript (Node 20+, browsers) | `sysml-0.3.1.tgz` | `npm install ./sysml-0.3.1.tgz` | included, as WebAssembly |
+| Java 21+ | `sysml-sdk-0.3.1.jar` | put it on the class path, or install it as an OSGi bundle | included in the jar |
+| C# (.NET 8) | `OpenMBEE.SysML.0.3.1.nupkg` | `dotnet add package OpenMBEE.SysML --version 0.3.1 --source <folder with the .nupkg>` | included in the package |
+| C++17 | `sysml-sdk-cpp-0.3.1.zip` | put its `include/` on the include path (header-only) | included in the archive (`lib/<target>/`): copy it beside your program |
 
 - **The standard library.** Most models refer to it (`ScalarValues::Real`, `ISQ::mass`, and
   implicitly `Parts::parts` and the like), so a program gets it first, as each language's guide
@@ -80,7 +80,7 @@ How the Python packages are published: [PUBLISHING.md](PUBLISHING.md).
   `sysml.library/` copied beside the program. The same library as JSON, for payloads, is too large
   for a package: `standard_library_json()` and its counterparts download it from the release on
   their first call (checked against the SHA-256 GitHub states, kept in the user cache, shared by all
-  languages; C++ reads that cache but does not download). `sysml_library-0.3.0.zip` on the release
+  languages; C++ reads that cache but does not download). `sysml_library-0.3.1.zip` on the release
   has both, for machines without access to GitHub (`SYSML_LIBRARY_JSON` names its JSON). It is the
   SysML v2 release's library, under the Eclipse Public License 2.0.
 - **The binding library** comes with every package: the wheel carries the one for its platform,
@@ -88,7 +88,7 @@ How the Python packages are published: [PUBLISHING.md](PUBLISHING.md).
   each of Windows x64, Linux x64, and macOS on Apple silicon and on Intel. The jar copies its library out on first use and loads it; .NET finds the
   NuGet package's; a C++ program finds the one beside its executable. `SYSMLV2_ABI` (and
   `SYSMLV2_ABI_WASM` for JavaScript) overrides it with another build. The release also has each
-  platform's library on its own, `sysmlv2_abi-0.3.0-<target>.zip` (Windows) and `.tar.gz` (others),
+  platform's library on its own, `sysmlv2_abi-0.3.1-<target>.zip` (Windows) and `.tar.gz` (others),
   each with a README.
 
 | Platform | Target | Wheel tag |
@@ -223,9 +223,9 @@ in every language.
 - A list carries the members of its elements, so calls chain: `package.find_part_defs().find_ports()`.
 - Where a member's definition gives no answer, it raises `Refused`, a kind of `NotAnswered`; where
   the backend cannot answer something a member reads, `NotAnswered` names it. On the examples the
-  Pilot Implementation answers every member; the SysML Toolkit refuses 26 of the 491 examples, where
-  they read the `type` of behavioral usages, a metadata usage's `metaclass`, the inherited members of a
-  type whose supertype imports into its body, or an operator expression's owned features.
+  Pilot Implementation answers every member; the SysML Toolkit refuses 20 of the 491 examples, where
+  they read the `type` of behavioral usages, or the inherited members of a type whose supertype imports
+  into its body.
 - In Java, C# and C++, a literal's value and a multiplicity bound are a `Literal`: an integer, a
   real, a Boolean, a string, or unbounded (`*`).
 - Each language's guide shows them in use. Every member, with its definition, its signature in each
@@ -323,11 +323,11 @@ cp -r skills/sysml-sdk-python ~/.claude/skills/
 
 The binding library (`abi/`) is a Rust crate that depends on the SysML Toolkit by path: clone it
 beside this repository, under its own name `sysml-toolkit`, at the tag
-`vendor/sysml-toolkit/PIN.json` names under `toolkit` (`v0.13.0`). [abi/README.md](abi/README.md)
+`vendor/sysml-toolkit/PIN.json` names under `toolkit` (`v0.13.1`). [abi/README.md](abi/README.md)
 has the build, the WebAssembly build, and how to move to a newer SysML Toolkit release.
 
 ```sh
-git clone --branch v0.13.0 https://github.com/Open-MBEE/sysml-toolkit
+git clone --branch v0.13.1 https://github.com/Open-MBEE/sysml-toolkit
 git -C sysml-toolkit submodule update --init --depth 1 spec-refs/SysML-v2-Release   # the standard library, for the tests
 cd sysml-sdk/abi && cargo build --release                # the native library, into abi/target/release
 cargo build --release --target wasm32-unknown-unknown       # the WebAssembly build

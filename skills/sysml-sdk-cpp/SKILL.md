@@ -28,10 +28,10 @@ around them as described below, or report them.
 ## Setup
 
 ```sh
-g++ -std=c++17 -I sysml-sdk-cpp-0.3.0/include main.cpp -o main   # add -ldl on Linux, -static with MinGW
+g++ -std=c++17 -I sysml-sdk-cpp-0.3.1/include main.cpp -o main   # add -ldl on Linux, -static with MinGW
 ```
 
-- The package `sysml-sdk-cpp-0.3.0.zip` has `include/` with `sysml/` and `nlohmann/`.
+- The package `sysml-sdk-cpp-0.3.1.zip` has `include/` with `sysml/` and `nlohmann/`.
 - For the SysML Toolkit, the archive's `lib/<target>/` holds the binding library for Windows x64,
   Linux x64, and macOS on Apple silicon and on Intel: copy the one for your platform beside your
   executable, where `ToolkitBackend::open` finds it. To load it from elsewhere, set `SYSMLV2_ABI` to
@@ -53,7 +53,7 @@ std::string library_json = sysml::standard_library_json();   // the library as J
 
 C++ downloads nothing: `standard_library_json()` is the file `SYSML_LIBRARY_JSON` names, else the
 copy in the user cache that the other SDK languages download; otherwise it throws
-`library_unavailable` with instructions (download the release's `sysml_library-0.3.0.zip` and set
+`library_unavailable` with instructions (download the release's `sysml_library-0.3.1.zip` and set
 `SYSML_LIBRARY_JSON` to its `sysml.library.full.json`). Call only the one the chosen backend needs.
 
 Costs: `classes.g.hpp` is about 4 MB, so a translation unit that includes it takes tens of seconds
@@ -236,13 +236,11 @@ t.find_lower_bound(); t.find_upper_bound();   // std::optional<Literal>: t's own
   something the member reads, named in `what()` (`not_implemented_in_toolkit` from the SysML
   Toolkit).
 - **On the Pilot Implementation** every member answers.
-- **On the SysML Toolkit** (`v0.13.0`), the members answer on the SDK's examples, every scope included,
-  except where the toolkit refuses a property they read, named in the refusal: the semantic lists and
-  tests of actions, states, calculations, cases, flows, allocations, and attributes (the `type` of
-  behavioral usages and enumeration values); `find_applied_metadata` and `find_member_metadata` (a metadata usage's
-  `metaclass`); the inherited scope and `Scope::All` of a type whose supertype imports into its body
-  (`inheritedMembership`, `membership`); and `find_type_argument` (an operator expression's
-  `ownedFeature`).
+- **On the SysML Toolkit** (`v0.13.1`), the members answer on the SDK's examples, every scope
+  included, except where the toolkit refuses a property they read, named in the refusal: the
+  semantic lists and tests of actions, states, calculations, cases, flows, and attributes (the
+  `type` of behavioral usages and enumeration values), and the inherited scope and `Scope::All` of a
+  type whose supertype imports into its body (`inheritedMembership`, `membership`).
 - `find_lower_bound()`/`find_upper_bound()` read the type's own multiplicity only; for SysML's
   default and the multiplicity a usage takes from what it redefines, use `multiplicity_of` below.
 - Outside the owned scope, a member or definition list is in the backend's order: the specification
@@ -251,29 +249,30 @@ t.find_lower_bound(); t.find_upper_bound();   // std::optional<Literal>: t's own
 ## When the SysML Toolkit refuses a read (read this before writing queries)
 
 The SysML Toolkit's checked reader answers a property only where it can derive it completely. In
-this release it answers most reads (all but 3.6 % on the specification's Annex A model), refuses a
+this release it answers most reads (all but 2.6 % on the specification's Annex A model), refuses a
 few properties wherever they apply, and refuses some on particular elements, so plan for it:
 
-- **refused wherever they apply (on the Annex A model):** `getFeaturingType()`, `getParameter()`,
-  `getIsModelLevelEvaluable()`, `getIndividualDefinition()`, `getDefaultFeaturingType()`,
-  `getActionDefinition()`, `getStateDefinition()`, `getCalculationDefinition()`,
-  `getFlowDefinition()`, `getEnumerationDefinition()`, a metadata usage's `getMetadataDefinition()`
-  and `getMetaclass()`, `getActorParameter()`, `getStakeholderParameter()`, `getFramedConcern()`,
-  `getObjectiveRequirement()`, `getStep()`, `getExpression()`, `getCalculation()`,
-  `getInteraction()`, `getFlowEnd()`, `getSourceOutputFeature()` and `getTargetInputFeature()`;
-- **refused on some elements:** `getType()`, `getDefinition()` and `getBehavior()` on action,
-  perform action, state, exhibit state, transition, flow, accept, send, allocation and use case
-  usages and on enumeration values, and `getType()` on some parameters and reference usages (use
-  `types_of` below there); the inherited and imported member lists (`getFeature()`,
-  `getInheritedFeature()`, `getFeatureMembership()`, `getInheritedMembership()`, `getMember()`,
-  `getMembership()`, `getImportedMembership()`, `getInput()`, `getOutput()` and `getEndFeature()`)
-  on a definition with a `public import` in its body, or one that specializes it; on expressions
-  (operator, invocation, feature reference and feature chain expressions, literals) their owned
-  lists (`getOwnedMember()`, `getOwnedFeature()`, `getOwnedMembership()` and `getOwnedElement()`),
-  `getDirectedFeature()` and a literal's `getResult()`; `getResult()` on some requirement,
-  constraint and case usages and on calculation, requirement and case definitions;
+- **refused wherever they apply (on the Annex A model):** `getFeaturingType()`,
+  `getIsModelLevelEvaluable()`, `getDefaultFeaturingType()`, `getActionDefinition()`,
+  `getStateDefinition()`, `getCalculationDefinition()`, `getFlowDefinition()`,
+  `getEnumerationDefinition()`, `getActorParameter()`, `getStakeholderParameter()`,
+  `getFramedConcern()`, `getObjectiveRequirement()`, `getExpression()`, `getCalculation()`,
+  `getInteraction()`, `getSourceOutputFeature()`, and `getTargetInputFeature()`;
+- **refused on some elements:** `getType()`, `getDefinition()`, and `getBehavior()` on action,
+  perform action, state, exhibit state, transition, flow, accept, send, and use case usages and on
+  enumeration values, and `getType()` on some parameters and reference usages (use `types_of` below
+  there); `getParameter()` and `getDirectedFeature()` on behaviors and on the steps that are not
+  expressions (action, state, transition, flow, accept, and send usages among them);
+  `getIndividualDefinition()` where `getOccurrenceDefinition()` is refused, and a metadata usage's
+  `getMetadataDefinition()` and `getMetaclass()` where its `getType()` is; the inherited and
+  imported member lists (`getFeature()`, `getInheritedFeature()`, `getFeatureMembership()`,
+  `getInheritedMembership()`, `getMember()`, `getMembership()`, `getImportedMembership()`,
+  `getInput()`, `getOutput()`, and `getEndFeature()`) on a definition with a `public import` in its
+  body, or one that specializes it; on a few expressions (some feature reference and constructor
+  expressions, and literals) their owned lists (`getOwnedMember()`, `getOwnedFeature()`,
+  `getOwnedMembership()`, and `getOwnedElement()`), `getResult()`, and `getDirectedFeature()`;
   `getIsImpliedIncluded()`; an end feature's `getIsConstant()`; a connector's `getAssociation()`;
-  `getArgument()` on a type test (`istype`, `@`);
+  `getArgument()` on some expressions, among them type tests (`istype`, `@`);
 - **answered:** everything else, among it the inherited and imported member lists and `getType()` on
   most elements, a connector's ends (`getSourceFeature()`, `getTargetFeature()`, `getConnectorEnd()`
   and `getRelatedFeature()`), `getPayloadParameter()`, `getPayloadType()`, `getSubjectParameter()`,
@@ -747,41 +746,113 @@ cases. In C++17 a `std::variant` holding both `bool` and `std::string` takes a s
 ## Editing a model
 
 The SysML Toolkit and the Pilot Implementation backends edit; a payload throws `read_only`. An edit
-collects changes and commits all or none; the scoped form commits when its body returns and aborts if
-it throws. Values (`EditValue`) are data (an integer, a `double`, `Decimal("0.5")`, a `bool`, a string,
-`nullptr`, `Quantity(number, unit)`, a feature), never text: the backend writes its own notation.
+collects changes and applies all of them or none. Values are data, never text: the backend writes
+its own notation and spells each reference where it writes it.
 
 ```cpp
-EditReport report = model.edit([&](Edit& edit) {        // model.edit(Libraries::User, ...): a user's library packages too
-    edit.create_value(ctx, feature, 1500);               // feature's value in ctx (its own, or a redefining member's)
-    edit.clear_value(ctx, feature);
-    element.setDeclaredName("Truck");                    // setters go into the open edit; edit.set(e, "prop", v) by name
-    auto a = edit.create_member<AttributeUsage>(ns, {}, {}, {{"declaredName", "trim"}});   // member + its membership
-    auto t = edit.newOwnedRelationship<FeatureTyping>(a, {{"type", some_definition}});    // what an element owns
-    edit.remove(element, remove_referring_member);       // with what refers to it; remove_referrer: the relationship only
-    EditReport preview = edit.check();                   // what the commit would do; nothing changes
-});                                                      // text_edits, created, removed (ids), findings, moved
-Edit open = model.edit();                                // or by hand: open.check(), open.commit(), open.abort()
+PartDefinition vehicle = model.resolve("Vehicles::Vehicle").value().as<PartDefinition>();
+AttributeUsage mass = vehicle.find_attribute("mass").value();
+PartUsage car = model.resolve("Vehicles::myCar").value().as<PartUsage>();   // a part : SportsCar :> Vehicle
+EditReport preview;
+
+EditReport report = model.edit([&](Edit& edit) {     // commits when the body returns, aborts if it throws
+    vehicle.create_value(mass, Quantity(1600, model.resolve("SI::kg").value()));   // mass's own value (vehicle owns it)
+    mass.create_value_in(car, 1250);                  // in car: `attribute :>> mass = 1250;`, added if missing
+    vehicle.setDeclaredName("Truck");                 // a setter; references to Vehicle follow
+    PartUsage spare = vehicle.create_member<PartUsage>({}, {}, {{"declaredName", "spare"}});   // a member with its membership
+    spare.newOwnedRelationship<FeatureTyping>({{"type", model.resolve("PartsCatalog::Wheel").value()}});   // part spare : Wheel;
+    vehicle.find_part("tank").value().remove(remove_referring_member);   // and the connect that refers to it
+    preview = edit.check();                           // what the commit would do; nothing changes yet
+});                                                   // text_edits, created, removed (ids), findings, moved
 ```
 
-- Changes called on an element (`element.setDeclaredName(...)`, `ns.create_member<PartUsage>()`,
-  `ctx.create_value(feature, v)`, `element.remove(cleanup)`) go into the model's open edit
-  (`no_open_edit` when none is); all but the setters also take the edit as their first argument. One
-  edit is open per model at a time; an `Edit` destroyed while open aborts.
-- New elements are pending until the commit (later changes may use them; reading one throws
-  `pending`). After a commit, an element held before it is the same element, or throws `gone`.
-- `refused`: the contract does not allow the change (a library element the edit's `libraries` does
-  not cover, a name another member has, an owner of the wrong type for a relationship's source end, a
-  removal of something referred to without a cleanup, or a second open edit). `not_answered`: the backend
-  cannot make it (the SysML Toolkit writes text and does not write everything yet). Either leaves the
-  model unchanged; a refused commit leaves the edit open. `std::invalid_argument`: an element of
-  another model, a property not set through an edit. `findings` lists the validation rules the change
-  newly breaks: reported, not refused.
-- The SysML Toolkit writes text: `report.text_edits` (`file`, `start`, `end`: byte offsets into the
-  text before the commit; `text`) are what to apply to the files, the last offset first. The Pilot
-  Implementation changes its model in memory only: no text edits.
-- Libraries are read-only unless the edit says otherwise: `model.edit(Libraries::User)` edits a user's
-  library packages, `Libraries::All` the standard library too; `edit.libraries()` says which.
+- **Call forms.** Each change is a method of the edit with its receiver first
+  (`edit.create_value(ctx, feature, value)`, `edit.create_member<PartUsage>(ns, ...)`,
+  `edit.newOwnedRelationship<FeatureTyping>(owner, ...)`, `edit.remove(element, cleanup)`,
+  `edit.set(element, "declaredName", value)`), and a method of the element (`ctx.create_value`,
+  `ctx.clear_value`, `feature.create_value_in(ctx, ...)`, `feature.clear_value_in(ctx)`,
+  `ns.create_member<T>`, `element.newOwnedRelationship<T>`,
+  `relationship.newOwnedRelatedElement<T>`, `element.remove(cleanup)`, the setters such as
+  `setDeclaredName`), which goes into the edit given as its first argument (all but the setters take
+  one), else the model's open edit; with neither it throws `no_open_edit`. The metaclass is a
+  template argument (`create_member<PartUsage>`) or a name (`create_member("PartUsage")`);
+  `create_member` takes the membership and its visibility first (`{}` for the notation's), then the
+  new element's properties by name, as `edit.set` takes them (`{{"declaredName", "spare"}}`).
+  Without the scoped form: `Edit edit = model.edit();`, the changes, then `edit.commit()` or
+  `edit.abort()`; an `Edit` whose last copy is destroyed while it is open aborts. `check()` and
+  `commit()` return an `EditReport`; after the commit, `edit.report()` holds it. One edit is open
+  per model at a time (opening another throws `refused`); reads during it see the model as it was
+  before it.
+- **Values** (`EditValue`). An integer, a `double` (written as its shortest round-trip text),
+  `Decimal("0.5")` (written exactly), a `bool`, a string, `nullptr`, `Quantity(number, unit)` (the
+  unit an element such as `SI::kg`, or the unit `find_quantity()` read), or a feature (a reference).
+  In the feature's owner, `ctx.create_value` sets the feature's own value; in another definition or
+  usage that has the feature, the value of its member that redefines it, added when there is none.
+  `is_default` and `is_initial` are the optional arguments after the value:
+  `ctx.create_value(feature, v, true)` writes `default =`, `ctx.create_value(feature, v, {}, true)`
+  writes `:=`.
+- **Removal.** `remove` takes the element, everything it owns, and its membership. For each element
+  that stays and refers to a removed one, the cleanup (a `Cleanup`) is called as `cleanup(edit,
+  referrer, property, removed)` (the referrer is the relationship that carries the reference: a
+  typing, a specialization, a redefinition, an import, a feature chaining): `remove_referrer`
+  removes that relationship (`part car : Vehicle` becomes `part car`), `remove_referring_member` the
+  member declaration holding it, and a function or lambda of your own can do either or change the
+  reference (`edit.set(referrer, property, other)`). Without a cleanup, the commit is refused
+  ("still referred to"), and so is `edit.check()`; with one, `edit.check()` shows what a removal
+  takes with it.
+- **New elements are pending** until the commit: later changes in the same edit may use them, and
+  reading one throws `pending`. After the commit, every element held before it is the same element
+  (renamed or not), or throws `gone` when the commit removed it.
+- **What can be set and created** is generated from the metamodel (`edit-metamodel.json`): every
+  stored, non-derived property and every relationship end. A derived property (`qualifiedName`) has
+  no setter, and `edit.set` by its name throws `std::invalid_argument`. A setter takes its
+  property's type, so a value of the wrong type does not compile there; by name, or among a new
+  element's properties, a value of the wrong type, or a metaclass that is not concrete, throws
+  `std::invalid_argument`, and an end given an element of the wrong metaclass is `refused`. A port
+  definition's conjugate (`ConjugatedPortDefinition`, `PortConjugation`) is not created (`refused`):
+  it comes with the port definition.
+- **Refused and not answered.** `refused`: the edit contract does not allow the change (a library
+  element the edit's libraries setting does not cover, a rename to a name another member has, an
+  owner of the wrong type for a relationship's source end, an element the edit creates given to
+  `remove`, a removal that leaves a reference). Most are thrown when the change is called; a
+  reference left behind is refused at the commit, which leaves the model unchanged and the edit
+  open: abort it (the scoped form aborts it and rethrows). `not_answered`: the backend cannot make a
+  change the contract allows (below). `refused` is a `not_answered`: catch it first.
+  `report.findings` lists the validation rules the change newly breaks: reported, not refused.
+- **Libraries** are read-only by default: `model.edit(Libraries::User)` (scoped:
+  `model.edit(Libraries::User, [&](Edit& edit) { ... })`) edits a user's library packages,
+  `Libraries::All` the standard library too; `edit.libraries()` says which.
+  `element.find_library_kind()` says which kind of library an element is in (`"none"`, `"user"`, or
+  `"standard"`).
+- **Text.** The SysML Toolkit writes the model's text: `report.text_edits` (`file`, UTF-8 byte
+  offsets `start` and `end` into the text before the commit, new `text`) are what to apply to the
+  files, the last offset first. The Pilot Implementation changes its model in memory only: its
+  report has no text edits, and nothing reaches your files.
+
+### What a backend does not write yet (`not_answered`)
+
+On the SysML Toolkit:
+- On an element that already exists, three properties are set: `declaredName`, a comment's `body`
+  (as `/* ... */` reads it back: `"A vehicle. "` is written, `"A vehicle."` is not), and a
+  relationship's end (a typing's `type`, a subsetting's `subsettedFeature`, ...); other properties
+  (`isAbstract`, `direction`, ...) throw `not_answered`. A new element takes all of them.
+- A new specialization, conjugation, dependency, feature chaining, or the like in an element that
+  already exists. (New members of every kind, with their typings and values, are written, and so are
+  imports and a typing where none is written.)
+- A relationship removed on its own: `remove_referrer`, or removing a typing or an import alone. Use
+  `remove_referring_member`.
+- On an existing declaration, a value keeps the kind of the one it replaces, and a value added where
+  there is none is bound (`=`): `is_default` or `is_initial` there throw `not_answered`. A
+  redefining member the edit adds takes any kind.
+- A change that moves a reference (`report.moved`, a redefinition coming to redefine a new member).
+- Changing one end of a connection writes the connection again: both its ends come back as new
+  elements, and handles to the old ends throw `gone`.
+- Member text for a KerML file.
+
+On the Pilot Implementation: no text (in memory only); new elements take the textual notation's
+defaults (a usage composite unless something makes it referential, the default multiplicity, a
+relationship's left-out ends its owner's); an integer value beyond 32 bits throws `not_answered`;
+a value that refers to an element the open edit creates throws `pending`.
 
 ## Verify
 

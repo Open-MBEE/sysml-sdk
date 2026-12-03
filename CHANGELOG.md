@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.3.1
+
+On the SysML Toolkit `v0.13.1` (0.3.0 was on `v0.13.0`).
+
+### Changed
+
+- Built and tested against the SysML Toolkit's release `v0.13.1`, which answers more. On the
+  specification's Annex A model, 2.6 % of the reads are refused (3.6 % on `v0.13.0`): `result` on
+  every function and expression, the lists derived from an expression's owned relationships
+  (`ownedElement`, `ownedFeature`, and their kin), `parameter` on expressions, and eleven derived
+  properties wherever the property they are derived from answers (`step`, `flowEnd`, `allocation`,
+  `view`, `individualDefinition`, a metadata usage's `metaclass` and `metadataDefinition`,
+  `allocationDefinition`, `concernDefinition`, `renderingDefinition`, and `viewDefinition`).
+  Of the convenience examples, the SysML Toolkit answers 471 of 491 (465 before):
+  `findAllocationsSemantic`, `findAppliedMetadata`, `findMemberMetadata`, and `findTypeArgument`
+  answer on every example now.
+- The Python distributions on PyPI are the files attached to the GitHub release: publishing uploads
+  them instead of building them again.
+- Each language's skill describes editing in full: the calls on the edit and on the elements, values
+  and their kinds, removal with cleanups, the errors, and what each backend does not write yet. The
+  SysML Toolkit's edit limits in `STATUS.md` add two: a value keeps its kind on a declaration that
+  exists, and a change that moves a reference is not written.
+
 ## 0.3.0
 
 On the SysML Toolkit `v0.13.0` (0.2.0 was on `v0.12.0`) and the Pilot Implementation 0.63.1 (0.2.0 was on

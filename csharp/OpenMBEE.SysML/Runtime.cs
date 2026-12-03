@@ -192,8 +192,9 @@ public sealed class PendingException : SdkException
     public PendingException(string message) : base(message) { }
 }
 
-/// <summary>A change on a model whose backend does not edit (a payload model, the Pilot
-/// Implementation, an engine). Nothing is collected.</summary>
+/// <summary>A change on a model whose backend does not edit (a payload model, or an engine that
+/// answers no edit requests); the SysML Toolkit and the Pilot Implementation backends edit. Nothing is
+/// collected.</summary>
 public sealed class ReadOnlyException : SdkException
 {
     public ReadOnlyException(string message) : base(message) { }

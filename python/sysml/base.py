@@ -748,7 +748,7 @@ class Model:
         """Open an edit on this model (`sysml.edit`): collect changes, then `check()` or `commit()` them,
         all or none. Use it with `with`: the edit commits when the block ends, and aborts if it raises.
         `libraries` says which libraries the edit may change: none (the model's own elements only), user (a
-        user's library packages too) or all (the standard library too); a change to any other library
+        user's library packages too), or all (the standard library too); a change to any other library
         element is refused. Raises ReadOnly on a backend that does not edit (a payload model)."""
         from .edit import Edit  # deferred: avoids an import cycle
 

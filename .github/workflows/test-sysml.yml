@@ -7,6 +7,12 @@ permissions:
   contents: read
 jobs:
   test:
+    # A release is tested here once, by the push of its release branch: the pull request from that
+    # branch, and the push to main that merges it, carry the same files and test nothing again.
+    if: >-
+      !(github.event_name == 'pull_request' && startsWith(github.head_ref, 'release/')) &&
+      !(github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+        contains(github.event.head_commit.message, '/release/v'))
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

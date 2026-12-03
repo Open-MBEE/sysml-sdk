@@ -1,6 +1,6 @@
 {
   "name": "sysml",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "license": "(Apache-2.0 AND EPL-2.0)",
   "description": "Spec-shaped SysML v2 SDK: generated metaclass surface over the SysML Toolkit, or over interchange payloads",
   "type": "module",
