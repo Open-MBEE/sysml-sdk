@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.3.2
+
+On the SysML Toolkit `v0.14.0` (0.3.1 was on `v0.13.1`).
+
+### Changed
+
+- Built and tested against the SysML Toolkit's release `v0.14.0`, which answers more. On the
+  specification's Annex A model, 2.2 % of the reads are refused (2.6 % on `v0.13.1`): `type`,
+  `definition`, `behavior`, and `parameter` on action, state, calculation, case, and flow usages and
+  their definitions, with the definition lists filtered from them (`actionDefinition`,
+  `stateDefinition`, `calculationDefinition`, and their kin); the ends of associations and connection
+  and interface definitions and the types they relate; the roles of requirements and cases
+  (`actorParameter`, `stakeholderParameter`, `framedConcern`, `objectiveRequirement`); a flow's source
+  output and target input features; and a viewpoint's stakeholders. Of the convenience examples, the
+  SysML Toolkit answers 485 of 491 (471 before): every semantic list (`findActionsSemantic`,
+  `findStatesSemantic`, and their kin) and the `findIsSemantic` tests answer now; the six still
+  refused read the member lists of a definition with a public import in its body.
+- A list of three or more values is built as KerML's sequence expression shapes it, right-nested pairs of
+  `,` expressions, and its `argument` keeps every value (on `v0.13.1` a list was one `,` expression
+  whose `argument` held only its first two values). The interchange ids of a list's values from the second
+  on change with it, so a payload exported on an earlier release differs from one exported now wherever
+  the model holds such a list: export the payloads again, and move the tools that exchange ids with the
+  SDK to `v0.14.0` together.
+- The skills' lists of what the SysML Toolkit refuses follow `v0.14.0`.
+- Edits on the SysML Toolkit: members added to a KerML file are written (they answered `NotAnswered`,
+  the toolkit having parsed the member text as SysML). The references the toolkit writes are spelled from
+  the scope around the declaration that holds them, so they can come out qualified where a shorter name
+  would resolve: an alias declared in `Creating` writes `alias Drive for Creating::Motor;`, a member
+  added to a KerML class writes `class B :> Kernel::A`. The edit contract's documented text follows it.
+
 ## 0.3.1
 
 On the SysML Toolkit `v0.13.1` (0.3.0 was on `v0.13.0`).

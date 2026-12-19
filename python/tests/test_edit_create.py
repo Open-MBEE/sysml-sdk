@@ -297,8 +297,6 @@ def test_a_feature_membership_belongs_in_a_type():
     edit.abort()
 
 
-@pytest.mark.xfail(raises=__import__("sysml").NotAnswered, strict=True,
-                   reason="the SysML Toolkit parses inserted member text as SysML in a KerML file")
 def test_kerml_elements_in_a_kerml_file():
     import sysml
 
