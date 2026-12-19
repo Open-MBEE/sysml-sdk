@@ -1189,7 +1189,7 @@
     }
    ],
    "after": [
-    "alias Drive for Motor;",
+    "alias Drive for Creating::Motor;",
     "package Users {",
     "private import Creating::*;",
     "}"
@@ -1605,8 +1605,8 @@
     }
    ],
    "after": [
-    "class B :> A {",
-    "composite feature f : A;",
+    "class B :> Kernel::A {",
+    "composite feature f : Kernel::A;",
     "}"
    ],
    "removed": [],
@@ -1639,8 +1639,7 @@
      "property": "isComposite",
      "is": true
     }
-   ],
-   "note": "NotAnswered: the SysML Toolkit parses member text inserted into a KerML file as SysML."
+   ]
   },
   {
    "name": "a redefinition comes to redefine the member that takes its feature's place",

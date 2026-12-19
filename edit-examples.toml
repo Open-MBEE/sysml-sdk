@@ -551,7 +551,7 @@ steps = [
   { do = "createMember", on = { find = "Creating" }, metaclass = "Package", props = { declaredName = "Users" }, as = "users" },
   { do = "newOwnedRelationship", on = { new = "users" }, metaclass = "NamespaceImport", props = { importedNamespace = { find = "Creating" }, visibility = "private" } },
 ]
-after = ["alias Drive for Motor;", "package Users {", "private import Creating::*;", "}"]
+after = ["alias Drive for Creating::Motor;", "package Users {", "private import Creating::*;", "}"]
 removed = []
 reads = [{ of = { find = "Creating::Drive" }, property = "qualifiedName", is = "Creating::Motor" }]
 
@@ -682,14 +682,13 @@ steps = [
   { do = "createMember", on = { new = "b" }, metaclass = "Feature", props = { declaredName = "f", isComposite = true }, as = "f" },
   { do = "newOwnedRelationship", on = { new = "f" }, metaclass = "FeatureTyping", props = { type = { find = "Kernel::A" } } },
 ]
-after = ["class B :> A {", "composite feature f : A;", "}"]
+after = ["class B :> Kernel::A {", "composite feature f : Kernel::A;", "}"]
 removed = []
 reads = [
   { of = { new = "b", first = "ownedSubclassification" }, property = "superclassifier", is = { find = "Kernel::A" } },
   { of = { new = "f" }, property = "type", is = [{ find = "Kernel::A" }] },
   { of = { new = "f" }, property = "isComposite", is = true },
 ]
-note = "NotAnswered: the SysML Toolkit parses member text inserted into a KerML file as SysML."
 
 [[script]]
 name = "a redefinition comes to redefine the member that takes its feature's place"

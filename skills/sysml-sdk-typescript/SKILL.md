@@ -26,7 +26,7 @@ described below, or report them.
 ## Setup
 
 ```sh
-npm install ./sysml-0.3.1.tgz    # carries the WebAssembly module and the standard library models
+npm install ./sysml-0.3.2.tgz    # carries the WebAssembly module and the standard library models
 ```
 
 ES modules only: name files `.mjs`, or set `"type": "module"` in `package.json`. Node 20+.
@@ -47,7 +47,7 @@ const libraryJson = await standardLibraryJson();   // the library as JSON, for a
 `standardLibraryJson()` downloads the JSON from the SDK's GitHub release on its first call (checked
 against the SHA-256 GitHub states, kept in the user cache; later calls read the cache) and throws
 `LibraryUnavailable` with instructions when it cannot. Offline, `SYSML_LIBRARY_JSON` names a copy
-(the `sysml.library.full.json` of the release's `sysml_library-0.3.1.zip`). Call only the one the
+(the `sysml.library.full.json` of the release's `sysml_library-0.3.2.zip`). Call only the one the
 chosen backend needs. In a browser neither works (no file system): fetch the library's files for
 `librarySources`, and a library JSON you host.
 
@@ -215,11 +215,10 @@ t.findLowerBound(); t.findUpperBound();   // t's own multiplicity; null without 
   something the member reads, named in the message (`NotImplementedInToolkit` from the SysML
   Toolkit).
 - **On the Pilot Implementation** every member answers.
-- **On the SysML Toolkit** (`v0.13.1`), the members answer on the SDK's examples, every scope
+- **On the SysML Toolkit** (`v0.14.0`), the members answer on the SDK's examples, every scope
   included, except where the toolkit refuses a property they read, named in the refusal: the
-  semantic lists and tests of actions, states, calculations, cases, flows, and attributes (the
-  `type` of behavioral usages and enumeration values), and the inherited scope and `Scope.ALL` of a
-  type whose supertype imports into its body (`inheritedMembership`, `membership`).
+  inherited scope and `Scope.ALL` of a type whose supertype imports into its body
+  (`inheritedMembership`, `membership`).
 - `findLowerBound()`/`findUpperBound()` read the type's own multiplicity only; for SysML's default
   and the multiplicity a usage takes from what it redefines, use `multiplicityOf` below.
 - Outside the owned scope, a member or definition list is in the backend's order: the specification
@@ -228,30 +227,29 @@ t.findLowerBound(); t.findUpperBound();   // t's own multiplicity; null without 
 ## When the SysML Toolkit refuses a read (read this before writing queries)
 
 The SysML Toolkit's checked reader answers a property only where it can derive it completely. In
-this release it answers most reads (all but 2.6 % on the specification's Annex A model), refuses a
+this release it answers most reads (all but 2.2 % on the specification's Annex A model), refuses a
 few properties wherever they apply, and refuses some on particular elements, so plan for it:
 
-- **refused wherever they apply (on the Annex A model):** `featuringType`, `isModelLevelEvaluable`,
-  `defaultFeaturingType`, `actionDefinition`, `stateDefinition`, `calculationDefinition`,
-  `flowDefinition`, `enumerationDefinition`, `actorParameter`, `stakeholderParameter`,
-  `framedConcern`, `objectiveRequirement`, `expression`, `calculation`, `interaction`,
-  `sourceOutputFeature`, and `targetInputFeature`;
-- **refused on some elements:** `type`, `definition`, and `behavior` on action, perform action,
-  state, exhibit state, transition, flow, accept, send, and use case usages and on enumeration
-  values, and `type` on some parameters and reference usages (use `typesOf` below there);
-  `parameter` and `directedFeature` on behaviors and on the steps that are not expressions (action,
-  state, transition, flow, accept, and send usages among them); `individualDefinition` where
-  `occurrenceDefinition` is refused, and a metadata usage's `metadataDefinition` and `metaclass`
-  where its `type` is; the inherited and imported member lists (`feature`, `inheritedFeature`,
-  `featureMembership`, `inheritedMembership`, `member`, `membership`, `importedMembership`, `input`,
-  `output`, and `endFeature`) on a definition with a `public import` in its body, or one that
-  specializes it; on a few expressions (some feature reference and constructor expressions, and
-  literals) their owned lists (`ownedMember`, `ownedFeature`, `ownedMembership`, and
-  `ownedElement`), `result`, and `directedFeature`; `isImpliedIncluded`; an end feature's
-  `isConstant`; a connector's `association`; `argument` on some expressions, among them type tests
+- **refused wherever they apply (on the Annex A model):** `featuringType`, `defaultFeaturingType`,
+  `isModelLevelEvaluable`, `enumerationDefinition`, `exposedElement`, and a verification case's
+  `verifiedRequirement`;
+- **refused on some elements:** `type` and `definition` on enumeration values, on succession and
+  binding connector usages, and on some parameters and reference usages (use `typesOf` below there);
+  the inherited and imported member lists (`feature`, `inheritedFeature`, `featureMembership`,
+  `inheritedMembership`, `member`, `membership`, `importedMembership`, `input`, `output`,
+  `directedFeature`, and `endFeature`) on a definition with a `public import` in its body, or one
+  that specializes it; on a few expressions (some feature reference, feature chain, and constructor
+  expressions, and literals) their owned lists (`ownedMember`, `ownedFeature`, `ownedMembership`,
+  and `ownedElement`), `result`, and `parameter`; `individualDefinition`, a metadata usage's
+  `metadataDefinition` and `metaclass`, and `viewRendering` where what they are derived from is
+  refused; `isImpliedIncluded`; an end feature's `isConstant`; a connector's `association` on
+  succession and binding connector usages; `argument` on some expressions, among them type tests
   (`istype`, `@`);
 - **answered:** everything else, among it the inherited and imported member lists and `type` on most
-  elements, a connector's ends (`sourceFeature`, `targetFeature`, `connectorEnd` and
+  elements, `type`, `definition`, `behavior`, and `parameter` on action, state, calculation, case,
+  and flow usages and their definitions, the roles of requirements and cases (`actorParameter`,
+  `stakeholderParameter`, `framedConcern`, and `objectiveRequirement`), the ends of associations and
+  connection definitions, a connector's ends (`sourceFeature`, `targetFeature`, `connectorEnd` and
   `relatedFeature`), `payloadParameter`, `payloadType`, `subjectParameter`, `requirementDefinition`
   and `satisfyingFeature`, and what the model states itself: `ownedMember`, `ownedFeature`,
   `ownedMembership`, the owned lists (`ownedUsage`, `ownedPart`, `nestedUsage`, `nestedPart`,
@@ -708,7 +706,6 @@ On the SysML Toolkit:
 - A change that moves a reference (`report.moved`, a redefinition coming to redefine a new member).
 - Changing one end of a connection writes the connection again: both its ends come back as new
   elements, and handles to the old ends throw `Gone`.
-- Member text for a KerML file.
 
 On the Pilot Implementation: no text (in memory only); new elements take the textual notation's
 defaults (a usage composite unless something makes it referential, the default multiplicity, a

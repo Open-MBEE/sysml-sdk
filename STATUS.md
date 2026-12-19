@@ -1,7 +1,7 @@
 # Status
 
-Release 0.3.1, a preview, on the OpenMBEE SysML Toolkit release `Open-MBEE/sysml-toolkit` `v0.13.1`
-(0.3.0 was on `v0.13.0`), with the SysML v2 Pilot Implementation
+Release 0.3.2, a preview, on the OpenMBEE SysML Toolkit release `Open-MBEE/sysml-toolkit` `v0.14.0`
+(0.3.1 was on `v0.13.1`), with the SysML v2 Pilot Implementation
 (`Systems-Modeling/SysML-v2-Pilot-Implementation`, release `2026-09.1`, version 0.63.1) as a third
 backend, the convenience members, and edits on both the
 SysML Toolkit and the Pilot Implementation.
@@ -16,7 +16,7 @@ SysML Toolkit and the Pilot Implementation.
   the specification in the contract `convenience.toml`, and checked on 491 examples on both the
   SysML Toolkit and the Pilot Implementation in every language. The Pilot Implementation answers
   every example (four of its answers are listed as deviations from the specification); the SysML
-  Toolkit refuses 20, where it cannot derive what a member reads yet.
+  Toolkit refuses 6, where it cannot derive what a member reads yet.
 - **The whole metamodel.** 175 KerML and SysML metaclasses with their hierarchy; every property of
   every class (13,311 class-property pairs, inherited ones included) under its specification name
   and type; every operation (103 declarations) with typed parameters. Redefinitions are recorded,
@@ -36,13 +36,13 @@ SysML Toolkit and the Pilot Implementation.
 ## How far the SysML Toolkit goes
 
 On the specification's own example, the Annex A vehicle model with the standard library, every
-property of every one of its 7,117 elements was read through the SysML Toolkit (402,285 reads):
+property of every one of its 7,141 elements was read through the SysML Toolkit (403,659 reads):
 
 | Outcome | Reads |
 |---|---|
-| a value | 177,159 |
-| empty (no value in the model, or an empty list) | 214,420 |
-| refused: the SysML Toolkit cannot derive the member completely yet | 10,620 |
+| a value | 179,301 |
+| empty (no value in the model, or an empty list) | 215,522 |
+| refused: the SysML Toolkit cannot derive the member completely yet | 8,750 |
 | a reference that does not resolve | 83 |
 | ill-typed: the SysML Toolkit built this part of the model against the metamodel | 3 |
 
@@ -54,24 +54,24 @@ table moves with the pin.
 
 ## Known limitations
 
-Rechecked on the SysML Toolkit `v0.13.1`. What the SysML Toolkit cannot derive completely is refused
+Rechecked on the SysML Toolkit `v0.14.0`. What the SysML Toolkit cannot derive completely is refused
 (`NotImplementedInToolkit`), never answered with an invented value; where it answers differently from
 the specification, it is listed here.
 
 The SysML Toolkit backend:
 
-- **Some derived properties are refused**: 2.6 % of all reads on the Annex A model (12.7 % on
-  `v0.10.0`). A feature's `featuringType` (on every feature), `isImpliedIncluded` and
-  `directedFeature` on many types, `parameter` (on every behavior, and on the steps that are not
-  expressions), `type` and `definition`
-  on some features and usages, `isModelLevelEvaluable` (on every expression), an occurrence usage's
-  `individualDefinition`, the owned lists of feature reference, feature chain, invocation and most
-  operator expressions, and the `result` of literals and of some constraints, calculations and
-  requirements. The inherited and imported member lists (`inheritedMembership`, `inheritedFeature`,
-  `importedMembership`, `membership`, `member`, `feature`) are refused on 149 of that model's 2,869
-  namespaces, and on models read without the standard library. The relationships these derive from are
-  answered: `ownedTyping`, `ownedSubclassification`, `ownedSubsetting`, `ownedRedefinition`,
-  `ownedFeature` and `ownedMember` (the guides show how to read them).
+- **Some derived properties are refused**: 2.2 % of all reads on the Annex A model (12.7 % on
+  `v0.10.0`). Refused wherever they apply: a feature's `featuringType`, `defaultFeaturingType`,
+  `isModelLevelEvaluable` (on every expression), `enumerationDefinition` and the `type` of an
+  enumeration value, `exposedElement`, and a verification case's `verifiedRequirement`. Refused on
+  some elements: `isImpliedIncluded` on many; `type` and `definition` on some parameters, reference
+  usages, and succession and binding connector usages; the owned lists and `result` of 21
+  expressions. The inherited and imported member lists (`inheritedMembership`, `inheritedFeature`,
+  `importedMembership`, `membership`, `member`, `feature`) are refused on 149 of that model's 2,881
+  namespaces (a definition with a public import in its body, and what specializes it), and on models
+  read without the standard library. The relationships these derive from are answered:
+  `ownedTyping`, `ownedSubclassification`, `ownedSubsetting`, `ownedRedefinition`, `ownedFeature`
+  and `ownedMember` (the guides show how to read them).
 - **`isVariable`, `mayTimeVary` and `isConstant` are refused on some features**: 21, 21 and 174 of
   the Annex A model's.
 - **An operation is refused where the SysML Toolkit lacks the evidence for its answer**, though every
@@ -84,9 +84,8 @@ The SysML Toolkit backend:
   where it should refuse (its precondition, KerML 8.3.4.7.3): a reference to a feature that has
   featuring types, and the expressions over one. `isModelLevelEvaluable` itself is refused, so the
   precondition cannot be checked first.
-- **20 of the 491 convenience examples are refused**, where the SysML Toolkit does not answer what
-  the members read: `type` on action, state, calculation, case, and flow usages and on enumeration
-  values (14), and the member lists of a definition with a public import in its body (6).
+- **6 of the 491 convenience examples are refused**, where the SysML Toolkit does not answer what
+  the members read: the member lists of a definition with a public import in its body.
 - **Names the model makes ambiguous do not resolve.** In the Annex A model, the recursive import
   `VehicleConfiguration_b::**` brings in three elements named `vehicle_b`, so `vehicle_b` and the names
   reached through it (`engine`, `mass`, `providePower`, `ignitionCmdPort`, `vehicleToRoadPort`) raise
@@ -114,8 +113,7 @@ Edits on the SysML Toolkit backend:
   the text, until the toolkit reports a complete change map.
 - **On an element of the model, three properties are set**: the declared name, a comment's body and a
   relationship end written as a name; setting another property answers `NotAnswered`. A body set reads
-  back with white space after it (`NotAnswered`), and member text for a KerML file is not taken
-  (`NotAnswered`).
+  back with white space after it (`NotAnswered`).
 - **A relationship is removed only with its member declaration.** Removing a typing, a specialization, a
   redefinition or an import on its own (and so the cleanup `remove_referrer`) answers `NotAnswered`; removing
   the member that holds it (`remove_referring_member`) works.

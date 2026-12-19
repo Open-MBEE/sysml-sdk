@@ -29,13 +29,13 @@ value; read around them as described below, or report them.
 - JDK 21 or later. On JDK 21 compile and run with `--enable-preview` (and `--release 21` for
   `javac`): the foreign function API is a preview there; from JDK 22 on leave both out. Add
   `--enable-native-access=ALL-UNNAMED` to silence the native-access warning.
-- Put `sysml-sdk-0.3.1.jar` on the class path; no dependencies, no build tool (the class path
+- Put `sysml-sdk-0.3.2.jar` on the class path; no dependencies, no build tool (the class path
   separator is `;` on Windows, quoted in Git Bash, and `:` elsewhere):
 
   ```sh
-  javac --enable-preview --release 21 -cp sysml-sdk-0.3.1.jar Main.java
-  java --enable-preview --enable-native-access=ALL-UNNAMED -cp "sysml-sdk-0.3.1.jar;." Main   # Windows
-  java --enable-preview --enable-native-access=ALL-UNNAMED -cp sysml-sdk-0.3.1.jar:. Main     # Linux, macOS
+  javac --enable-preview --release 21 -cp sysml-sdk-0.3.2.jar Main.java
+  java --enable-preview --enable-native-access=ALL-UNNAMED -cp "sysml-sdk-0.3.2.jar;." Main   # Windows
+  java --enable-preview --enable-native-access=ALL-UNNAMED -cp sysml-sdk-0.3.2.jar:. Main     # Linux, macOS
   ```
 - The jar carries the binding library for Windows x64, Linux x64, and macOS on Apple
   silicon and on Intel, and copies the one for the running platform into the temporary directory on
@@ -55,7 +55,7 @@ Path libraryJson = StandardLibrary.json();       // the library as JSON, for a p
 `StandardLibrary.json()` downloads the JSON from the SDK's GitHub release on its first call (checked
 against the SHA-256 GitHub states, kept in the user cache; later calls read the cache) and throws
 `LibraryUnavailableException` with instructions when it cannot. Offline, `SYSML_LIBRARY_JSON` names a
-copy (the `sysml.library.full.json` of the release's `sysml_library-0.3.1.zip`). Call only the one
+copy (the `sysml.library.full.json` of the release's `sysml_library-0.3.2.zip`). Call only the one
 the chosen backend needs.
 
 Costs: opening a model with the standard library takes one to three seconds; the SysML Toolkit's
@@ -217,11 +217,10 @@ t.findLowerBound(); t.findUpperBound();   // t's own multiplicity as a Literal; 
   backend cannot answer something the member reads, named in the message
   (`NotImplementedInToolkitException` from the SysML Toolkit).
 - **On the Pilot Implementation** every member answers.
-- **On the SysML Toolkit** (`v0.13.1`), the members answer on the SDK's examples, every scope
+- **On the SysML Toolkit** (`v0.14.0`), the members answer on the SDK's examples, every scope
   included, except where the toolkit refuses a property they read, named in the refusal: the
-  semantic lists and tests of actions, states, calculations, cases, flows, and attributes (the
-  `type` of behavioral usages and enumeration values), and the inherited scope and `Scope.ALL` of a
-  type whose supertype imports into its body (`inheritedMembership`, `membership`).
+  inherited scope and `Scope.ALL` of a type whose supertype imports into its body
+  (`inheritedMembership`, `membership`).
 - `findLowerBound()`/`findUpperBound()` read the type's own multiplicity only; for SysML's default
   and the multiplicity a usage takes from what it redefines, use `multiplicityOf` below.
 - Outside the owned scope, a member or definition list is in the backend's order: the specification
@@ -230,48 +229,46 @@ t.findLowerBound(); t.findUpperBound();   // t's own multiplicity as a Literal; 
 ## When the SysML Toolkit refuses a read (read this before writing queries)
 
 The SysML Toolkit's checked reader answers a property only where it can derive it completely. In
-this release it answers most reads (all but 2.6 % on the specification's Annex A model), refuses a
+this release it answers most reads (all but 2.2 % on the specification's Annex A model), refuses a
 few properties wherever they apply, and refuses some on particular elements, so plan for it:
 
 - **refused wherever they apply (on the Annex A model):** `getFeaturingType()`,
-  `getIsModelLevelEvaluable()`, `getDefaultFeaturingType()`, `getActionDefinition()`,
-  `getStateDefinition()`, `getCalculationDefinition()`, `getFlowDefinition()`,
-  `getEnumerationDefinition()`, `getActorParameter()`, `getStakeholderParameter()`,
-  `getFramedConcern()`, `getObjectiveRequirement()`, `getExpression()`, `getCalculation()`,
-  `getInteraction()`, `getSourceOutputFeature()`, and `getTargetInputFeature()`;
-- **refused on some elements:** `getType()`, `getDefinition()`, and `getBehavior()` on action,
-  perform action, state, exhibit state, transition, flow, accept, send, and use case usages and on
-  enumeration values, and `getType()` on some parameters and reference usages (use `typesOf` below
-  there); `getParameter()` and `getDirectedFeature()` on behaviors and on the steps that are not
-  expressions (action, state, transition, flow, accept, and send usages among them);
-  `getIndividualDefinition()` where `getOccurrenceDefinition()` is refused, and a metadata usage's
-  `getMetadataDefinition()` and `getMetaclass()` where its `getType()` is; the inherited and
-  imported member lists (`getFeature()`, `getInheritedFeature()`, `getFeatureMembership()`,
-  `getInheritedMembership()`, `getMember()`, `getMembership()`, `getImportedMembership()`,
-  `getInput()`, `getOutput()`, and `getEndFeature()`) on a definition with a `public import` in its
-  body, or one that specializes it; on a few expressions (some feature reference and constructor
-  expressions, and literals) their owned lists (`getOwnedMember()`, `getOwnedFeature()`,
-  `getOwnedMembership()`, and `getOwnedElement()`), `getResult()`, and `getDirectedFeature()`;
-  `getIsImpliedIncluded()`; an end feature's `getIsConstant()`; a connector's `getAssociation()`;
-  `getArgument()` on some expressions, among them type tests (`istype`, `@`);
+  `getDefaultFeaturingType()`, `getIsModelLevelEvaluable()`, `getEnumerationDefinition()`,
+  `getExposedElement()`, and a verification case's `getVerifiedRequirement()`;
+- **refused on some elements:** `getType()` and `getDefinition()` on enumeration values, on
+  succession and binding connector usages, and on some parameters and reference usages (use
+  `typesOf` below there); the inherited and imported member lists (`getFeature()`,
+  `getInheritedFeature()`, `getFeatureMembership()`, `getInheritedMembership()`, `getMember()`,
+  `getMembership()`, `getImportedMembership()`, `getInput()`, `getOutput()`, `getDirectedFeature()`,
+  and `getEndFeature()`) on a definition with a `public import` in its body, or one that specializes
+  it; on a few expressions (some feature reference, feature chain, and constructor expressions, and
+  literals) their owned lists (`getOwnedMember()`, `getOwnedFeature()`, `getOwnedMembership()`, and
+  `getOwnedElement()`), `getResult()`, and `getParameter()`; `getIndividualDefinition()`, a metadata
+  usage's `getMetadataDefinition()` and `getMetaclass()`, and `getViewRendering()` where what they
+  are derived from is refused; `getIsImpliedIncluded()`; an end feature's `getIsConstant()`; a
+  connector's `getAssociation()` on succession and binding connector usages; `getArgument()` on some
+  expressions, among them type tests (`istype`, `@`);
 - **answered:** everything else, among it the inherited and imported member lists and `getType()` on
-  most elements, a connector's ends (`getSourceFeature()`, `getTargetFeature()`, `getConnectorEnd()`
-  and `getRelatedFeature()`), `getPayloadParameter()`, `getPayloadType()`, `getSubjectParameter()`,
-  `getRequirementDefinition()` and `getSatisfyingFeature()`, and what the model states itself:
-  `getOwnedMember()`, `getOwnedFeature()`, `getOwnedMembership()`, the owned lists
-  (`getOwnedUsage()`, `getOwnedPart()`, `getNestedUsage()`, `getNestedPart()`,
-  `getNestedAttribute()`, `getNestedState()`, `getNestedTransition()`, ...; owned members only, so
-  an empty `getNestedPart()` does not mean a usage has no parts), `getOwner()`,
-  `getOwningNamespace()`, `getOwningType()`, `getName()`, `getDeclaredName()`, `getQualifiedName()`,
-  `getDocumentation()`, `getMultiplicity()`, `getDirection()`, `getIsComposite()`, `getIsEnd()`,
-  `getIsImplied()`, `getEntryAction()`, `getIsParallel()`, `getTriggerAction()`, a transition's
-  `getSource()` and `getTarget()`, `getSatisfiedRequirement()`, `getChainingFeature()`, and the
-  specific owned relationships with their ends: `getOwnedTyping()` (`getType()`),
-  `getOwnedSubclassification()` (`getSuperclassifier()`), `getOwnedSpecialization()`
-  (`getGeneral()`), `getOwnedSubsetting()` (`getSubsettedFeature()`; it holds the redefinitions
-  too), `getOwnedRedefinition()` (`getRedefinedFeature()`), `getOwnedReferenceSubsetting()`
-  (`getReferencedFeature()`), and a port definition's `getConjugatedPortDefinition()` /
-  `getOriginalPortDefinition()`.
+  most elements, `getType()`, `getDefinition()`, `getBehavior()`, and `getParameter()` on action,
+  state, calculation, case, and flow usages and their definitions, the roles of requirements and
+  cases (`getActorParameter()`, `getStakeholderParameter()`, `getFramedConcern()`, and
+  `getObjectiveRequirement()`), the ends of associations and connection definitions, a connector's
+  ends (`getSourceFeature()`, `getTargetFeature()`, `getConnectorEnd()` and `getRelatedFeature()`),
+  `getPayloadParameter()`, `getPayloadType()`, `getSubjectParameter()`, `getRequirementDefinition()`
+  and `getSatisfyingFeature()`, and what the model states itself: `getOwnedMember()`,
+  `getOwnedFeature()`, `getOwnedMembership()`, the owned lists (`getOwnedUsage()`, `getOwnedPart()`,
+  `getNestedUsage()`, `getNestedPart()`, `getNestedAttribute()`, `getNestedState()`,
+  `getNestedTransition()`, ...; owned members only, so an empty `getNestedPart()` does not mean a
+  usage has no parts), `getOwner()`, `getOwningNamespace()`, `getOwningType()`, `getName()`,
+  `getDeclaredName()`, `getQualifiedName()`, `getDocumentation()`, `getMultiplicity()`,
+  `getDirection()`, `getIsComposite()`, `getIsEnd()`, `getIsImplied()`, `getEntryAction()`,
+  `getIsParallel()`, `getTriggerAction()`, a transition's `getSource()` and `getTarget()`,
+  `getSatisfiedRequirement()`, `getChainingFeature()`, and the specific owned relationships with
+  their ends: `getOwnedTyping()` (`getType()`), `getOwnedSubclassification()`
+  (`getSuperclassifier()`), `getOwnedSpecialization()` (`getGeneral()`), `getOwnedSubsetting()`
+  (`getSubsettedFeature()`; it holds the redefinitions too), `getOwnedRedefinition()`
+  (`getRedefinedFeature()`), `getOwnedReferenceSubsetting()` (`getReferencedFeature()`), and a port
+  definition's `getConjugatedPortDefinition()` / `getOriginalPortDefinition()`.
 
 The refusal's message names the member and the SysML Toolkit's reason (`property has an incomplete
 derivation`, `Type features are incomplete: IncompleteProvider`, `incomplete operation evidence`):
@@ -771,7 +768,6 @@ On the SysML Toolkit:
   member).
 - Changing one end of a connection writes the connection again: both its ends come back as new
   elements, and handles to the old ends throw `GoneException`.
-- Member text for a KerML file.
 
 On the Pilot Implementation: no text (in memory only); new elements take the textual notation's
 defaults (a usage composite unless something makes it referential, the default multiplicity, a
